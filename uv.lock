@@ -1130,7 +1130,7 @@ dependencies = [
     { name = "pyvista" },
 ]
 
-[package.dev-dependencies]
+[package.optional-dependencies]
 dev = [
     { name = "ruff" },
 ]
@@ -1142,10 +1142,9 @@ requires-dist = [
     { name = "dash-vtk" },
     { name = "numpy" },
     { name = "pyvista" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.16.10" },
 ]
-
-[package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.16.10" }]
+provides-extras = ["dev"]
 
 [[package]]
 name = "typing-extensions"
