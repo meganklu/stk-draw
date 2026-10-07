@@ -68,7 +68,7 @@ class TopologyGraph:
             position: abc.Sequence[tuple[float, float, float]],
             type: str,
             color: abc.Sequence[tuple[int, int, int]]
-    ) -> None:
+    ) -> Vertex:
         """
         Adds a vertex.
 
@@ -81,18 +81,22 @@ class TopologyGraph:
             
             color:
                 The RGB values for the color of the vertex.
+
+        Returns:
+            The :class:`Vertex` added to the graph.
         """
         vertex = Vertex(self._next_vertex_id, position, type, color)
         vertex_id = self._next_vertex_id
         self._next_vertex_id += 1
         self._vertices[vertex_id] = vertex
         self._adjacency_list[vertex_id] = {}
+        return vertex
 
     def add_edge(
             self, 
             vertex1_id: int, 
             vertex2_id: int
-    ) -> None:
+    ) -> Edge:
         """
         Adds an edge or increments the number of connections between two vertices.
 
@@ -102,14 +106,25 @@ class TopologyGraph:
             
             vertex2_id:
                 The id of the second vertex the edge is connected to.
+        
+        Returns:
+            The :class:`Edge` added to the graph.
         """
+        # Check if vertices exist
+        if vertex1_id not in self._vertices:
+            raise ValueError("vertex1_id is not present in the graph")
+        if vertex2_id not in self._vertices:
+            raise ValueError("vertex2_id is not present in the graph")
+
         # Check if the edge already exists
         if vertex2_id in self._adjacency_list[vertex1_id]:
             self._adjacency_list[vertex1_id][vertex2_id].increment_connections()
+            return self._adjacency_list[vertex1_id][vertex2_id]
         else:
             edge = Edge(vertex1_id, vertex2_id)
             self._adjacency_list[vertex1_id][vertex2_id] = edge
             self._adjacency_list[vertex2_id][vertex1_id] = edge
+            return edge
 
     def remove_vertex(self, vertex_id: int) -> Vertex:
         """
@@ -228,8 +243,6 @@ class TopologyGraph:
         pos = np.searchsorted(vertex_ids, edge_vertex_ids, sorter=sorter) # position of each item in edge_vertex_ids in sorted vertex_ids
         pos = np.clip(pos, 0, len(vertex_ids) - 1) # prevents IndexError when an edge refers to an id not in vertex_ids
         edge_vertex_indices = sorter[pos] # convert sorted view back to original view
-        if not np.array_equal(vertex_ids[edge_vertex_indices], edge_vertex_ids):
-            raise ValueError("edge_vertex_ids contains ids not present in vertex_ids")
 
         # Add 2 in front of each vertex pair
         twos = np.empty((edge_vertex_indices.shape[0], 1), dtype=int)

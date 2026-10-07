@@ -36,24 +36,19 @@ c = 1 # c
 dy = -2 # d1y
 dz = 1 #d1z
 
-# v0 = Vertex(0, [0, a, 0], "MetalVertex", [255, 0, 0])
-# v1 = Vertex(1, [a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
-# v2 = Vertex(2, [-1 * a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
-# v3 = Vertex(3, [0, 0, b], "UnaligningVertex", [255, 255, 0])
-# v4 = Vertex(4, [0, a + c, 0], "CpLigandVertex", [0, 255, 0])
-# v5 = Vertex(5, [(a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
-# v6 = Vertex(6, [-1 * (a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
-# v7 = Vertex(7, [0, dy, dz], "BiDentateLigandVertex", [0, 0, 255])
-# v8 = Vertex(8, [dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
-# v9 = Vertex(9, [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
-# v10 = Vertex(10, [0, dy, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-# v11 = Vertex(11, [dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-# v12 = Vertex(12, [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-
 initial_graph.add_vertex([0, a, 0], "MetalVertex", [255, 0, 0])
 initial_graph.add_vertex([a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
 initial_graph.add_vertex([-1 * a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
 initial_graph.add_vertex([0, 0, b], "UnaligningVertex", [255, 255, 0])
+initial_graph.add_vertex([0, a + c, 0], "CpLigandVertex", [0, 255, 0])
+initial_graph.add_vertex([(a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
+initial_graph.add_vertex([-1 * (a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
+initial_graph.add_vertex([0, dy, dz], "BiDentateLigandVertex", [0, 0, 255])
+initial_graph.add_vertex([dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
+initial_graph.add_vertex([-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
+initial_graph.add_vertex([0, dy, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
+initial_graph.add_vertex([dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
+initial_graph.add_vertex([-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
 
 # Zr-Zr
 initial_graph.add_edge(0, 1)
@@ -63,42 +58,36 @@ initial_graph.add_edge(1, 2)
 initial_graph.add_edge(0, 3)
 initial_graph.add_edge(1, 3)
 initial_graph.add_edge(2, 3)
-# # Zr-Cp
-# graph.add_edge(v0, v4)
-# graph.add_edge(v0, v4)
-# graph.add_edge(v0, v4)
-# graph.add_edge(v0, v4)
-# graph.add_edge(v0, v4)
-# graph.add_edge(v1, v5)
-# graph.add_edge(v1, v5)
-# graph.add_edge(v1, v5)
-# graph.add_edge(v1, v5)
-# graph.add_edge(v1, v5)
-# graph.add_edge(v2, v6)
-# graph.add_edge(v2, v6)
-# graph.add_edge(v2, v6)
-# graph.add_edge(v2, v6)
-# graph.add_edge(v2, v6)
-# graph.add_vertex(v7)
-# graph.add_vertex(v8)
-# graph.add_vertex(v9)
-# graph.add_vertex(v10)
-# graph.add_vertex(v11)
-# graph.add_vertex(v12)
-# # Zr-O (above, blue)
-# graph.add_edge(v0, v8)
-# graph.add_edge(v0, v9)
-# graph.add_edge(v1, v7)
-# graph.add_edge(v1, v9)
-# graph.add_edge(v2, v7)
-# graph.add_edge(v2, v8)
-# # Zr-O (below, pink)
-# graph.add_edge(v0, v11)
-# graph.add_edge(v0, v12)
-# graph.add_edge(v1, v10)
-# graph.add_edge(v1, v12)
-# graph.add_edge(v2, v10)
-# graph.add_edge(v2, v11)
+# Zr-Cp
+initial_graph.add_edge(0, 4)
+initial_graph.add_edge(0, 4)
+initial_graph.add_edge(0, 4)
+initial_graph.add_edge(0, 4)
+initial_graph.add_edge(0, 4)
+initial_graph.add_edge(1, 5)
+initial_graph.add_edge(1, 5)
+initial_graph.add_edge(1, 5)
+initial_graph.add_edge(1, 5)
+initial_graph.add_edge(1, 5)
+initial_graph.add_edge(2, 6)
+initial_graph.add_edge(2, 6)
+initial_graph.add_edge(2, 6)
+initial_graph.add_edge(2, 6)
+initial_graph.add_edge(2, 6)
+# Zr-O (above, blue)
+initial_graph.add_edge(0, 8)
+initial_graph.add_edge(0, 9)
+initial_graph.add_edge(1, 7)
+initial_graph.add_edge(1, 9)
+initial_graph.add_edge(2, 7)
+initial_graph.add_edge(2, 8)
+# Zr-O (below, pink)
+initial_graph.add_edge(0, 11)
+initial_graph.add_edge(0, 12)
+initial_graph.add_edge(1, 10)
+initial_graph.add_edge(1, 12)
+initial_graph.add_edge(2, 10)
+initial_graph.add_edge(2, 11)
 
 # 3D visualization
 def build_lines(graph):
@@ -106,7 +95,6 @@ def build_lines(graph):
     Build base PyVista PolyData object.
     """
     vertex_positions, edges, vertex_colors = graph.get_pyvista_info()
-    print(graph.get_pyvista_info())
     lines = pv.PolyData(
         vertex_positions,
         lines=edges,
@@ -159,6 +147,18 @@ def highlight_edge_mesh_state(vertex1_position, vertex2_position):
     )
     return to_mesh_state(highlight)
 
+def plane_mesh_state(plane_height):
+    """
+    Create mesh state for plane parallel to the xy-plane at the selected height.
+    """
+    plane = pv.Plane(
+        center=[0, 0, plane_height],
+        direction=[0, 0, 1],
+        i_size=5,
+        j_size=5,
+    )
+    return to_mesh_state(plane)
+
 view = dash_vtk.View(
      id="view",
      pickingModes=["click"],
@@ -204,6 +204,17 @@ view = dash_vtk.View(
                 )
             ],
         ),
+        dash_vtk.GeometryRepresentation(
+            id="plane-rep",
+            actor={"visibility": False},
+            property={"color": [1, 1, 1], "opacity": 0.5},
+            children=[
+                dash_vtk.Mesh(
+                    id="plane-mesh",
+                    state=plane_mesh_state(0),
+                )
+            ],
+        ),
      ],
 )
 
@@ -216,6 +227,23 @@ app.layout = dbc.Container(
         dcc.Store(id="selected-edge", data=None),
         dbc.Row(
             children=[
+                dbc.Col(
+                    children=dcc.Button(
+                        "Insert vertex",
+                        id="insert-vertex-button",
+                        n_clicks=0,
+                        disabled=False
+                    )
+                ),
+                dbc.Col(
+                    children=dcc.Slider(
+                        -5, 5, 0.1,
+                        id="plane-slider",
+                        marks=None,
+                        value=0,
+                        disabled=True
+                    )
+                ),
                 dbc.Col(
                     children=dcc.Button(
                         "Delete",
@@ -261,57 +289,89 @@ app.layout = dbc.Container(
     State("graph", "data"),
     State("selected-vertex", "data"),
     State("selected-edge", "data"),
+    State("plane-slider", "value"),
     prevent_initial_call=True,
 )
-def select(info, graph_data, selected_vertex, selected_edge):
-    if info and "representationId" in info:
-        graph = TopologyGraph.from_dict(graph_data)
-        point = np.array(info["worldPosition"])
-        vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
+def select(info, graph_data, selected_vertex, selected_edge, plane_height):
+    if not info or "representationId" not in info:
+        return no_update, no_update, no_update, no_update, no_update
+    
+    point = np.array(info["worldPosition"])
+    graph = TopologyGraph.from_dict(graph_data)
 
-        if info["representationId"] in ("spheres-rep", "highlight-vertex-rep"):
-            # Select index of the vertex closest to the mouse click position
-            vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
-            vertex = graph.get_vertex(vertex_id)
-            x, y, z = vertex.position
-            if selected_vertex is None:
-                return (
-                    no_update,
-                    vertex_id,
-                    None,
-                    False,
-                    f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
-                )
-            if selected_vertex == vertex_id:
-                # Deselect
-                return no_update, None, None, True, ""
+    if info["representationId"] == "plane-rep":
+        position = [point[0], point[1], plane_height]
+        x, y, z = position
+        vertex = graph.add_vertex(position, "", [0, 0, 0])
+        return (
+            graph.to_dict(),
+            vertex.id,
+            None,
+            False,
+            f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
+        )
+    
+    vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
-            # Create new edge
-            graph.add_edge(selected_vertex, vertex_id)
-            return (
-                graph.to_dict(),
-                None,
-                [selected_vertex, vertex_id],
-                False,
-                f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nCreating a new edge between vertex {selected_vertex} and vertex {vertex_id}"
-            )
-        
-        if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
-            edge_vertex_ids, _ = graph.get_edge_info()
-            (vertex1_id, vertex2_id) = closest_edge(point, vertex_ids, vertex_positions, edge_vertex_ids)
-            if selected_edge == [vertex1_id, vertex2_id]:
-                # Deselect
-                return no_update, None, None, True, ""
-            num_connections = graph.get_edge(vertex1_id, vertex2_id).num_connections
+    if info["representationId"] in ("spheres-rep", "highlight-vertex-rep"):
+        # Select index of the vertex closest to the mouse click position
+        vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
+        vertex = graph.get_vertex(vertex_id)
+        x, y, z = vertex.position
+        if selected_vertex is None:
             return (
                 no_update,
+                vertex_id,
                 None,
-                [vertex1_id, vertex2_id],
                 False,
-                f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)"
+                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
             )
-        
-    return no_update, no_update, no_update, no_update, no_update
+        if selected_vertex == vertex_id:
+            # Deselect
+            return no_update, None, None, True, ""
+
+        # Create new edge
+        graph.add_edge(selected_vertex, vertex_id)
+        return (
+            graph.to_dict(),
+            None,
+            [selected_vertex, vertex_id],
+            False,
+            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nCreating a new edge between vertex {selected_vertex} and vertex {vertex_id}"
+        )
+    
+    if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
+        edge_vertex_ids, _ = graph.get_edge_info()
+        (vertex1_id, vertex2_id) = closest_edge(point, vertex_ids, vertex_positions, edge_vertex_ids)
+        if selected_edge == [vertex1_id, vertex2_id]:
+            # Deselect
+            return no_update, None, None, True, ""
+        num_connections = graph.get_edge(vertex1_id, vertex2_id).num_connections
+        return (
+            no_update,
+            None,
+            [vertex1_id, vertex2_id],
+            False,
+            f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)"
+        )
+
+@app.callback(
+    Output("plane-rep", "actor"),
+    Output("plane-slider", "disabled"),
+    Input("insert-vertex-button", "n_clicks")
+)
+def show_plane(n_clicks):
+    return (
+        {"visibility": True},
+        False
+    )
+
+@app.callback(
+    Output("plane-mesh", "state"),
+    Input("plane-slider", "value")
+)
+def move_plane(plane_height):
+    return plane_mesh_state(plane_height)
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
