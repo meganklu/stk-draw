@@ -32,6 +32,14 @@ if __name__ == "__main__":
     print(colors)
     vertex_ids, connections = graph.get_edge_info()
     print(vertex_ids)
+    print(vertex_ids.dtype)
+    twos = np.empty((vertex_ids.shape[0], 1), dtype=int)
+    twos[:] = 2
+    print(twos)
+    edges = np.hstack((twos, vertex_ids))
+    print(edges)
+    print(edges.shape)
+    print(edges.dtype)
     print(connections)
 
     print(closest_vertex([0.01, 0.95, -0.02], ids, positions))

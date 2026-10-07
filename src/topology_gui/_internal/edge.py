@@ -1,60 +1,36 @@
-# TODO: might do something different to count duplicate edges between two vertices
+from collections import abc
+from dataclasses import dataclass, field
+from itertools import count
 
-import typing
-import numpy as np
-
-from topology_gui._internal.vertex import Vertex
-
+@dataclass
 class Edge:
     """
     Represents an edge in a topology graph.
     """
 
-    def __init__(
-            self,
-            vertex1_id: int,
-            vertex2_id: int,
-            connections: int = 1
-    ) -> None:
-        """
-        Initialize a :class:`.Edge`.
+    _vertex1_id: int
+    _vertex2_id: int
+    _num_connections: int = 1
 
-        Parameters:
-            vertex1_id:
-                The id of the first vertex the edge is connected to.
-            
-            vertex2_id:
-                The id of the second vertex the edge is connected to.
-            
-            connections:
-                The number of connections between the vertices.
-        """
-        # Set the lower number id as vertex1_id
-        self._vertex1_id = min(vertex1_id, vertex2_id)
-        self._vertex2_id = max(vertex1_id, vertex2_id)
-        self._connections = connections
+    def __post_init__(self):
+        # Set the lower vertex id number as vertex1_id
+        if self._vertex1_id > self._vertex2_id:
+            temp = self._vertex1_id
+            self._vertex1_id = self._vertex2_id
+            self._vertex2_id = temp
 
-    def clone(self) -> typing.Self:
-        """
-        Return a clone.
-    
-        Returns:
-            The clone.
-        """
-        clone = self.__class__.__new__(self.__class__)
-        Edge.__init__(self._vertex1_id. self._vertex2_id, self._connections)
-        return clone
-
-    def get_vertex_ids(self) -> np.ndarray:
+    @property
+    def vertex_ids(self) -> abc.Sequence[tuple[int, int]]:
         """
         Get the ids of the vertices connected by the edge.
 
         Returns:
             The ids of a :class:`.Vertex`.
         """
-        return np.array([self._vertex1_id, self._vertex2_id])
+        return [self._vertex1_id, self._vertex2_id]
 
-    def get_vertex1_id(self) -> int:
+    @property
+    def vertex1_id(self) -> int:
         """
         Get the id of the first vertex.
 
@@ -63,7 +39,8 @@ class Edge:
         """
         return self._vertex1_id
 
-    def get_vertex2_id(self) -> int:
+    @property
+    def vertex2_id(self) -> int:
         """
         Get the id of the second vertex.
 
@@ -72,39 +49,52 @@ class Edge:
         """
         return self._vertex2_id
 
-    def get_connections(self) -> int:
+    @property
+    def num_connections(self) -> int:
         """
         Get the number of connections between the vertices.
         
         Returns:
             The number of connections between the vertices.
         """
-        return self._connections
+        return self._num_connections
 
-    def set_connections(self, connections: int) -> None:
+    @num_connections.setter
+    def num_connections(self, num_connections: int) -> None:
         """
         Set the number of connections between the vertices to a specified value.
 
         Parameters:
-            connections:
+            num_connections:
                 The number of connections between the vertices.
         """
-        self._connections = connections
+        self._num_connections = num_connections
 
     def increment_connections(self) -> None:
         """
         Increment the number of connections between the vertices  
         """
-        self._connections += 1
+        self._num_connections += 1
 
     def decrement_connections(self) -> None:
         """
         Decrement the number of connections between the vertices  
         """
-        self._connections -= 1
+        self._num_connections -= 1
 
-    def __str__(self) -> str:
-        return f"Edge(vertex1_id={self._vertex1_id}, vertex2_id={self._vertex2_id}, connections={self._connections}"
+    def to_dict(self) -> dict:
+        """
+        Get a dictionary version of the edge information.
+        """
+        return {
+            "vertex1_id": self._vertex1_id,
+            "vertex2_id": self._vertex2_id,
+            "num_connections": self._num_connections,
+        }
 
-    def __repr__(self) -> str:
-        return str(self)
+    @classmethod
+    def from_dict(cls, data: dict) -> "Edge":
+        """
+        Create an :class:`.Edge` object from a dictionary.
+        """
+        return cls(data["vertex1_id"], data["vertex2_id"], data["num_connections"])
