@@ -8,6 +8,7 @@ Plotly Dash app with callbacks.
 
 from dash import Dash, Input, Output, State, html, dcc, no_update, callback
 import dash_bootstrap_components as dbc
+import dash_daq as daq
 import dash_vtk
 from dash_vtk.utils import to_mesh_state
 
@@ -147,17 +148,17 @@ def highlight_edge_mesh_state(vertex1_position, vertex2_position):
     )
     return to_mesh_state(highlight)
 
-def plane_mesh_state(plane_height):
+def add_vertex_mesh_state(center):
     """
-    Create mesh state for plane parallel to the xy-plane at the selected height.
+    Create mesh state for vertex to be added.
     """
-    plane = pv.Plane(
-        center=[0, 0, plane_height],
-        direction=[0, 0, 1],
-        i_size=5,
-        j_size=5,
+    vertex = pv.Sphere(
+        radius=SPHERE_RADIUS, 
+        center=center,
+        theta_resolution=24,
+        phi_resolution=24
     )
-    return to_mesh_state(plane)
+    return to_mesh_state(vertex)
 
 view = dash_vtk.View(
      id="view",
@@ -205,13 +206,13 @@ view = dash_vtk.View(
             ],
         ),
         dash_vtk.GeometryRepresentation(
-            id="plane-rep",
+            id="add-vertex-rep",
             actor={"visibility": False},
-            property={"color": [1, 1, 1], "opacity": 0.5},
+            property={"color": [1, 1, 1]},
             children=[
                 dash_vtk.Mesh(
-                    id="plane-mesh",
-                    state=plane_mesh_state(0),
+                    id="add-vertex-mesh",
+                    state=add_vertex_mesh_state([0, 0, 0]),
                 )
             ],
         ),
@@ -228,20 +229,44 @@ app.layout = dbc.Container(
         dbc.Row(
             children=[
                 dbc.Col(
-                    children=dcc.Button(
-                        "Insert vertex",
-                        id="insert-vertex-button",
-                        n_clicks=0,
-                        disabled=False
+                    children=daq.ToggleSwitch(
+                        id="add-vertex-mode-toggle",
+                        value=False,
+                        label="Add vertex mode",
                     )
                 ),
                 dbc.Col(
-                    children=dcc.Slider(
-                        -5, 5, 0.1,
-                        id="plane-slider",
-                        marks=None,
-                        value=0,
+                    children=[
+                        dcc.Slider(
+                            -5, 5, 0.1,
+                            id="x-slider",
+                            marks=None,
+                            value=0,
+                            disabled=True
+                        ),
+                        dcc.Slider(
+                            -5, 5, 0.1,
+                            id="y-slider",
+                            marks=None,
+                            value=0,
+                            disabled=True
+                        ),
+                        dcc.Slider(
+                            -5, 5, 0.1,
+                            id="z-slider",
+                            marks=None,
+                            value=0,
+                            disabled=True
+                        )
+                    ]
+                ),
+                dbc.Col(
+                    children=dcc.Button(
+                        "Add vertex",
+                        id="add-vertex-button",
+                        n_clicks=0,
                         disabled=True
+                
                     )
                 ),
                 dbc.Col(
@@ -289,28 +314,14 @@ app.layout = dbc.Container(
     State("graph", "data"),
     State("selected-vertex", "data"),
     State("selected-edge", "data"),
-    State("plane-slider", "value"),
     prevent_initial_call=True,
 )
-def select(info, graph_data, selected_vertex, selected_edge, plane_height):
+def select(info, graph_data, selected_vertex, selected_edge):
     if not info or "representationId" not in info:
         return no_update, no_update, no_update, no_update, no_update
     
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
-
-    if info["representationId"] == "plane-rep":
-        position = [point[0], point[1], plane_height]
-        x, y, z = position
-        vertex = graph.add_vertex(position, "", [0, 0, 0])
-        return (
-            graph.to_dict(),
-            vertex.id,
-            None,
-            False,
-            f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
-        )
-    
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
     if info["representationId"] in ("spheres-rep", "highlight-vertex-rep"):
@@ -337,7 +348,7 @@ def select(info, graph_data, selected_vertex, selected_edge, plane_height):
             None,
             [selected_vertex, vertex_id],
             False,
-            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nCreating a new edge between vertex {selected_vertex} and vertex {vertex_id}"
+            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex} and vertex {vertex_id}"
         )
     
     if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
@@ -356,22 +367,60 @@ def select(info, graph_data, selected_vertex, selected_edge, plane_height):
         )
 
 @app.callback(
-    Output("plane-rep", "actor"),
-    Output("plane-slider", "disabled"),
-    Input("insert-vertex-button", "n_clicks")
+    Output("add-vertex-rep", "actor"),
+    Output("x-slider", "disabled"),
+    Output("y-slider", "disabled"),
+    Output("z-slider", "disabled"),
+    Output("add-vertex-button", "disabled"),
+    Input("add-vertex-mode-toggle", "value")
 )
-def show_plane(n_clicks):
+def add_vertex_mode(mode):
+    if mode:
+        return (
+            {"visibility": True},
+            False,
+            False,
+            False,
+            False
+        )
     return (
-        {"visibility": True},
-        False
+        {"visibility": False},
+        True,
+        True,
+        True,
+        True
     )
 
 @app.callback(
-    Output("plane-mesh", "state"),
-    Input("plane-slider", "value")
+    Output("add-vertex-mesh", "state"),
+    Input("x-slider", "value"),
+    Input("y-slider", "value"),
+    Input("z-slider", "value"),
 )
-def move_plane(plane_height):
-    return plane_mesh_state(plane_height)
+def move_add_vertex(x, y, z):
+    return add_vertex_mesh_state([x, y, z])
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("delete-button", "disabled", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("add-vertex-button", "n_clicks"),
+    State("graph", "data"),
+    State("x-slider", "value"),
+    State("y-slider", "value"),
+    State("z-slider", "value"),
+    prevent_initial_call=True
+)
+def add_vertex(n_clicks, graph_data, x, y, z):
+    graph = TopologyGraph.from_dict(graph_data)
+    vertex = graph.add_vertex([x, y, z], "", [0, 0, 0])
+    return (
+        graph.to_dict(),
+        vertex.id,
+        False,
+        f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
+    )
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
