@@ -6,159 +6,25 @@ App
 Plotly Dash app with callbacks.
 """
 
-from dash import Dash, Input, Output, State, html, dcc, no_update, callback
+from dash import Dash, Input, Output, State, html, dcc, no_update, callback, ClientsideFunction
 import dash_bootstrap_components as dbc
 import dash_daq as daq
 import dash_vtk
-from dash_vtk.utils import to_mesh_state
 
-from topology_gui._internal.topology_graph import TopologyGraph
-from topology_gui._internal.vertex import Vertex
-from topology_gui._internal.edge import Edge
+from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
 from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
+from topology_gui._internal.mesh_states.topology_graph import tubes_mesh_state, spheres_mesh_state, highlight_vertex_mesh_state, highlight_edge_mesh_state, add_vertex_mesh_state
 
 import numpy as np
-import pyvista as pv
 
-# Shape dimension constants
-TUBE_RADIUS = 0.05
-SPHERE_RADIUS = 0.1
+from topology_gui._internal.demo_zr_cluster import initial_graph_dict
 
 # GUI setup
 app = Dash(__name__, external_stylesheets=[dbc.themes.YETI])
 server = app.server
 
-# TopologyGraph initialization
-initial_graph = TopologyGraph()
-
-a = 1 # a1y
-b = 0.5 # b
-c = 1 # c
-dy = -2 # d1y
-dz = 1 #d1z
-
-initial_graph.add_vertex([0, a, 0], "MetalVertex", [255, 0, 0])
-initial_graph.add_vertex([a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
-initial_graph.add_vertex([-1 * a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0])
-initial_graph.add_vertex([0, 0, b], "UnaligningVertex", [255, 255, 0])
-initial_graph.add_vertex([0, a + c, 0], "CpLigandVertex", [0, 255, 0])
-initial_graph.add_vertex([(a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
-initial_graph.add_vertex([-1 * (a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex", [0, 255, 0])
-initial_graph.add_vertex([0, dy, dz], "BiDentateLigandVertex", [0, 0, 255])
-initial_graph.add_vertex([dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
-initial_graph.add_vertex([-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex", [0, 0, 255])
-initial_graph.add_vertex([0, dy, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-initial_graph.add_vertex([dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-initial_graph.add_vertex([-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex", [255, 0, 255])
-
-# Zr-Zr
-initial_graph.add_edge(0, 1)
-initial_graph.add_edge(0, 2)
-initial_graph.add_edge(1, 2)
-# Zr-O (center)
-initial_graph.add_edge(0, 3)
-initial_graph.add_edge(1, 3)
-initial_graph.add_edge(2, 3)
-# Zr-Cp
-initial_graph.add_edge(0, 4)
-initial_graph.add_edge(0, 4)
-initial_graph.add_edge(0, 4)
-initial_graph.add_edge(0, 4)
-initial_graph.add_edge(0, 4)
-initial_graph.add_edge(1, 5)
-initial_graph.add_edge(1, 5)
-initial_graph.add_edge(1, 5)
-initial_graph.add_edge(1, 5)
-initial_graph.add_edge(1, 5)
-initial_graph.add_edge(2, 6)
-initial_graph.add_edge(2, 6)
-initial_graph.add_edge(2, 6)
-initial_graph.add_edge(2, 6)
-initial_graph.add_edge(2, 6)
-# Zr-O (above, blue)
-initial_graph.add_edge(0, 8)
-initial_graph.add_edge(0, 9)
-initial_graph.add_edge(1, 7)
-initial_graph.add_edge(1, 9)
-initial_graph.add_edge(2, 7)
-initial_graph.add_edge(2, 8)
-# Zr-O (below, pink)
-initial_graph.add_edge(0, 11)
-initial_graph.add_edge(0, 12)
-initial_graph.add_edge(1, 10)
-initial_graph.add_edge(1, 12)
-initial_graph.add_edge(2, 10)
-initial_graph.add_edge(2, 11)
-
-# 3D visualization
-def build_lines(graph):
-    """
-    Build base PyVista PolyData object.
-    """
-    vertex_positions, edges, vertex_colors = graph.get_pyvista_info()
-    lines = pv.PolyData(
-        vertex_positions,
-        lines=edges,
-    )
-    lines.point_data["colors"] = vertex_colors
-    return lines
-
-def tubes_mesh_state(graph):
-    """
-    Create mesh state for tubes around the edges.
-    """
-    tubes = build_lines(graph).tube(radius=TUBE_RADIUS, n_sides=24)
-    return to_mesh_state(tubes)
-
-def spheres_mesh_state(graph):
-    """
-    Create mesh state for spheres at the vertices.
-    """
-    spheres = build_lines(graph).glyph(
-        geom=pv.Sphere(radius=SPHERE_RADIUS, theta_resolution=24, phi_resolution=24),
-        orient=False,
-        scale=False,
-    )
-    return to_mesh_state(spheres, field_to_keep="colors")
-
-def highlight_vertex_mesh_state(center):
-    """
-    Create mesh state for highlight sphere around selected vertex.
-    """
-    highlight = pv.Sphere(
-        radius=SPHERE_RADIUS * 2, 
-        center=center,
-        theta_resolution=24,
-        phi_resolution=24
-    )
-    return to_mesh_state(highlight)
-
-def highlight_edge_mesh_state(vertex1_position, vertex2_position):
-    """
-    Create mesh state for highlight tube around selected edge.
-    """
-    lines = pv.PolyData(
-        np.array([vertex1_position, vertex2_position]),
-        force_float=False,
-        lines=[2, 0, 1],
-    )
-    highlight = lines.tube(
-        radius=TUBE_RADIUS * 2,
-        n_sides=24
-    )
-    return to_mesh_state(highlight)
-
-def add_vertex_mesh_state(center):
-    """
-    Create mesh state for vertex to be added.
-    """
-    vertex = pv.Sphere(
-        radius=SPHERE_RADIUS, 
-        center=center,
-        theta_resolution=24,
-        phi_resolution=24
-    )
-    return to_mesh_state(vertex)
+# TopologyGraph initialization with Zr cluster
+initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 
 view = dash_vtk.View(
      id="view",
@@ -496,6 +362,11 @@ def render(graph_data, selected_vertex, selected_edge):
         no_update,
         {"visibility": False}
     )
+
+# app.clientside_callback(
+#     ClientsideFunction(namespace="clientside", function_name="make_draggable"),
+#     Output("graph", "data"),
+#     Input(""
 
 if __name__ == "__main__":
     app.run(debug=True)

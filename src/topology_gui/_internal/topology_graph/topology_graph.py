@@ -4,8 +4,8 @@ from collections import abc
 
 import numpy as np
 
-from topology_gui._internal.vertex import Vertex
-from topology_gui._internal.edge import Edge
+from topology_gui._internal.topology_graph.vertex import Vertex
+from topology_gui._internal.topology_graph.edge import Edge
 
 class TopologyGraph:
     """
