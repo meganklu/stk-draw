@@ -19,6 +19,37 @@ import numpy as np
 
 from topology_gui._internal.demo_zr_cluster import initial_graph_dict
 
+default_interaction = [
+    {
+        "button": 1,
+        "action": "Rotate",
+    }, {
+        "button": 2,
+        "action": "Pan",
+    }, {
+        "button": 3,
+        "action": "Zoom",
+        "scrollEnabled": True,
+    }, {
+        "button": 1,
+        "action": "Pan",
+        "shift": True,
+    }, {
+        "button": 1,
+        "action": "Zoom",
+        "alt": True,
+    }, {
+        "button": 1,
+        "action": "ZoomToMouse",
+        "control": True,
+    }, {
+        "button": 1,
+        "action": "Roll",
+        "alt": True,
+        "shift": True,
+    }
+]
+
 # GUI setup
 app = Dash(__name__, external_stylesheets=[dbc.themes.YETI])
 server = app.server
@@ -29,6 +60,7 @@ initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 view = dash_vtk.View(
      id="view",
      pickingModes=["click"],
+     interactorSettings=default_interaction,
      children=[
         dash_vtk.GeometryRepresentation(
             id="tubes-rep",
@@ -95,44 +127,12 @@ app.layout = dbc.Container(
         dbc.Row(
             children=[
                 dbc.Col(
-                    children=daq.ToggleSwitch(
-                        id="add-vertex-mode-toggle",
-                        value=False,
-                        label="Add vertex mode",
-                    )
-                ),
-                dbc.Col(
-                    children=[
-                        dcc.Slider(
-                            -5, 5, 0.1,
-                            id="x-slider",
-                            marks=None,
-                            value=0,
-                            disabled=True
-                        ),
-                        dcc.Slider(
-                            -5, 5, 0.1,
-                            id="y-slider",
-                            marks=None,
-                            value=0,
-                            disabled=True
-                        ),
-                        dcc.Slider(
-                            -5, 5, 0.1,
-                            id="z-slider",
-                            marks=None,
-                            value=0,
-                            disabled=True
-                        )
-                    ]
-                ),
-                dbc.Col(
-                    children=dcc.Button(
-                        "Add vertex",
-                        id="add-vertex-button",
-                        n_clicks=0,
-                        disabled=True
-                
+                    children=dcc.Dropdown(
+                        options=["Navigate", "Manipulate"],
+                        value="Navigate",
+                        id="interaction-mode-dropdown",
+                        searchable=False,
+                        clearable=False
                     )
                 ),
                 dbc.Col(
@@ -141,7 +141,6 @@ app.layout = dbc.Container(
                         id="delete-button",
                         n_clicks=0,
                         disabled=True
-                        
                     )
                 ),
             ],
@@ -233,62 +232,6 @@ def select(info, graph_data, selected_vertex, selected_edge):
         )
 
 @app.callback(
-    Output("add-vertex-rep", "actor"),
-    Output("x-slider", "disabled"),
-    Output("y-slider", "disabled"),
-    Output("z-slider", "disabled"),
-    Output("add-vertex-button", "disabled"),
-    Input("add-vertex-mode-toggle", "value")
-)
-def add_vertex_mode(mode):
-    if mode:
-        return (
-            {"visibility": True},
-            False,
-            False,
-            False,
-            False
-        )
-    return (
-        {"visibility": False},
-        True,
-        True,
-        True,
-        True
-    )
-
-@app.callback(
-    Output("add-vertex-mesh", "state"),
-    Input("x-slider", "value"),
-    Input("y-slider", "value"),
-    Input("z-slider", "value"),
-)
-def move_add_vertex(x, y, z):
-    return add_vertex_mesh_state([x, y, z])
-
-@app.callback(
-    Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertex", "data", allow_duplicate=True),
-    Output("delete-button", "disabled", allow_duplicate=True),
-    Output("tooltip", "children", allow_duplicate=True),
-    Input("add-vertex-button", "n_clicks"),
-    State("graph", "data"),
-    State("x-slider", "value"),
-    State("y-slider", "value"),
-    State("z-slider", "value"),
-    prevent_initial_call=True
-)
-def add_vertex(n_clicks, graph_data, x, y, z):
-    graph = TopologyGraph.from_dict(graph_data)
-    vertex = graph.add_vertex([x, y, z], "", [0, 0, 0])
-    return (
-        graph.to_dict(),
-        vertex.id,
-        False,
-        f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
-    )
-
-@app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
@@ -362,6 +305,15 @@ def render(graph_data, selected_vertex, selected_edge):
         no_update,
         {"visibility": False}
     )
+
+@app.callback(
+    Output("view", "interactorSettings"),
+    Input("interaction-mode-dropdown", "value")
+)
+def update_interaction_mode(mode):
+    if mode == "Navigate":
+        return default_interaction
+    return []
 
 # app.clientside_callback(
 #     ClientsideFunction(namespace="clientside", function_name="make_draggable"),
