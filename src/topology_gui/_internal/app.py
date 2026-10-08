@@ -19,7 +19,7 @@ import numpy as np
 
 from topology_gui._internal.demo_zr_cluster import initial_graph_dict
 
-default_interaction = [
+navigate_interaction = [
     {
         "button": 1,
         "action": "Rotate",
@@ -50,6 +50,19 @@ default_interaction = [
     }
 ]
 
+manipulate_interaction=[
+    {
+        "button": 3,
+        "action": "Rotate",
+    }, {
+        "button": 2,
+        "action": "Pan",
+    }, {
+        "action": "Zoom",
+        "scrollEnabled": True,
+    }
+]
+
 # GUI setup
 app = Dash(__name__, external_stylesheets=[dbc.themes.YETI])
 server = app.server
@@ -60,7 +73,7 @@ initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 view = dash_vtk.View(
      id="view",
      pickingModes=["click"],
-     interactorSettings=default_interaction,
+     interactorSettings=navigate_interaction,
      children=[
         dash_vtk.GeometryRepresentation(
             id="tubes-rep",
@@ -124,6 +137,7 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertex", data=None),
         dcc.Store(id="selected-edge", data=None),
+        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0}),
         dbc.Row(
             children=[
                 dbc.Col(
@@ -149,6 +163,7 @@ app.layout = dbc.Container(
         html.Div(
             children=[
                 html.Div(
+                    id="view-container",
                     style={"width": "100%", "height": "100%"},
                     children=[view],
                 )
@@ -312,13 +327,40 @@ def render(graph_data, selected_vertex, selected_edge):
 )
 def update_interaction_mode(mode):
     if mode == "Navigate":
-        return default_interaction
-    return []
+        return navigate_interaction
+    return manipulate_interaction
 
-# app.clientside_callback(
-#     ClientsideFunction(namespace="clientside", function_name="make_draggable"),
-#     Output("graph", "data"),
-#     Input(""
+app.clientside_callback(
+    ClientsideFunction(namespace="clientside", function_name="set_drag_info"),
+    Output("view-container", "id"),
+    Input("view-container", "id"),
+    Input("interaction-mode-dropdown", "value"),
+    prevent_initial_call=True,
+)
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertex", "data", allow_duplicate=True),
+    Input("drag-info", "data"),
+    State("graph", "data"),
+    State("selected-vertex", "data"),
+    prevent_initial_call=True,
+)
+def move_vertex(drag, graph_data, selected_vertex):
+    graph = TopologyGraph.from_dict(graph_data)
+
+    if selected_vertex is None:
+        return no_update, no_update
+
+    vertex = graph.get_vertex(selected_vertex)
+    x, y, z = vertex.position
+    dx = drag["dx"]
+    dy = drag["dy"]
+    vertex.position = [x + dx, y + dy, z]
+
+    if drag["dragging"]:
+        return graph.to_dict(), no_update
+    return graph.to_dict(), None
 
 if __name__ == "__main__":
     app.run(debug=True)
