@@ -6,7 +6,7 @@ App
 Plotly Dash app with callbacks.
 """
 
-from dash import Dash, Input, Output, State, html, dcc, no_update, callback, ClientsideFunction
+from dash import Dash, Input, Output, State, html, dcc, no_update, ClientsideFunction
 import dash_bootstrap_components as dbc
 import dash_daq as daq
 import dash_vtk
@@ -137,7 +137,7 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertex", data=None),
         dcc.Store(id="selected-edge", data=None),
-        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0}),
+        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
         dbc.Row(
             children=[
                 dbc.Col(
@@ -212,23 +212,23 @@ def select(info, graph_data, selected_vertex, selected_edge):
         if selected_vertex is None:
             return (
                 no_update,
-                vertex_id,
+                {"id": vertex_id, "position": vertex.position},
                 None,
                 False,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
             )
-        if selected_vertex == vertex_id:
+        if selected_vertex["id"] == vertex_id:
             # Deselect
             return no_update, None, None, True, ""
 
         # Create new edge
-        graph.add_edge(selected_vertex, vertex_id)
+        graph.add_edge(selected_vertex["id"], vertex_id)
         return (
             graph.to_dict(),
             None,
-            [selected_vertex, vertex_id],
+            [selected_vertex["id"], vertex_id],
             False,
-            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex} and vertex {vertex_id}"
+            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex["id"]} and vertex {vertex_id}"
         )
     
     if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
@@ -246,6 +246,8 @@ def select(info, graph_data, selected_vertex, selected_edge):
             f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)"
         )
 
+    return no_update, no_update, no_update, no_update, no_update
+
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
@@ -261,13 +263,13 @@ def select(info, graph_data, selected_vertex, selected_edge):
 def delete(n_clicks, graph_data, selected_vertex, selected_edge):
     graph = TopologyGraph.from_dict(graph_data)
     if selected_vertex is not None:
-        graph.remove_vertex(selected_vertex)
+        graph.remove_vertex(selected_vertex["id"])
         return (
             graph.to_dict(),
             None,
             no_update,
             True,
-            f"Removed vertex {selected_vertex}"
+            f"Removed vertex {selected_vertex["id"]}"
         )
     graph.remove_edge(selected_edge[0], selected_edge[1])
     return (
@@ -315,7 +317,7 @@ def render(graph_data, selected_vertex, selected_edge):
     return (
         tubes_mesh_state(graph), 
         spheres_mesh_state(graph), 
-        highlight_vertex_mesh_state(graph.get_vertex(selected_vertex).position),
+        highlight_vertex_mesh_state(selected_vertex["position"]),
         {"visibility": True},
         no_update,
         {"visibility": False}
@@ -334,13 +336,16 @@ app.clientside_callback(
     ClientsideFunction(namespace="clientside", function_name="set_drag_info"),
     Output("view-container", "id"),
     Input("view-container", "id"),
+    Input("view", "id"),
     Input("interaction-mode-dropdown", "value"),
+    Input("selected-vertex", "data"),
     prevent_initial_call=True,
 )
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
     Input("drag-info", "data"),
     State("graph", "data"),
     State("selected-vertex", "data"),
@@ -352,15 +357,25 @@ def move_vertex(drag, graph_data, selected_vertex):
     if selected_vertex is None:
         return no_update, no_update
 
-    vertex = graph.get_vertex(selected_vertex)
+    vertex = graph.get_vertex(selected_vertex["id"])
     x, y, z = vertex.position
     dx = drag["dx"]
     dy = drag["dy"]
-    vertex.position = [x + dx, y + dy, z]
+    dz = drag["dz"]
+    vertex.position = [x + dx, y + dy, z + dz]
+    x, y, z = vertex.position
 
     if drag["dragging"]:
-        return graph.to_dict(), no_update
-    return graph.to_dict(), None
+        return (
+            graph.to_dict(), 
+            {"id": selected_vertex["id"], "position": vertex.position},
+            f"Moved vertex {selected_vertex["id"]} to ({x:.2f}, {y:.2f}, {z:.2f})"
+        )
+    return (
+        graph.to_dict(), 
+        None,
+        f"Moved vertex {selected_vertex["id"]} to ({x:.2f}, {y:.2f}, {z:.2f})"
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
