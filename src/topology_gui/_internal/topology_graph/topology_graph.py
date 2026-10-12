@@ -12,10 +12,15 @@ class TopologyGraph:
     Represents a topology graph.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, name: str = None) -> None:
         """
         Initialize a :class:`.TopologyGraph`.
         """
+        if name is None:
+            name = "topology_graph"
+        else:
+            self._name = name
+
         # vertex_id -> Vertex
         self._vertices = {}
 
@@ -23,6 +28,23 @@ class TopologyGraph:
         self._adjacency_list = {}
 
         self._next_vertex_id = 0
+
+    @property
+    def name(self) -> str:
+        """
+        Get the name.
+
+        Returns:
+            The name of the :class:`TopologyGraph`.
+        """
+        return self._name
+
+    @name.setter
+    def name(self, name: str = None):
+        """
+        Change the name of the topology graph.
+        """
+        self._name = name
 
     def get_vertex(self, vertex_id: int) -> Vertex:
         """
@@ -262,6 +284,7 @@ class TopologyGraph:
             if vertex1_id == edge.vertex1_id
         ]
         return {
+            "name": self._name,
             "next_vertex_id": self._next_vertex_id,
             "vertices": [vertex.to_dict() for vertex in self._vertices.values()],
             "edges": edges,
@@ -272,7 +295,7 @@ class TopologyGraph:
         """
         Create a :class:`.TopologyGraph` object from a dictionary.
         """
-        graph = cls()
+        graph = cls(data["name"])
         graph._next_vertex_id = data["next_vertex_id"]
         for vertex_data in data["vertices"]:
             vertex = Vertex.from_dict(vertex_data)

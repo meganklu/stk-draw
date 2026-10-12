@@ -16,6 +16,8 @@ from topology_gui._internal.utilities.utilities import closest_vertex, closest_e
 from topology_gui._internal.mesh_states.topology_graph import tubes_mesh_state, spheres_mesh_state, highlight_vertex_mesh_state, highlight_edge_mesh_state
 
 import numpy as np
+import json
+import base64
 
 from topology_gui._internal.demo_zr_cluster import initial_graph_dict
 
@@ -64,7 +66,7 @@ manipulate_interaction=[
 ]
 
 # GUI setup
-app = Dash(__name__, external_stylesheets=[dbc.themes.YETI])
+app = Dash(__name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI])
 server = app.server
 
 # TopologyGraph initialization with Zr cluster
@@ -127,38 +129,99 @@ app.layout = dbc.Container(
         dcc.Store(id="selected-vertex", data=None),
         dcc.Store(id="selected-edge", data=None),
         dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
-        dbc.Row(
-            children=[
-                html.Div(
-                    [
-                        dbc.RadioItems(
-                            id="interaction-mode-radios",
-                            className="btn-group",
-                            inputClassName="btn-check",
-                            labelClassName="btn btn-outline-primary",
-                            labelCheckedClassName="active",
-                            options=[
-                                {"label": "Navigate", "value": 1},
-                                {"label": "Manipulate", "value": 2},
-                            ],
-                            value=1,
+        html.Div(
+            [
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            dbc.Input(
+                                id="name-input",
+                                placeholder="topology_graph",
+                                value=initial_graph.name,
+                                type="text",
+                                size="lg",
+                                disabled=True
+                            ),
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit name",
+                                id="name-button",
+                                type="submit"
+                            )
                         ),
                     ],
-                    className="radio-group",
+                    align="center",
+                    justify="start"
                 ),
-                dbc.Button(
-                    "Add vertex",
-                    id="add-vertex-button",
-                    n_clicks=0
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            dbc.DropdownMenu(
+                                [
+                                    dcc.Upload(
+                                        id="upload-file",
+                                        children=dbc.DropdownMenuItem(
+                                            "Open from file",
+                                            id="open-button"
+                                        ),
+                                        accept=".json"
+                                    ),
+                                    html.Div([
+                                        dbc.DropdownMenuItem(
+                                            "Save to file",
+                                            id="save-button"
+                                        ),
+                                        dcc.Download(
+                                            id="download-file"
+                                        )
+                                    ])
+                                ],
+                                label="File"
+                            ),
+                            width="auto"
+                        ),
+                        dbc.Col(
+                            [
+                                dbc.RadioItems(
+                                    id="interaction-mode-radios",
+                                    className="btn-group",
+                                    inputClassName="btn-check",
+                                    labelClassName="btn btn-outline-primary",
+                                    labelCheckedClassName="active",
+                                    options=[
+                                        {"label": "Navigate", "value": 1},
+                                        {"label": "Manipulate", "value": 2},
+                                    ],
+                                    value=1,
+                                ),
+                            ],
+                            className="radio-group",
+                            width="auto"
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Add vertex",
+                                id="add-vertex-button",
+                                n_clicks=0
+                            ),
+                            width="auto"
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Delete",
+                                id="delete-button",
+                                n_clicks=0,
+                                disabled=True
+                            ),
+                            width="auto"
+                        )
+                    ],
+                    align="end",
+                    justify="start"
                 ),
-                dbc.Button(
-                    "Delete",
-                    id="delete-button",
-                    n_clicks=0,
-                    disabled=True
-                )
             ],
-            style={"height": "12%", "alignItems": "center"},
+            style={"height": "12%"}
         ),
         html.Div(
             children=[
@@ -193,7 +256,7 @@ app.layout = dbc.Container(
     State("graph", "data"),
     State("selected-vertex", "data"),
     State("selected-edge", "data"),
-    prevent_initial_call=True,
+    prevent_initial_call=True
 )
 def select(info, graph_data, selected_vertex, selected_edge):
     if not info or "representationId" not in info:
@@ -370,7 +433,7 @@ app.clientside_callback(
     Input("drag-info", "data"),
     State("graph", "data"),
     State("selected-vertex", "data"),
-    prevent_initial_call=True,
+    prevent_initial_call=True
 )
 def move_vertex(drag, graph_data, selected_vertex):
     graph = TopologyGraph.from_dict(graph_data)
@@ -396,6 +459,78 @@ def move_vertex(drag, graph_data, selected_vertex):
         graph.to_dict(), 
         None,
         f"Moved vertex {selected_vertex["id"]} to ({x:.2f}, {y:.2f}, {z:.2f})"
+    )
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("name-input", "disabled"),
+    Output("name-button", "children"),
+    Input("name-button", "n_clicks"),
+    State("name-input", "disabled"),
+    State("name-input", "value"),
+    State("graph", "data"),
+    prevent_initial_call=True 
+)
+def edit_name(n_clicks, input_disabled, name, graph_data):
+    if input_disabled:
+        # Clicking button turns on input
+        return no_update, False, "Save name"
+    # Change graph name
+    graph = TopologyGraph.from_dict(graph_data)
+    graph.name = name
+    return (
+        graph.to_dict(),
+        True,
+        "Edit name"
+    )
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("name-input", "value"),
+    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-edge", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("upload-file", "contents"),
+    Input("upload-file", "filename"),
+    prevent_initial_call=True
+)
+def open_from_file(contents, filename):
+    if contents:
+        content_type, content_string = contents.split(",")
+        graph_data_string = base64.b64decode(content_string)
+        try:
+            graph_data = json.loads(graph_data_string)
+            graph = TopologyGraph.from_dict(graph_data)
+            return (
+                graph.to_dict(), 
+                graph.name, 
+                None, 
+                None,
+                f"Opened topology graph from file {filename}"
+            )
+        except Exception as e:
+            print(e)
+            return (
+                no_update, 
+                no_update, 
+                no_update, 
+                no_update,
+                f"Unable to open file {filename}"
+            )
+    return no_update, no_update, no_update, no_update, no_update
+
+@app.callback(
+    Output("download-file", "data"),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("save-button", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True
+)
+def save_to_file(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    return (
+        dict(content=json.dumps(graph_data, indent=4), filename=f"{graph.name}.json"),
+        f"Saved topology graph to file {graph.name}.json"
     )
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ import numpy as np
 
 def initial_graph_dict() -> dict:
     # TopologyGraph initialization
-    initial_graph = TopologyGraph()
+    initial_graph = TopologyGraph("zr_cluster")
 
     a = 1 # a1y
     b = 0.5 # b
