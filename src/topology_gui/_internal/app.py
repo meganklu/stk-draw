@@ -6,14 +6,30 @@ App
 Plotly Dash app with callbacks.
 """
 
-from dash import Dash, Input, Output, State, html, dcc, no_update, ClientsideFunction
+from dash import (
+    Dash,
+    Input,
+    Output,
+    State,
+    html,
+    dcc,
+    no_update,
+    ClientsideFunction,
+)
 import dash_bootstrap_components as dbc
-import dash_daq as daq
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
-from topology_gui._internal.mesh_states.topology_graph import tubes_mesh_state, spheres_mesh_state, highlight_vertex_mesh_state, highlight_edge_mesh_state
+from topology_gui._internal.utilities.utilities import (
+    closest_vertex,
+    closest_edge,
+)
+from topology_gui._internal.mesh_states.topology_graph import (
+    tubes_mesh_state,
+    spheres_mesh_state,
+    highlight_vertex_mesh_state,
+    highlight_edge_mesh_state,
+)
 
 import numpy as np
 import json
@@ -25,58 +41,68 @@ navigate_interaction = [
     {
         "button": 1,
         "action": "Rotate",
-    }, {
+    },
+    {
         "button": 2,
         "action": "Pan",
-    }, {
+    },
+    {
         "button": 3,
         "action": "Zoom",
         "scrollEnabled": True,
-    }, {
+    },
+    {
         "button": 1,
         "action": "Pan",
         "shift": True,
-    }, {
+    },
+    {
         "button": 1,
         "action": "Zoom",
         "alt": True,
-    }, {
+    },
+    {
         "button": 1,
         "action": "ZoomToMouse",
         "control": True,
-    }, {
+    },
+    {
         "button": 1,
         "action": "Roll",
         "alt": True,
         "shift": True,
-    }
+    },
 ]
 
-manipulate_interaction=[
+manipulate_interaction = [
     {
         "button": 3,
         "action": "Rotate",
-    }, {
+    },
+    {
         "button": 2,
         "action": "Pan",
-    }, {
+    },
+    {
         "action": "Zoom",
         "scrollEnabled": True,
-    }
+    },
 ]
 
 # GUI setup
-app = Dash(__name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI])
+app = Dash(
+    __name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI]
+)
 server = app.server
 
 # TopologyGraph initialization with Zr cluster
 initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 
 view = dash_vtk.View(
-     id="view",
-     pickingModes=["click"],
-     interactorSettings=navigate_interaction,
-     children=[
+    id="view",
+    pickingModes=["click"],
+    interactorSettings=navigate_interaction,
+    children=[
         dash_vtk.GeometryRepresentation(
             id="tubes-rep",
             children=[
@@ -103,7 +129,9 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="highlight-vertex-mesh",
-                    state=highlight_vertex_mesh_state(initial_graph.get_vertex_info()[1][0]),
+                    state=highlight_vertex_mesh_state(
+                        initial_graph.get_vertex_info()[1][0]
+                    ),
                 )
             ],
         ),
@@ -114,11 +142,14 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="highlight-edge-mesh",
-                    state=highlight_edge_mesh_state(initial_graph.get_vertex_info()[1][0], initial_graph.get_vertex_info()[1][1]),
+                    state=highlight_edge_mesh_state(
+                        initial_graph.get_vertex_info()[1][0],
+                        initial_graph.get_vertex_info()[1][1],
+                    ),
                 )
             ],
         ),
-     ],
+    ],
 )
 
 app.layout = dbc.Container(
@@ -128,7 +159,9 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertex", data=None),
         dcc.Store(id="selected-edge", data=None),
-        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
+        dcc.Store(
+            id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
+        ),
         html.Div(
             [
                 dbc.Row(
@@ -140,19 +173,18 @@ app.layout = dbc.Container(
                                 value=initial_graph.name,
                                 type="text",
                                 size="lg",
-                                disabled=True
+                                readonly=True,
+                                n_submit=0,
                             ),
                         ),
                         dbc.Col(
                             dbc.Button(
-                                "Edit name",
-                                id="name-button",
-                                type="submit"
+                                "Edit name", id="name-button", type="submit"
                             )
                         ),
                     ],
                     align="center",
-                    justify="start"
+                    justify="start",
                 ),
                 dbc.Row(
                     children=[
@@ -162,24 +194,23 @@ app.layout = dbc.Container(
                                     dcc.Upload(
                                         id="upload-file",
                                         children=dbc.DropdownMenuItem(
-                                            "Open from file",
-                                            id="open-button"
+                                            "Open from file", id="open-button"
                                         ),
-                                        accept=".json"
+                                        accept=".json",
                                     ),
-                                    html.Div([
-                                        dbc.DropdownMenuItem(
-                                            "Save to file",
-                                            id="save-button"
-                                        ),
-                                        dcc.Download(
-                                            id="download-file"
-                                        )
-                                    ])
+                                    html.Div(
+                                        [
+                                            dbc.DropdownMenuItem(
+                                                "Save to file",
+                                                id="save-button",
+                                            ),
+                                            dcc.Download(id="download-file"),
+                                        ]
+                                    ),
                                 ],
-                                label="File"
+                                label="File",
                             ),
-                            width="auto"
+                            width="auto",
                         ),
                         dbc.Col(
                             [
@@ -197,31 +228,31 @@ app.layout = dbc.Container(
                                 ),
                             ],
                             className="radio-group",
-                            width="auto"
+                            width="auto",
                         ),
                         dbc.Col(
                             dbc.Button(
                                 "Add vertex",
                                 id="add-vertex-button",
-                                n_clicks=0
+                                n_clicks=0,
                             ),
-                            width="auto"
+                            width="auto",
                         ),
                         dbc.Col(
                             dbc.Button(
                                 "Delete",
                                 id="delete-button",
                                 n_clicks=0,
-                                disabled=True
+                                disabled=True,
                             ),
-                            width="auto"
-                        )
+                            width="auto",
+                        ),
                     ],
                     align="end",
-                    justify="start"
+                    justify="start",
                 ),
             ],
-            style={"height": "12%"}
+            style={"height": "12%"},
         ),
         html.Div(
             children=[
@@ -246,6 +277,7 @@ app.layout = dbc.Container(
     ],
 )
 
+
 # Interaction
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -256,12 +288,12 @@ app.layout = dbc.Container(
     State("graph", "data"),
     State("selected-vertex", "data"),
     State("selected-edge", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def select(info, graph_data, selected_vertex, selected_edge):
     if not info or "representationId" not in info:
         return no_update, no_update, no_update, no_update
-    
+
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
@@ -276,7 +308,7 @@ def select(info, graph_data, selected_vertex, selected_edge):
                 no_update,
                 {"id": vertex_id, "position": vertex.position},
                 None,
-                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
+                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
             )
         if selected_vertex["id"] == vertex_id:
             # Deselect
@@ -288,24 +320,29 @@ def select(info, graph_data, selected_vertex, selected_edge):
             graph.to_dict(),
             None,
             [selected_vertex["id"], vertex_id],
-            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex["id"]} and vertex {vertex_id}"
+            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex['id']} and vertex {vertex_id}",
         )
-    
+
     if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
-        (vertex1_id, vertex2_id) = closest_edge(point, vertex_ids, vertex_positions, edge_vertex_ids)
+        (vertex1_id, vertex2_id) = closest_edge(
+            point, vertex_ids, vertex_positions, edge_vertex_ids
+        )
         if selected_edge == [vertex1_id, vertex2_id]:
             # Deselect
             return no_update, None, None, ""
-        num_connections = graph.get_edge(vertex1_id, vertex2_id).num_connections
+        num_connections = graph.get_edge(
+            vertex1_id, vertex2_id
+        ).num_connections
         return (
             no_update,
             None,
             [vertex1_id, vertex2_id],
-            f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)"
+            f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
         )
 
     return no_update, no_update, no_update, no_update
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -316,7 +353,7 @@ def select(info, graph_data, selected_vertex, selected_edge):
     State("graph", "data"),
     State("selected-vertex", "data"),
     State("selected-edge", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def delete(n_clicks, graph_data, selected_vertex, selected_edge):
     graph = TopologyGraph.from_dict(graph_data)
@@ -326,7 +363,7 @@ def delete(n_clicks, graph_data, selected_vertex, selected_edge):
             graph.to_dict(),
             None,
             no_update,
-            f"Removed vertex {selected_vertex["id"]}"
+            f"Removed vertex {selected_vertex['id']}",
         )
     graph.remove_edge(selected_edge[0], selected_edge[1])
     return (
@@ -335,6 +372,7 @@ def delete(n_clicks, graph_data, selected_vertex, selected_edge):
         None,
         f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
     )
+
 
 @app.callback(
     Output("delete-button", "disabled"),
@@ -346,13 +384,14 @@ def enable_delete(selected_vertex, selected_edge):
         return False
     return True
 
+
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("add-vertex-button", "n_clicks"),
     State("graph", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def add_vertex(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
@@ -361,8 +400,9 @@ def add_vertex(n_clicks, graph_data):
     return (
         graph.to_dict(),
         {"id": vertex.id, "position": vertex.position},
-        f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})"
+        f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})",
     )
+
 
 @app.callback(
     Output("tubes-mesh", "state"),
@@ -373,7 +413,7 @@ def add_vertex(n_clicks, graph_data):
     Output("highlight-edge-rep", "actor"),
     Input("graph", "data"),
     Input("selected-vertex", "data"),
-    Input("selected-edge", "data")
+    Input("selected-edge", "data"),
 )
 def render(graph_data, selected_vertex, selected_edge):
     graph = TopologyGraph.from_dict(graph_data)
@@ -381,12 +421,12 @@ def render(graph_data, selected_vertex, selected_edge):
         if selected_edge is None:
             # No selected vertex or edge
             return (
-                tubes_mesh_state(graph), 
-                spheres_mesh_state(graph), 
-                no_update, 
+                tubes_mesh_state(graph),
+                spheres_mesh_state(graph),
+                no_update,
                 {"visibility": False},
                 no_update,
-                {"visibility": False}
+                {"visibility": False},
             )
         # Selected edge, no selected vertex
         return (
@@ -394,27 +434,32 @@ def render(graph_data, selected_vertex, selected_edge):
             spheres_mesh_state(graph),
             no_update,
             {"visibility": False},
-            highlight_edge_mesh_state(graph.get_vertex(selected_edge[0]).position, graph.get_vertex(selected_edge[1]).position),
-            {"visibility": True}
+            highlight_edge_mesh_state(
+                graph.get_vertex(selected_edge[0]).position,
+                graph.get_vertex(selected_edge[1]).position,
+            ),
+            {"visibility": True},
         )
     # Selected vertex, no selected edge
     return (
-        tubes_mesh_state(graph), 
-        spheres_mesh_state(graph), 
+        tubes_mesh_state(graph),
+        spheres_mesh_state(graph),
         highlight_vertex_mesh_state(selected_vertex["position"]),
         {"visibility": True},
         no_update,
-        {"visibility": False}
+        {"visibility": False},
     )
+
 
 @app.callback(
     Output("view", "interactorSettings"),
-    Input("interaction-mode-radios", "value")
+    Input("interaction-mode-radios", "value"),
 )
 def update_interaction_mode(mode):
     if mode == 1:
         return navigate_interaction
     return manipulate_interaction
+
 
 app.clientside_callback(
     ClientsideFunction(namespace="clientside", function_name="set_drag_info"),
@@ -426,6 +471,7 @@ app.clientside_callback(
     prevent_initial_call=True,
 )
 
+
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
@@ -433,7 +479,7 @@ app.clientside_callback(
     Input("drag-info", "data"),
     State("graph", "data"),
     State("selected-vertex", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def move_vertex(drag, graph_data, selected_vertex):
     graph = TopologyGraph.from_dict(graph_data)
@@ -451,38 +497,39 @@ def move_vertex(drag, graph_data, selected_vertex):
 
     if drag["dragging"]:
         return (
-            graph.to_dict(), 
+            graph.to_dict(),
             {"id": selected_vertex["id"], "position": vertex.position},
-            f"Moved vertex {selected_vertex["id"]} to ({x:.2f}, {y:.2f}, {z:.2f})"
+            f"Moved vertex {selected_vertex['id']} to ({x:.2f}, {y:.2f}, {z:.2f})",
         )
     return (
-        graph.to_dict(), 
+        graph.to_dict(),
         None,
-        f"Moved vertex {selected_vertex["id"]} to ({x:.2f}, {y:.2f}, {z:.2f})"
+        f"Moved vertex {selected_vertex['id']} to ({x:.2f}, {y:.2f}, {z:.2f})",
     )
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("name-input", "disabled"),
+    Output("name-input", "readonly"),
     Output("name-button", "children"),
     Input("name-button", "n_clicks"),
-    State("name-input", "disabled"),
+    Input("name-input", "n_submit"),
+    State("name-input", "readonly"),
     State("name-input", "value"),
     State("graph", "data"),
-    prevent_initial_call=True 
+    prevent_initial_call=True,
 )
-def edit_name(n_clicks, input_disabled, name, graph_data):
-    if input_disabled:
-        # Clicking button turns on input
+def edit_name(
+    button_n_clicks, input_n_submit, input_readonly, name, graph_data
+):
+    if input_readonly:
+        # Clicking button or double clicking input turns on input
         return no_update, False, "Save name"
     # Change graph name
     graph = TopologyGraph.from_dict(graph_data)
     graph.name = name
-    return (
-        graph.to_dict(),
-        True,
-        "Edit name"
-    )
+    return (graph.to_dict(), True, "Edit name")
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -492,7 +539,7 @@ def edit_name(n_clicks, input_disabled, name, graph_data):
     Output("tooltip", "children", allow_duplicate=True),
     Input("upload-file", "contents"),
     Input("upload-file", "filename"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def open_from_file(contents, filename):
     if contents:
@@ -502,36 +549,41 @@ def open_from_file(contents, filename):
             graph_data = json.loads(graph_data_string)
             graph = TopologyGraph.from_dict(graph_data)
             return (
-                graph.to_dict(), 
-                graph.name, 
-                None, 
+                graph.to_dict(),
+                graph.name,
                 None,
-                f"Opened topology graph from file {filename}"
+                None,
+                f"Opened topology graph from file {filename}",
             )
         except Exception as e:
             print(e)
             return (
-                no_update, 
-                no_update, 
-                no_update, 
                 no_update,
-                f"Unable to open file {filename}"
+                no_update,
+                no_update,
+                no_update,
+                f"Unable to open file {filename}",
             )
     return no_update, no_update, no_update, no_update, no_update
+
 
 @app.callback(
     Output("download-file", "data"),
     Output("tooltip", "children", allow_duplicate=True),
     Input("save-button", "n_clicks"),
     State("graph", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def save_to_file(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        dict(content=json.dumps(graph_data, indent=4), filename=f"{graph.name}.json"),
-        f"Saved topology graph to file {graph.name}.json"
+        dict(
+            content=json.dumps(graph_data, indent=4),
+            filename=f"{graph.name}.json",
+        ),
+        f"Saved topology graph to file {graph.name}.json",
     )
+
 
 if __name__ == "__main__":
     app.run(debug=True)

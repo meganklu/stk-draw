@@ -14,7 +14,6 @@ requires-python = ">=3.13"
 dependencies = [
     "dash",
     "dash-bootstrap-components",
-    "dash-daq",
     "dash-vtk",
     "numpy",
     "pyvista",

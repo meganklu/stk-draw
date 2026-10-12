@@ -7,6 +7,7 @@ import numpy as np
 from topology_gui._internal.topology_graph.vertex import Vertex
 from topology_gui._internal.topology_graph.edge import Edge
 
+
 class TopologyGraph:
     """
     Represents a topology graph.
@@ -62,21 +63,17 @@ class TopologyGraph:
             return None
         return self._vertices[vertex_id]
 
-    def get_edge(
-            self, 
-            vertex1_id: int, 
-            vertex2_id: int
-    ) -> Edge:
+    def get_edge(self, vertex1_id: int, vertex2_id: int) -> Edge:
         """
         Get :class:`Edge` object by id.
-    
+
         Parameters:
             vertex1_id:
                 The id of the first vertex the edge is connected to.
-    
+
             vertex2_id:
                 The id of the second vertex the edge is connected to.
-    
+
         Returns:
             The :class:`Edge` object.
             None if the edge is not in the graph.
@@ -86,10 +83,10 @@ class TopologyGraph:
         return self._adjacency_list[vertex1_id][vertex2_id]
 
     def add_vertex(
-            self,
-            position: abc.Sequence[tuple[float, float, float]],
-            type: str,
-            color: abc.Sequence[tuple[int, int, int]]
+        self,
+        position: abc.Sequence[tuple[float, float, float]],
+        type: str,
+        color: abc.Sequence[tuple[int, int, int]],
     ) -> Vertex:
         """
         Adds a vertex.
@@ -97,10 +94,10 @@ class TopologyGraph:
         Parameters:
             position:
                 The position of the vertex.
-            
+
             type:
                 The stk Vertex subclass of the vertex.
-            
+
             color:
                 The RGB values for the color of the vertex.
 
@@ -114,21 +111,17 @@ class TopologyGraph:
         self._adjacency_list[vertex_id] = {}
         return vertex
 
-    def add_edge(
-            self, 
-            vertex1_id: int, 
-            vertex2_id: int
-    ) -> Edge:
+    def add_edge(self, vertex1_id: int, vertex2_id: int) -> Edge:
         """
         Adds an edge or increments the number of connections between two vertices.
 
         Parameters:
             vertex1_id:
                 The id of the first vertex the edge is connected to.
-            
+
             vertex2_id:
                 The id of the second vertex the edge is connected to.
-        
+
         Returns:
             The :class:`Edge` added to the graph.
         """
@@ -140,7 +133,9 @@ class TopologyGraph:
 
         # Check if the edge already exists
         if vertex2_id in self._adjacency_list[vertex1_id]:
-            self._adjacency_list[vertex1_id][vertex2_id].increment_connections()
+            self._adjacency_list[vertex1_id][
+                vertex2_id
+            ].increment_connections()
             return self._adjacency_list[vertex1_id][vertex2_id]
         else:
             edge = Edge(vertex1_id, vertex2_id)
@@ -155,7 +150,7 @@ class TopologyGraph:
         Parameters:
             vertex_id:
                 The id of the vertex.
-        
+
         Returns:
             The :class:`Vertex` object removed.
             None if the vertex_id is not in the graph.
@@ -173,19 +168,16 @@ class TopologyGraph:
         return self._vertices.pop(vertex_id)
 
     def remove_edge(
-            self, 
-            vertex1_id: int, 
-            vertex2_id: int, 
-            remove_all: bool = False
+        self, vertex1_id: int, vertex2_id: int, remove_all: bool = False
     ) -> Edge:
         """
-        Removes an edge from a graph. 
+        Removes an edge from a graph.
         By default, decrements the number of connections between the two vertices and removes the edge if the number of connections is zero.
-        
+
         Parameters:
             vertex1_id:
                 The id of the first vertex the edge is connected to.
-            
+
             vertex2_id:
                 The id of the second vertex the edge is connected to.
 
@@ -214,7 +206,9 @@ class TopologyGraph:
 
         return edge
 
-    def get_vertex_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def get_vertex_info(
+        self,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """
         Get vertex information in tuple of arrays.
 
@@ -230,7 +224,12 @@ class TopologyGraph:
             positions.append(vertex.position)
             types.append(vertex.type)
             colors.append(vertex.color)
-        return np.array(ids), np.array(positions), np.array(types), np.array(colors)
+        return (
+            np.array(ids),
+            np.array(positions),
+            np.array(types),
+            np.array(colors),
+        )
 
     def get_edge_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
@@ -261,17 +260,27 @@ class TopologyGraph:
         edge_vertex_ids, _ = self.get_edge_info()
 
         # Map vertex ids -> row indices in vertex_positions
-        sorter = np.argsort(vertex_ids) # indices that would sort vertex_ids
-        pos = np.searchsorted(vertex_ids, edge_vertex_ids, sorter=sorter) # position of each item in edge_vertex_ids in sorted vertex_ids
-        pos = np.clip(pos, 0, len(vertex_ids) - 1) # prevents IndexError when an edge refers to an id not in vertex_ids
-        edge_vertex_indices = sorter[pos] # convert sorted view back to original view
+        sorter = np.argsort(vertex_ids)  # indices that would sort vertex_ids
+        pos = np.searchsorted(
+            vertex_ids, edge_vertex_ids, sorter=sorter
+        )  # position of each item in edge_vertex_ids in sorted vertex_ids
+        pos = np.clip(
+            pos, 0, len(vertex_ids) - 1
+        )  # prevents IndexError when an edge refers to an id not in vertex_ids
+        edge_vertex_indices = sorter[
+            pos
+        ]  # convert sorted view back to original view
 
         # Add 2 in front of each vertex pair
         twos = np.empty((edge_vertex_indices.shape[0], 1))
         twos[:] = 2
         edges = np.hstack((twos, edge_vertex_indices))
-        return np.array(vertex_positions, dtype=np.float64), np.array(edges, dtype=int), np.array(vertex_colors, dtype=np.uint8)
-    
+        return (
+            np.array(vertex_positions, dtype=np.float64),
+            np.array(edges, dtype=int),
+            np.array(vertex_colors, dtype=np.uint8),
+        )
+
     def to_dict(self) -> dict:
         """
         Get a dictionary version of the graph information.
@@ -286,7 +295,9 @@ class TopologyGraph:
         return {
             "name": self._name,
             "next_vertex_id": self._next_vertex_id,
-            "vertices": [vertex.to_dict() for vertex in self._vertices.values()],
+            "vertices": [
+                vertex.to_dict() for vertex in self._vertices.values()
+            ],
             "edges": edges,
         }
 

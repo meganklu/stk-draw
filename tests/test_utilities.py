@@ -2,8 +2,10 @@ import numpy as np
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
 from topology_gui._internal.topology_graph.vertex import Vertex
-from topology_gui._internal.topology_graph.edge import Edge
-from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
+from topology_gui._internal.utilities.utilities import (
+    closest_vertex,
+    closest_edge,
+)
 
 if __name__ == "__main__":
     graph = TopologyGraph()
@@ -54,7 +56,9 @@ if __name__ == "__main__":
     edge_indices = sorter[pos]
     print(edge_indices)
     if not np.array_equal(ids[edge_indices], vertex_ids):
-        raise ValueError("edge_vertex_ids contains ids not present in vertex_ids")
+        raise ValueError(
+            "edge_vertex_ids contains ids not present in vertex_ids"
+        )
 
     a = positions[edge_indices[:, 0]]
     b = positions[edge_indices[:, 1]]

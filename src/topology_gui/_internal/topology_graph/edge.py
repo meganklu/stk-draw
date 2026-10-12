@@ -1,6 +1,6 @@
 from collections import abc
-from dataclasses import dataclass, field
-from itertools import count
+from dataclasses import dataclass
+
 
 @dataclass
 class Edge:
@@ -53,7 +53,7 @@ class Edge:
     def num_connections(self) -> int:
         """
         Get the number of connections between the vertices.
-        
+
         Returns:
             The number of connections between the vertices.
         """
@@ -72,13 +72,13 @@ class Edge:
 
     def increment_connections(self) -> None:
         """
-        Increment the number of connections between the vertices  
+        Increment the number of connections between the vertices
         """
         self._num_connections += 1
 
     def decrement_connections(self) -> None:
         """
-        Decrement the number of connections between the vertices  
+        Decrement the number of connections between the vertices
         """
         self._num_connections -= 1
 
@@ -97,4 +97,6 @@ class Edge:
         """
         Create an :class:`.Edge` object from a dictionary.
         """
-        return cls(data["vertex1_id"], data["vertex2_id"], data["num_connections"])
+        return cls(
+            data["vertex1_id"], data["vertex2_id"], data["num_connections"]
+        )

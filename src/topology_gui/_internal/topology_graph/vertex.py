@@ -3,8 +3,8 @@
 # TODO: check if the color is valid? or check that color values are [0, 255] elsewhere
 
 from collections import abc
-from dataclasses import dataclass, field
-from itertools import count
+from dataclasses import dataclass
+
 
 @dataclass
 class Vertex:
@@ -26,7 +26,7 @@ class Vertex:
             The id of the :class:`Vertex`.
         """
         return self._id
-    
+
     @property
     def position(self) -> abc.Sequence[tuple[float, float, float]]:
         """
@@ -41,7 +41,7 @@ class Vertex:
     def type(self) -> str:
         """
         Get the type (stk Vertex subclass).
-        
+
         Returns:
             The stk Vertex subclass of the :class:`Vertex`.
         """
@@ -51,7 +51,7 @@ class Vertex:
     def color(self) -> abc.Sequence[tuple[int, int, int]]:
         """
         Get the color.
-        
+
         Returns:
             The color of the :class:`Vertex`.
         """

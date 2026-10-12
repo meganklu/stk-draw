@@ -4,7 +4,6 @@ Simple test of a TopologyGraph object
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
 from topology_gui._internal.topology_graph.vertex import Vertex
-from topology_gui._internal.topology_graph.edge import Edge
 
 if __name__ == "__main__":
     graph = TopologyGraph()
