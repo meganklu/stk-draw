@@ -13,7 +13,7 @@ import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
 from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
-from topology_gui._internal.mesh_states.topology_graph import tubes_mesh_state, spheres_mesh_state, highlight_vertex_mesh_state, highlight_edge_mesh_state, add_vertex_mesh_state
+from topology_gui._internal.mesh_states.topology_graph import tubes_mesh_state, spheres_mesh_state, highlight_vertex_mesh_state, highlight_edge_mesh_state
 
 import numpy as np
 
@@ -116,17 +116,6 @@ view = dash_vtk.View(
                 )
             ],
         ),
-        dash_vtk.GeometryRepresentation(
-            id="add-vertex-rep",
-            actor={"visibility": False},
-            property={"color": [1, 1, 1]},
-            children=[
-                dash_vtk.Mesh(
-                    id="add-vertex-mesh",
-                    state=add_vertex_mesh_state([0, 0, 0]),
-                )
-            ],
-        ),
      ],
 )
 
@@ -140,23 +129,34 @@ app.layout = dbc.Container(
         dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
         dbc.Row(
             children=[
-                dbc.Col(
-                    children=dcc.Dropdown(
-                        options=["Navigate", "Manipulate"],
-                        value="Navigate",
-                        id="interaction-mode-dropdown",
-                        searchable=False,
-                        clearable=False
-                    )
+                html.Div(
+                    [
+                        dbc.RadioItems(
+                            id="interaction-mode-radios",
+                            className="btn-group",
+                            inputClassName="btn-check",
+                            labelClassName="btn btn-outline-primary",
+                            labelCheckedClassName="active",
+                            options=[
+                                {"label": "Navigate", "value": 1},
+                                {"label": "Manipulate", "value": 2},
+                            ],
+                            value=1,
+                        ),
+                    ],
+                    className="radio-group",
                 ),
-                dbc.Col(
-                    children=dcc.Button(
-                        "Delete",
-                        id="delete-button",
-                        n_clicks=0,
-                        disabled=True
-                    )
+                dbc.Button(
+                    "Add vertex",
+                    id="add-vertex-button",
+                    n_clicks=0
                 ),
+                dbc.Button(
+                    "Delete",
+                    id="delete-button",
+                    n_clicks=0,
+                    disabled=True
+                )
             ],
             style={"height": "12%", "alignItems": "center"},
         ),
@@ -188,7 +188,6 @@ app.layout = dbc.Container(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
-    Output("delete-button", "disabled", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("view", "clickInfo"),
     State("graph", "data"),
@@ -198,7 +197,7 @@ app.layout = dbc.Container(
 )
 def select(info, graph_data, selected_vertex, selected_edge):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update
     
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
@@ -214,12 +213,11 @@ def select(info, graph_data, selected_vertex, selected_edge):
                 no_update,
                 {"id": vertex_id, "position": vertex.position},
                 None,
-                False,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})"
             )
         if selected_vertex["id"] == vertex_id:
             # Deselect
-            return no_update, None, None, True, ""
+            return no_update, None, None, ""
 
         # Create new edge
         graph.add_edge(selected_vertex["id"], vertex_id)
@@ -227,7 +225,6 @@ def select(info, graph_data, selected_vertex, selected_edge):
             graph.to_dict(),
             None,
             [selected_vertex["id"], vertex_id],
-            False,
             f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex["id"]} and vertex {vertex_id}"
         )
     
@@ -236,23 +233,21 @@ def select(info, graph_data, selected_vertex, selected_edge):
         (vertex1_id, vertex2_id) = closest_edge(point, vertex_ids, vertex_positions, edge_vertex_ids)
         if selected_edge == [vertex1_id, vertex2_id]:
             # Deselect
-            return no_update, None, None, True, ""
+            return no_update, None, None, ""
         num_connections = graph.get_edge(vertex1_id, vertex2_id).num_connections
         return (
             no_update,
             None,
             [vertex1_id, vertex2_id],
-            False,
             f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)"
         )
 
-    return no_update, no_update, no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertex", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
-    Output("delete-button", "disabled", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
     State("graph", "data"),
@@ -268,7 +263,6 @@ def delete(n_clicks, graph_data, selected_vertex, selected_edge):
             graph.to_dict(),
             None,
             no_update,
-            True,
             f"Removed vertex {selected_vertex["id"]}"
         )
     graph.remove_edge(selected_edge[0], selected_edge[1])
@@ -276,8 +270,35 @@ def delete(n_clicks, graph_data, selected_vertex, selected_edge):
         graph.to_dict(),
         no_update,
         None,
-        True,
         f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
+    )
+
+@app.callback(
+    Output("delete-button", "disabled"),
+    Input("selected-vertex", "data"),
+    Input("selected-edge", "data"),
+)
+def enable_delete(selected_vertex, selected_edge):
+    if selected_vertex or selected_edge:
+        return False
+    return True
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("add-vertex-button", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True
+)
+def add_vertex(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    vertex = graph.add_vertex([0, 0, 0], "Vertex", [0, 0, 0])
+    x, y, z = vertex.position
+    return (
+        graph.to_dict(),
+        {"id": vertex.id, "position": vertex.position},
+        f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})"
     )
 
 @app.callback(
@@ -325,10 +346,10 @@ def render(graph_data, selected_vertex, selected_edge):
 
 @app.callback(
     Output("view", "interactorSettings"),
-    Input("interaction-mode-dropdown", "value")
+    Input("interaction-mode-radios", "value")
 )
 def update_interaction_mode(mode):
-    if mode == "Navigate":
+    if mode == 1:
         return navigate_interaction
     return manipulate_interaction
 
@@ -337,7 +358,7 @@ app.clientside_callback(
     Output("view-container", "id"),
     Input("view-container", "id"),
     Input("view", "id"),
-    Input("interaction-mode-dropdown", "value"),
+    Input("interaction-mode-radios", "value"),
     Input("selected-vertex", "data"),
     prevent_initial_call=True,
 )
@@ -355,7 +376,7 @@ def move_vertex(drag, graph_data, selected_vertex):
     graph = TopologyGraph.from_dict(graph_data)
 
     if selected_vertex is None:
-        return no_update, no_update
+        return no_update, no_update, no_update
 
     vertex = graph.get_vertex(selected_vertex["id"])
     x, y, z = vertex.position

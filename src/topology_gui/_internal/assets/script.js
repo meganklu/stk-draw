@@ -79,7 +79,7 @@ window.dash_clientside.clientside = {
         };
 
         container.addEventListener("pointerdown", (e) => {
-            if (container.dataset.mode !== "Manipulate" || e.button !== 0) {
+            if (Number(container.dataset.mode) !== 2 || e.button !== 0) {
                 return;
             }
 
@@ -89,10 +89,10 @@ window.dash_clientside.clientside = {
             }
 
             // Depth of the selected vertex
-            const point = JSON.parse(container.dataset.vertexPosition);
-            if (!point) {
+            if (!container.dataset.vertexPosition) {
                 return;
             }
+            const point = JSON.parse(container.dataset.vertexPosition);
             depth = view.openglRenderWindow.worldToDisplay(point[0], point[1], point[2], view.renderer)[2];
 
             dragging = true;

@@ -64,8 +64,7 @@ def highlight_edge_mesh_state(vertex1_position, vertex2_position):
     Create mesh state for highlight tube around selected edge.
     """
     lines = pv.PolyData(
-        np.array([vertex1_position, vertex2_position]),
-        force_float=False,
+        np.array([vertex1_position, vertex2_position], dtype=np.float64),
         lines=[2, 0, 1],
     )
     highlight = lines.tube(
@@ -73,15 +72,3 @@ def highlight_edge_mesh_state(vertex1_position, vertex2_position):
         n_sides=24
     )
     return to_mesh_state(highlight)
-
-def add_vertex_mesh_state(center):
-    """
-    Create mesh state for vertex to be added.
-    """
-    vertex = pv.Sphere(
-        radius=SPHERE_RADIUS, 
-        center=center,
-        theta_resolution=24,
-        phi_resolution=24
-    )
-    return to_mesh_state(vertex)

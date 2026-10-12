@@ -245,10 +245,10 @@ class TopologyGraph:
         edge_vertex_indices = sorter[pos] # convert sorted view back to original view
 
         # Add 2 in front of each vertex pair
-        twos = np.empty((edge_vertex_indices.shape[0], 1), dtype=int)
+        twos = np.empty((edge_vertex_indices.shape[0], 1))
         twos[:] = 2
         edges = np.hstack((twos, edge_vertex_indices))
-        return np.array(vertex_positions), np.array(edges), np.array(vertex_colors)
+        return np.array(vertex_positions, dtype=np.float64), np.array(edges, dtype=int), np.array(vertex_colors, dtype=np.uint8)
     
     def to_dict(self) -> dict:
         """
