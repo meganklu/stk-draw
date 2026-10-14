@@ -21,7 +21,10 @@ from dash_extensions import EventListener
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
+from topology_gui._internal.utilities.utilities import (
+    closest_vertex,
+    closest_edge,
+)
 
 from topology_gui._internal.mesh_states.topology_graph import (
     tubes_mesh_state,
@@ -29,7 +32,10 @@ from topology_gui._internal.mesh_states.topology_graph import (
     highlight_vertices_mesh_state,
     highlight_edge_mesh_state,
 )
-from topology_gui._internal.gui_settings.interaction_modes import navigate_interaction, manipulate_interaction
+from topology_gui._internal.gui_settings.interaction_modes import (
+    navigate_interaction,
+    manipulate_interaction,
+)
 
 import numpy as np
 import json
@@ -70,7 +76,9 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="spheres-mesh",
-                    state=spheres_mesh_state(initial_graph, initial_sphere_radius),
+                    state=spheres_mesh_state(
+                        initial_graph, initial_sphere_radius
+                    ),
                 )
             ],
         ),
@@ -83,7 +91,7 @@ view = dash_vtk.View(
                     id="highlight-vertex-mesh",
                     state=highlight_vertices_mesh_state(
                         initial_graph.get_vertex_info()[1][0],
-                        initial_sphere_radius
+                        initial_sphere_radius,
                     ),
                 )
             ],
@@ -98,7 +106,7 @@ view = dash_vtk.View(
                     state=highlight_edge_mesh_state(
                         initial_graph.get_vertex_info()[1][0],
                         initial_graph.get_vertex_info()[1][1],
-                        initial_tube_radius
+                        initial_tube_radius,
                     ),
                 )
             ],
@@ -119,11 +127,7 @@ name_row = dbc.Row(
                 n_submit=0,
             ),
         ),
-        dbc.Col(
-            dbc.Button(
-                "Edit name", id="name-button", type="submit"
-            )
-        ),
+        dbc.Col(dbc.Button("Edit name", id="name-button", type="submit")),
     ],
     align="center",
     justify="start",
@@ -133,9 +137,7 @@ file_dropdown = dbc.DropdownMenu(
     [
         dcc.Upload(
             id="upload-file",
-            children=dbc.DropdownMenuItem(
-                "Open from file", id="open-button"
-            ),
+            children=dbc.DropdownMenuItem("Open from file", id="open-button"),
             accept=".json",
         ),
         html.Div(
@@ -155,45 +157,38 @@ file_dropdown = dbc.DropdownMenu(
 appearance_dropdown = dbc.DropdownMenu(
     [
         dbc.DropdownMenuItem(
-            "Increase tube radius",
-            id="increase-tube-radius-button"
+            "Increase tube radius", id="increase-tube-radius-button"
         ),
         dbc.DropdownMenuItem(
             "Decrease tube radius",
             id="decrease-tube-radius-button",
-            disabled=False
+            disabled=False,
         ),
         dbc.DropdownMenuItem(
-            "Reset tube radius",
-            id="reset-tube-radius-button"
+            "Reset tube radius", id="reset-tube-radius-button"
         ),
         dbc.DropdownMenuItem(divider=True),
         dbc.DropdownMenuItem(
-            "Increase sphere radius",
-            id="increase-sphere-radius-button"
+            "Increase sphere radius", id="increase-sphere-radius-button"
         ),
         dbc.DropdownMenuItem(
             "Decrease sphere radius",
             id="decrease-sphere-radius-button",
-            disabled=False
+            disabled=False,
         ),
         dbc.DropdownMenuItem(
-            "Reset sphere radius",
-            id="reset-sphere-radius-button"
-        )
+            "Reset sphere radius", id="reset-sphere-radius-button"
+        ),
     ],
     id="appearance-dropdown",
     direction="end",
-    label="Appearance"
+    label="Appearance",
 )
 
 view_dropdown = dbc.DropdownMenu(
     [
-        dbc.DropdownMenuItem(
-            "Reset camera",
-            id="reset-camera-button"
-        ),
-        appearance_dropdown
+        dbc.DropdownMenuItem("Reset camera", id="reset-camera-button"),
+        appearance_dropdown,
     ],
     id="view-dropdown",
     label="View",
@@ -214,19 +209,10 @@ interaction_mode_radios = dbc.RadioItems(
 
 selection_buttons = dbc.ButtonGroup(
     [
-        dbc.Button(
-            "Enable select multiple",
-            id="select-multiple",
-            n_clicks=0
-        ),
-        dbc.Button(
-            "Deselect",
-            id="deselect-button",
-            n_clicks=0,
-            value=True
-        )
+        dbc.Button("Enable select multiple", id="select-multiple", n_clicks=0),
+        dbc.Button("Deselect", id="deselect-button", n_clicks=0, value=True),
     ],
-    id="selection-buttons"
+    id="selection-buttons",
 )
 
 menu_row = dbc.Row(
@@ -277,15 +263,17 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertices", data=None),
         dcc.Store(id="selected-edge", data=None),
-        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
+        dcc.Store(
+            id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
+        ),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
         EventListener(
             id="shift-listener",
             events=[
                 {"event": "keydown", "props": ["type", "key", "shiftKey"]},
-                {"event": "keyup", "props": ["type", "key", "shiftKey"]}
-            ]
+                {"event": "keyup", "props": ["type", "key", "shiftKey"]},
+            ],
         ),
         html.Div(
             [
@@ -314,7 +302,7 @@ app.layout = dbc.Container(
                 "bottom": "25px",
                 "left": "25px",
                 "zIndex": 1,
-                "whiteSpace": "pre-line", 
+                "whiteSpace": "pre-line",
             },
         ),
     ],
@@ -335,7 +323,9 @@ app.layout = dbc.Container(
     State("drag-info", "data"),
     prevent_initial_call=True,
 )
-def select(info, select_multiple, graph_data, selected_vertices, selected_edge, drag):
+def select(
+    info, select_multiple, graph_data, selected_vertices, selected_edge, drag
+):
     if not info or "representationId" not in info or drag["dragging"]:
         return no_update, no_update, no_update, no_update
 
@@ -358,12 +348,7 @@ def select(info, select_multiple, graph_data, selected_vertices, selected_edge, 
         if vertex_id in selected_vertices:
             # Deselect
             selected_vertices.remove(vertex_id)
-            return (
-                no_update, 
-                selected_vertices or None, 
-                None, 
-                ""
-            )
+            return (no_update, selected_vertices or None, None, "")
 
         if select_multiple == "Disable select multiple":
             selected_vertices.append(vertex_id)
@@ -373,7 +358,7 @@ def select(info, select_multiple, graph_data, selected_vertices, selected_edge, 
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
             )
-        
+
         # Create new edge
         graph.add_edge(selected_vertices[0], vertex_id)
         return (
@@ -456,7 +441,7 @@ def enable_delete(selected_vertices, selected_edge):
 )
 def add_vertex(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
-    vertex = graph.add_vertex([0, 0, 0], "Vertex", [0, 0, 0])
+    vertex = graph.add_vertex([0, 0, 0], "Vertex")
     x, y, z = vertex.position
     return (
         graph.to_dict(),
@@ -470,21 +455,22 @@ def add_vertex(n_clicks, graph_data):
     Output("spheres-mesh", "state"),
     Input("graph", "data"),
     Input("tube-radius", "data"),
-    Input("sphere-radius", "data")
+    Input("sphere-radius", "data"),
 )
 def render_graph(graph_data, tube_radius, sphere_radius):
     graph = TopologyGraph.from_dict(graph_data)
     return (
         tubes_mesh_state(graph, tube_radius),
-        spheres_mesh_state(graph, sphere_radius)
+        spheres_mesh_state(graph, sphere_radius),
     )
+
 
 @app.callback(
     Output("highlight-vertex-mesh", "state"),
     Output("highlight-vertex-rep", "actor"),
     Input("selected-vertices", "data"),
     Input("sphere-radius", "data"),
-    Input("graph", "data")
+    Input("graph", "data"),
 )
 def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     if selected_vertices is None:
@@ -493,14 +479,17 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     positions = []
     for id in selected_vertices:
         positions.append(graph.get_vertex(id).position)
-    return highlight_vertices_mesh_state(positions, sphere_radius), {"visibility": True}
+    return highlight_vertices_mesh_state(positions, sphere_radius), {
+        "visibility": True
+    }
+
 
 @app.callback(
     Output("highlight-edge-mesh", "state"),
     Output("highlight-edge-rep", "actor"),
     Input("selected-edge", "data"),
     Input("tube-radius", "data"),
-    State("graph", "data")
+    State("graph", "data"),
 )
 def render_selected_edge(selected_edge, tube_radius, graph_data):
     if selected_edge is None:
@@ -510,10 +499,11 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
         highlight_edge_mesh_state(
             graph.get_vertex(selected_edge[0]).position,
             graph.get_vertex(selected_edge[1]).position,
-            tube_radius
+            tube_radius,
         ),
-        {"visibility": True}
+        {"visibility": True},
     )
+
 
 @app.callback(
     Output("view", "interactorSettings"),
@@ -554,7 +544,7 @@ def move_vertex(drag, graph_data, selected_vertices):
     dy = drag["dy"]
     dz = drag["dz"]
     tooltip = []
-    
+
     for id in selected_vertices:
         vertex = graph.get_vertex(id)
         x, y, z = vertex.position
@@ -563,16 +553,8 @@ def move_vertex(drag, graph_data, selected_vertices):
         tooltip.append(f"Moved vertex {id} to ({x:.2f}, {y:.2f}, {z:.2f})")
 
     if drag["dragging"]:
-        return (
-            graph.to_dict(),
-            no_update,
-            "\n".join(tooltip)
-        )
-    return (
-        graph.to_dict(),
-        None,
-        "\n".join(tooltip)
-    )
+        return (graph.to_dict(), no_update, "\n".join(tooltip))
+    return (graph.to_dict(), None, "\n".join(tooltip))
 
 
 @app.callback(
@@ -596,6 +578,7 @@ def edit_name(
     graph.name = name
     return graph.to_dict(), True
 
+
 @app.callback(
     Output("name-button", "children"),
     Input("name-input", "readonly"),
@@ -604,6 +587,7 @@ def name_button_text(readonly):
     if readonly:
         return "Edit name"
     return "Save name"
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -640,12 +624,13 @@ def open_from_file(contents, filename):
             )
     return no_update, no_update, no_update, no_update, no_update
 
+
 @app.callback(
     Output("download-file", "data"),
     Output("tooltip", "children", allow_duplicate=True),
     Input("save-button", "n_clicks"),
     State("graph", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def save_to_file(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
@@ -657,87 +642,94 @@ def save_to_file(n_clicks, graph_data):
         f"Saved topology graph to file {graph.name}.json",
     )
 
-@app.callback(
-    Output("tooltip", "is_open"),
-    Input("tooltip", "children")
-)
+
+@app.callback(Output("tooltip", "is_open"), Input("tooltip", "children"))
 def open_tooltip(content):
     if content:
         return True
     return False
 
+
 @app.callback(
     Output("view", "triggerResetCamera"),
     Input("reset-camera-button", "n_clicks"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def reset_camera(n_clicks):
     return n_clicks
+
 
 @app.callback(
     Output("tube-radius", "data", allow_duplicate=True),
     Input("increase-tube-radius-button", "n_clicks"),
     State("tube-radius", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def increase_tube_radius(n_clicks, tube_radius):
     return tube_radius + 0.01
+
 
 @app.callback(
     Output("tube-radius", "data", allow_duplicate=True),
     Input("decrease-tube-radius-button", "n_clicks"),
     State("tube-radius", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def decrease_tube_radius(n_clicks, tube_radius):
     if tube_radius > 0.01:
         return tube_radius - 0.01
     return no_update
 
+
 @app.callback(
     Output("sphere-radius", "data", allow_duplicate=True),
     Input("increase-sphere-radius-button", "n_clicks"),
     State("sphere-radius", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def increase_sphere_radius(n_clicks, sphere_radius):
     return sphere_radius + 0.01
+
 
 @app.callback(
     Output("sphere-radius", "data", allow_duplicate=True),
     Input("decrease-sphere-radius-button", "n_clicks"),
     State("sphere-radius", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def decrease_sphere_radius(n_clicks, sphere_radius):
     if sphere_radius > 0.01:
         return sphere_radius - 0.01
     return no_update
 
+
 @app.callback(
     Output("tube-radius", "data", allow_duplicate=True),
     Input("reset-tube-radius-button", "n_clicks"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def reset_tube_radius(n_clicks):
     return initial_tube_radius
 
+
 @app.callback(
     Output("sphere-radius", "data", allow_duplicate=True),
     Input("reset-sphere-radius-button", "n_clicks"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def reset_sphere_radius(n_clicks):
     return initial_sphere_radius
 
+
 @app.callback(
     Output("decrease-tube-radius-button", "disabled"),
-    Input("tube-radius", "data")
+    Input("tube-radius", "data"),
 )
 def enable_decrease_tube_radius(tube_radius):
     if tube_radius <= 0.01:
         return True
     return False
+
 
 @app.callback(
     Output("decrease-sphere-radius-button", "disabled"),
@@ -749,42 +741,46 @@ def enable_decrease_sphere_radius(tube_radius, sphere_radius):
         return True
     return False
 
+
 @app.callback(
     Output("deselect-button", "disabled"),
     Input("selected-vertices", "data"),
-    Input("selected-edge", "data")
+    Input("selected-edge", "data"),
 )
 def enable_deselect_button(selected_vertices, selected_edge):
     if selected_vertices or selected_edge:
         return False
     return True
 
+
 @app.callback(
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("deselect-button", "n_clicks"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def deselect(n_clicks):
     return None, None, ""
+
 
 @app.callback(
     Output("select-multiple", "children", allow_duplicate=True),
     Input("select-multiple", "n_clicks"),
     State("select-multiple", "children"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def toggle_select_multiple(n_clicks, state):
     if state == "Enable select multiple":
         return "Disable select multiple"
     return "Enable select multiple"
 
+
 @app.callback(
     Output("select-multiple", "children", allow_duplicate=True),
     Input("shift-listener", "n_events"),
     State("shift-listener", "event"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def toggle_select_multiple(n_events, event):
     if not event:
@@ -794,6 +790,7 @@ def toggle_select_multiple(n_events, event):
     if event_type == "keydown":
         return "Disable select multiple"
     return "Enable select multiple"
+
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -15,7 +15,6 @@ class Vertex:
     _id: int
     _position: abc.Sequence[tuple[float, float, float]]
     _type: str
-    _color: abc.Sequence[tuple[int, int, int]]
 
     @property
     def id(self) -> int:
@@ -47,16 +46,6 @@ class Vertex:
         """
         return self._type
 
-    @property
-    def color(self) -> abc.Sequence[tuple[int, int, int]]:
-        """
-        Get the color.
-
-        Returns:
-            The color of the :class:`Vertex`.
-        """
-        return self._color
-
     @position.setter
     def position(self, position: abc.Sequence[tuple[float, float, float]]):
         """
@@ -71,13 +60,6 @@ class Vertex:
         """
         self._type = type
 
-    @color.setter
-    def color(self, color: abc.Sequence[tuple[int, int, int]]):
-        """
-        Modify the vertex to a certain color.
-        """
-        self._color = color
-
     def to_dict(self) -> dict:
         """
         Get a dictionary version of the vertex information.
@@ -86,7 +68,6 @@ class Vertex:
             "id": int(self._id),
             "position": [float(p) for p in self._position],
             "type": self._type,
-            "color": [int(c) for c in self._color],
         }
 
     @classmethod
@@ -94,4 +75,4 @@ class Vertex:
         """
         Create an :class:`.Vertex` object from a dictionary.
         """
-        return cls(data["id"], data["position"], data["type"], data["color"])
+        return cls(data["id"], data["position"], data["type"])

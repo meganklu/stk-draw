@@ -21,48 +21,35 @@ def initial_graph_dict() -> dict:
     dy = -2  # d1y
     dz = 1  # d1z
 
-    initial_graph.add_vertex([0, a, 0], "MetalVertex", [255, 0, 0])
+    initial_graph.add_vertex([0, a, 0], "MetalVertex")
     initial_graph.add_vertex(
-        [a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0]
+        [a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex"
     )
     initial_graph.add_vertex(
-        [-1 * a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex", [255, 0, 0]
+        [-1 * a * np.sqrt(3) / 2, -1 * a / 2, 0], "MetalVertex"
     )
-    initial_graph.add_vertex([0, 0, b], "UnaligningVertex", [255, 255, 0])
-    initial_graph.add_vertex([0, a + c, 0], "CpLigandVertex", [0, 255, 0])
+    initial_graph.add_vertex([0, 0, b], "UnaligningVertex")
+    initial_graph.add_vertex([0, a + c, 0], "CpLigandVertex")
     initial_graph.add_vertex(
-        [(a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0],
-        "CpLigandVertex",
-        [0, 255, 0],
+        [(a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex"
     )
     initial_graph.add_vertex(
-        [-1 * (a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0],
-        "CpLigandVertex",
-        [0, 255, 0],
+        [-1 * (a + c) * np.sqrt(3) / 2, -1 * (a + c) / 2, 0], "CpLigandVertex"
     )
-    initial_graph.add_vertex([0, dy, dz], "BiDentateLigandVertex", [0, 0, 255])
+    initial_graph.add_vertex([0, dy, dz], "BiDentateLigandVertex")
     initial_graph.add_vertex(
-        [dy * np.sqrt(3) / 2, -1 * dy / 2, dz],
-        "BiDentateLigandVertex",
-        [0, 0, 255],
+        [dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex"
     )
     initial_graph.add_vertex(
-        [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, dz],
-        "BiDentateLigandVertex",
-        [0, 0, 255],
+        [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, dz], "BiDentateLigandVertex"
     )
+    initial_graph.add_vertex([0, dy, -1 * b], "BiDentateLigandVertex")
     initial_graph.add_vertex(
-        [0, dy, -1 * b], "BiDentateLigandVertex", [255, 0, 255]
-    )
-    initial_graph.add_vertex(
-        [dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b],
-        "BiDentateLigandVertex",
-        [255, 0, 255],
+        [dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b], "BiDentateLigandVertex"
     )
     initial_graph.add_vertex(
         [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b],
-        "BiDentateLigandVertex",
-        [255, 0, 255],
+        "BiDentateLigandVertex"
     )
 
     # Zr-Zr

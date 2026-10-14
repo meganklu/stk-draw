@@ -11,6 +11,7 @@ from dash_vtk.utils import to_mesh_state
 import pyvista as pv
 import numpy as np
 
+
 def build_lines(graph):
     """
     Build base PyVista PolyData object.
@@ -50,10 +51,8 @@ def highlight_vertices_mesh_state(centers, sphere_radius):
     """
     Create mesh state for highlight spheres around selected vertices.
     """
-    lines = pv.PolyData(
-        np.array(centers, dtype=np.float64)
-    )
-    highlight = lines.glyph( 
+    lines = pv.PolyData(np.array(centers, dtype=np.float64))
+    highlight = lines.glyph(
         geom=pv.Sphere(
             radius=sphere_radius * 2,
             theta_resolution=24,
