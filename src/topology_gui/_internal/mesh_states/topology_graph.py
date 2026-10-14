@@ -46,9 +46,9 @@ def spheres_mesh_state(graph, sphere_radius):
     return to_mesh_state(spheres, field_to_keep="colors")
 
 
-def highlight_vertex_mesh_state(centers, sphere_radius):
+def highlight_vertices_mesh_state(centers, sphere_radius):
     """
-    Create mesh state for highlight sphere around selected vertices.
+    Create mesh state for highlight spheres around selected vertices.
     """
     lines = pv.PolyData(
         np.array(centers, dtype=np.float64)

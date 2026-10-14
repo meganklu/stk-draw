@@ -226,9 +226,9 @@ class TopologyGraph:
             colors.append(vertex.color)
         return (
             np.array(ids),
-            np.array(positions),
+            np.array(positions).reshape(-1, 3),
             np.array(types),
-            np.array(colors),
+            np.array(colors).reshape(-1, 3),
         )
 
     def get_edge_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -247,7 +247,7 @@ class TopologyGraph:
                 if vertex1_id == edge.vertex1_id:
                     vertex_ids.append(edge.vertex_ids)
                     connections.append(edge.num_connections)
-        return np.array(vertex_ids), np.array(connections)
+        return np.array(vertex_ids).reshape(-1, 2), np.array(connections)
 
     def get_pyvista_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """

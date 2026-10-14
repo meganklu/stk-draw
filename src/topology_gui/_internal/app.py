@@ -17,6 +17,7 @@ from dash import (
     ClientsideFunction,
 )
 import dash_bootstrap_components as dbc
+from dash_extensions import EventListener
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
@@ -25,7 +26,7 @@ from topology_gui._internal.utilities.utilities import closest_vertex, closest_e
 from topology_gui._internal.mesh_states.topology_graph import (
     tubes_mesh_state,
     spheres_mesh_state,
-    highlight_vertex_mesh_state,
+    highlight_vertices_mesh_state,
     highlight_edge_mesh_state,
 )
 from topology_gui._internal.gui_settings.interaction_modes import navigate_interaction, manipulate_interaction
@@ -80,7 +81,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="highlight-vertex-mesh",
-                    state=highlight_vertex_mesh_state(
+                    state=highlight_vertices_mesh_state(
                         initial_graph.get_vertex_info()[1][0],
                         initial_sphere_radius
                     ),
@@ -211,6 +212,23 @@ interaction_mode_radios = dbc.RadioItems(
     value=1,
 )
 
+selection_buttons = dbc.ButtonGroup(
+    [
+        dbc.Button(
+            "Enable select multiple",
+            id="select-multiple",
+            n_clicks=0
+        ),
+        dbc.Button(
+            "Deselect",
+            id="deselect-button",
+            n_clicks=0,
+            value=True
+        )
+    ],
+    id="selection-buttons"
+)
+
 menu_row = dbc.Row(
     children=[
         dbc.Col(
@@ -244,11 +262,7 @@ menu_row = dbc.Row(
             width="auto",
         ),
         dbc.Col(
-            dbc.Switch(
-                id="select-multiple",
-                label="Select multiple",
-                value=False
-            ),
+            selection_buttons,
             width="auto",
         ),
     ],
@@ -266,6 +280,13 @@ app.layout = dbc.Container(
         dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
+        EventListener(
+            id="shift-listener",
+            events=[
+                {"event": "keydown", "props": ["type", "key", "shiftKey"]},
+                {"event": "keyup", "props": ["type", "key", "shiftKey"]}
+            ]
+        ),
         html.Div(
             [
                 name_row,
@@ -307,14 +328,15 @@ app.layout = dbc.Container(
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("view", "clickInfo"),
-    State("select-multiple", "value"),
+    State("select-multiple", "children"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
+    State("drag-info", "data"),
     prevent_initial_call=True,
 )
-def select(info, select_multiple, graph_data, selected_vertices, selected_edge):
-    if not info or "representationId" not in info:
+def select(info, select_multiple, graph_data, selected_vertices, selected_edge, drag):
+    if not info or "representationId" not in info or drag["dragging"]:
         return no_update, no_update, no_update, no_update
 
     point = np.array(info["worldPosition"])
@@ -343,7 +365,7 @@ def select(info, select_multiple, graph_data, selected_vertices, selected_edge):
                 ""
             )
 
-        if select_multiple:
+        if select_multiple == "Disable select multiple":
             selected_vertices.append(vertex_id)
             return (
                 no_update,
@@ -471,7 +493,7 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     positions = []
     for id in selected_vertices:
         positions.append(graph.get_vertex(id).position)
-    return highlight_vertex_mesh_state(positions, sphere_radius), {"visibility": True}
+    return highlight_vertices_mesh_state(positions, sphere_radius), {"visibility": True}
 
 @app.callback(
     Output("highlight-edge-mesh", "state"),
@@ -705,14 +727,14 @@ def reset_tube_radius(n_clicks):
     Input("reset-sphere-radius-button", "n_clicks"),
     prevent_initial_call=True
 )
-def decrease_sphere_radius(n_clicks):
+def reset_sphere_radius(n_clicks):
     return initial_sphere_radius
 
 @app.callback(
     Output("decrease-tube-radius-button", "disabled"),
     Input("tube-radius", "data")
 )
-def disable_decrease_tube_radius(tube_radius):
+def enable_decrease_tube_radius(tube_radius):
     if tube_radius <= 0.01:
         return True
     return False
@@ -722,10 +744,56 @@ def disable_decrease_tube_radius(tube_radius):
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
 )
-def disable_decrease_sphere_radius(tube_radius, sphere_radius):
+def enable_decrease_sphere_radius(tube_radius, sphere_radius):
     if sphere_radius <= tube_radius * 1.25:
         return True
     return False
+
+@app.callback(
+    Output("deselect-button", "disabled"),
+    Input("selected-vertices", "data"),
+    Input("selected-edge", "data")
+)
+def enable_deselect_button(selected_vertices, selected_edge):
+    if selected_vertices or selected_edge:
+        return False
+    return True
+
+@app.callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edge", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("deselect-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def deselect(n_clicks):
+    return None, None, ""
+
+@app.callback(
+    Output("select-multiple", "children", allow_duplicate=True),
+    Input("select-multiple", "n_clicks"),
+    State("select-multiple", "children"),
+    prevent_initial_call=True
+)
+def toggle_select_multiple(n_clicks, state):
+    if state == "Enable select multiple":
+        return "Disable select multiple"
+    return "Enable select multiple"
+
+@app.callback(
+    Output("select-multiple", "children", allow_duplicate=True),
+    Input("shift-listener", "n_events"),
+    State("shift-listener", "event"),
+    prevent_initial_call=True
+)
+def toggle_select_multiple(n_events, event):
+    if not event:
+        return no_update
+
+    event_type = event.get("type")
+    if event_type == "keydown":
+        return "Disable select multiple"
+    return "Enable select multiple"
 
 if __name__ == "__main__":
     app.run(debug=True)
