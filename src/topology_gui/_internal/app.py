@@ -20,74 +20,21 @@ import dash_bootstrap_components as dbc
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.utilities import (
-    closest_vertex,
-    closest_edge,
-)
+from topology_gui._internal.utilities.utilities import closest_vertex, closest_edge
+
 from topology_gui._internal.mesh_states.topology_graph import (
     tubes_mesh_state,
     spheres_mesh_state,
     highlight_vertex_mesh_state,
     highlight_edge_mesh_state,
 )
+from topology_gui._internal.gui_settings.interaction_modes import navigate_interaction, manipulate_interaction
 
 import numpy as np
 import json
 import base64
 
 from topology_gui._internal.demo_zr_cluster import initial_graph_dict
-
-navigate_interaction = [
-    {
-        "button": 1,
-        "action": "Rotate",
-    },
-    {
-        "button": 2,
-        "action": "Pan",
-    },
-    {
-        "button": 3,
-        "action": "Zoom",
-        "scrollEnabled": True,
-    },
-    {
-        "button": 1,
-        "action": "Pan",
-        "shift": True,
-    },
-    {
-        "button": 1,
-        "action": "Zoom",
-        "alt": True,
-    },
-    {
-        "button": 1,
-        "action": "ZoomToMouse",
-        "control": True,
-    },
-    {
-        "button": 1,
-        "action": "Roll",
-        "alt": True,
-        "shift": True,
-    },
-]
-
-manipulate_interaction = [
-    {
-        "button": 3,
-        "action": "Rotate",
-    },
-    {
-        "button": 2,
-        "action": "Pan",
-    },
-    {
-        "action": "Zoom",
-        "scrollEnabled": True,
-    },
-]
 
 # GUI setup
 app = Dash(
@@ -97,18 +44,22 @@ server = app.server
 
 # TopologyGraph initialization with Zr cluster
 initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+initial_tube_radius = 0.05
+initial_sphere_radius = 0.1
 
 view = dash_vtk.View(
     id="view",
     pickingModes=["click"],
     interactorSettings=navigate_interaction,
+    background=[1, 1, 1],
+    triggerResetCamera=0,
     children=[
         dash_vtk.GeometryRepresentation(
             id="tubes-rep",
             children=[
                 dash_vtk.Mesh(
                     id="tubes-mesh",
-                    state=tubes_mesh_state(initial_graph),
+                    state=tubes_mesh_state(initial_graph, initial_tube_radius),
                 )
             ],
         ),
@@ -118,7 +69,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="spheres-mesh",
-                    state=spheres_mesh_state(initial_graph),
+                    state=spheres_mesh_state(initial_graph, initial_sphere_radius),
                 )
             ],
         ),
@@ -130,7 +81,8 @@ view = dash_vtk.View(
                 dash_vtk.Mesh(
                     id="highlight-vertex-mesh",
                     state=highlight_vertex_mesh_state(
-                        initial_graph.get_vertex_info()[1][0]
+                        initial_graph.get_vertex_info()[1][0],
+                        initial_sphere_radius
                     ),
                 )
             ],
@@ -145,11 +97,144 @@ view = dash_vtk.View(
                     state=highlight_edge_mesh_state(
                         initial_graph.get_vertex_info()[1][0],
                         initial_graph.get_vertex_info()[1][1],
+                        initial_tube_radius
                     ),
                 )
             ],
         ),
     ],
+)
+
+name_row = dbc.Row(
+    children=[
+        dbc.Col(
+            dbc.Input(
+                id="name-input",
+                placeholder="topology_graph",
+                value=initial_graph.name,
+                type="text",
+                size="lg",
+                readonly=True,
+                n_submit=0,
+            ),
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Edit name", id="name-button", type="submit"
+            )
+        ),
+    ],
+    align="center",
+    justify="start",
+)
+
+file_dropdown = dbc.DropdownMenu(
+    [
+        dcc.Upload(
+            id="upload-file",
+            children=dbc.DropdownMenuItem(
+                "Open from file", id="open-button"
+            ),
+            accept=".json",
+        ),
+        html.Div(
+            [
+                dbc.DropdownMenuItem(
+                    "Save to file",
+                    id="save-button",
+                ),
+                dcc.Download(id="download-file"),
+            ]
+        ),
+    ],
+    id="file-dropdown",
+    label="File",
+)
+
+appearance_dropdown = dbc.DropdownMenu(
+    [
+        dbc.DropdownMenuItem(
+            "Increase tube radius",
+            id="increase-tube-radius-button"
+        ),
+        dbc.DropdownMenuItem(
+            "Decrease tube radius",
+            id="decrease-tube-radius-button"
+        ),
+        dbc.DropdownMenuItem(
+            "Increase sphere radius",
+            id="increase-sphere-radius-button"
+        ),
+        dbc.DropdownMenuItem(
+            "Decrease sphere radius",
+            id="decrease-sphere-radius-button"
+        )
+    ],
+    id="appearance-dropdown",
+    direction="end",
+    label="Appearance"
+)
+
+view_dropdown = dbc.DropdownMenu(
+    [
+        dbc.DropdownMenuItem(
+            "Reset camera",
+            id="reset-camera-button"
+        ),
+        appearance_dropdown
+    ],
+    id="view-dropdown",
+    label="View",
+)
+
+interaction_mode_radios = dbc.RadioItems(
+    id="interaction-mode-radios",
+    className="btn-group",
+    inputClassName="btn-check",
+    labelClassName="btn btn-outline-primary",
+    labelCheckedClassName="active",
+    options=[
+        {"label": "Navigate", "value": 1},
+        {"label": "Manipulate", "value": 2},
+    ],
+    value=1,
+)
+
+menu_row = dbc.Row(
+    children=[
+        dbc.Col(
+            file_dropdown,
+            width="auto",
+        ),
+        dbc.Col(
+            view_dropdown,
+            width="auto",
+        ),
+        dbc.Col(
+            interaction_mode_radios,
+            className="radio-group",
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Add vertex",
+                id="add-vertex-button",
+                n_clicks=0,
+            ),
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Delete",
+                id="delete-button",
+                n_clicks=0,
+                disabled=True,
+            ),
+            width="auto",
+        ),
+    ],
+    align="end",
+    justify="start",
 )
 
 app.layout = dbc.Container(
@@ -159,98 +244,13 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertex", data=None),
         dcc.Store(id="selected-edge", data=None),
-        dcc.Store(
-            id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
-        ),
+        dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
+        dcc.Store(id="tube-radius", data=initial_tube_radius),
+        dcc.Store(id="sphere-radius", data=initial_sphere_radius),
         html.Div(
             [
-                dbc.Row(
-                    children=[
-                        dbc.Col(
-                            dbc.Input(
-                                id="name-input",
-                                placeholder="topology_graph",
-                                value=initial_graph.name,
-                                type="text",
-                                size="lg",
-                                readonly=True,
-                                n_submit=0,
-                            ),
-                        ),
-                        dbc.Col(
-                            dbc.Button(
-                                "Edit name", id="name-button", type="submit"
-                            )
-                        ),
-                    ],
-                    align="center",
-                    justify="start",
-                ),
-                dbc.Row(
-                    children=[
-                        dbc.Col(
-                            dbc.DropdownMenu(
-                                [
-                                    dcc.Upload(
-                                        id="upload-file",
-                                        children=dbc.DropdownMenuItem(
-                                            "Open from file", id="open-button"
-                                        ),
-                                        accept=".json",
-                                    ),
-                                    html.Div(
-                                        [
-                                            dbc.DropdownMenuItem(
-                                                "Save to file",
-                                                id="save-button",
-                                            ),
-                                            dcc.Download(id="download-file"),
-                                        ]
-                                    ),
-                                ],
-                                label="File",
-                            ),
-                            width="auto",
-                        ),
-                        dbc.Col(
-                            [
-                                dbc.RadioItems(
-                                    id="interaction-mode-radios",
-                                    className="btn-group",
-                                    inputClassName="btn-check",
-                                    labelClassName="btn btn-outline-primary",
-                                    labelCheckedClassName="active",
-                                    options=[
-                                        {"label": "Navigate", "value": 1},
-                                        {"label": "Manipulate", "value": 2},
-                                    ],
-                                    value=1,
-                                ),
-                            ],
-                            className="radio-group",
-                            width="auto",
-                        ),
-                        dbc.Col(
-                            dbc.Button(
-                                "Add vertex",
-                                id="add-vertex-button",
-                                n_clicks=0,
-                            ),
-                            width="auto",
-                        ),
-                        dbc.Col(
-                            dbc.Button(
-                                "Delete",
-                                id="delete-button",
-                                n_clicks=0,
-                                disabled=True,
-                            ),
-                            width="auto",
-                        ),
-                    ],
-                    align="end",
-                    justify="start",
-                ),
+                name_row,
+                menu_row,
             ],
             style={"height": "12%"},
         ),
@@ -264,14 +264,16 @@ app.layout = dbc.Container(
             ],
             style={"height": "88%"},
         ),
-        html.Pre(
+        dbc.Alert(
             id="tooltip",
+            color="info",
+            is_open=False,
+            fade=False,
             style={
-                "position": "absolute",
+                "position": "fixed",
                 "bottom": "25px",
                 "left": "25px",
                 "zIndex": 1,
-                "color": "white",
             },
         ),
     ],
@@ -407,49 +409,47 @@ def add_vertex(n_clicks, graph_data):
 @app.callback(
     Output("tubes-mesh", "state"),
     Output("spheres-mesh", "state"),
-    Output("highlight-vertex-mesh", "state"),
-    Output("highlight-vertex-rep", "actor"),
-    Output("highlight-edge-mesh", "state"),
-    Output("highlight-edge-rep", "actor"),
     Input("graph", "data"),
-    Input("selected-vertex", "data"),
-    Input("selected-edge", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data")
 )
-def render(graph_data, selected_vertex, selected_edge):
+def render_graph(graph_data, tube_radius, sphere_radius):
     graph = TopologyGraph.from_dict(graph_data)
-    if selected_vertex is None:
-        if selected_edge is None:
-            # No selected vertex or edge
-            return (
-                tubes_mesh_state(graph),
-                spheres_mesh_state(graph),
-                no_update,
-                {"visibility": False},
-                no_update,
-                {"visibility": False},
-            )
-        # Selected edge, no selected vertex
-        return (
-            tubes_mesh_state(graph),
-            spheres_mesh_state(graph),
-            no_update,
-            {"visibility": False},
-            highlight_edge_mesh_state(
-                graph.get_vertex(selected_edge[0]).position,
-                graph.get_vertex(selected_edge[1]).position,
-            ),
-            {"visibility": True},
-        )
-    # Selected vertex, no selected edge
     return (
-        tubes_mesh_state(graph),
-        spheres_mesh_state(graph),
-        highlight_vertex_mesh_state(selected_vertex["position"]),
-        {"visibility": True},
-        no_update,
-        {"visibility": False},
+        tubes_mesh_state(graph, tube_radius),
+        spheres_mesh_state(graph, sphere_radius)
     )
 
+@app.callback(
+    Output("highlight-vertex-mesh", "state"),
+    Output("highlight-vertex-rep", "actor"),
+    Input("selected-vertex", "data"),
+    Input("sphere-radius", "data")
+)
+def render_selected_vertex(selected_vertex, sphere_radius):
+    if selected_vertex is None:
+        return no_update, {"visibility": False}
+    return highlight_vertex_mesh_state(selected_vertex["position"], sphere_radius), {"visibility": True}
+
+@app.callback(
+    Output("highlight-edge-mesh", "state"),
+    Output("highlight-edge-rep", "actor"),
+    Input("selected-edge", "data"),
+    Input("tube-radius", "data"),
+    State("graph", "data")
+)
+def render_selected_edge(selected_edge, tube_radius, graph_data):
+    if selected_edge is None:
+        return no_update, {"visibility": False}
+    graph = TopologyGraph.from_dict(graph_data)
+    return (
+        highlight_edge_mesh_state(
+            graph.get_vertex(selected_edge[0]).position,
+            graph.get_vertex(selected_edge[1]).position,
+            tube_radius
+        ),
+        {"visibility": True}
+    )
 
 @app.callback(
     Output("view", "interactorSettings"),
@@ -511,7 +511,6 @@ def move_vertex(drag, graph_data, selected_vertex):
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "readonly"),
-    Output("name-button", "children"),
     Input("name-button", "n_clicks"),
     Input("name-input", "n_submit"),
     State("name-input", "readonly"),
@@ -523,13 +522,21 @@ def edit_name(
     button_n_clicks, input_n_submit, input_readonly, name, graph_data
 ):
     if input_readonly:
-        # Clicking button or double clicking input turns on input
-        return no_update, False, "Save name"
+        # Clicking button turns on input
+        return no_update, False
     # Change graph name
     graph = TopologyGraph.from_dict(graph_data)
     graph.name = name
-    return (graph.to_dict(), True, "Edit name")
+    return graph.to_dict(), True
 
+@app.callback(
+    Output("name-button", "children"),
+    Input("name-input", "readonly"),
+)
+def name_button_text(readonly):
+    if readonly:
+        return "Edit name"
+    return "Save name"
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -566,13 +573,12 @@ def open_from_file(contents, filename):
             )
     return no_update, no_update, no_update, no_update, no_update
 
-
 @app.callback(
     Output("download-file", "data"),
     Output("tooltip", "children", allow_duplicate=True),
     Input("save-button", "n_clicks"),
     State("graph", "data"),
-    prevent_initial_call=True,
+    prevent_initial_call=True
 )
 def save_to_file(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
@@ -584,6 +590,58 @@ def save_to_file(n_clicks, graph_data):
         f"Saved topology graph to file {graph.name}.json",
     )
 
+@app.callback(
+    Output("tooltip", "is_open"),
+    Input("tooltip", "children")
+)
+def open_tooltip(content):
+    if content:
+        return True
+    return False
+
+@app.callback(
+    Output("view", "triggerResetCamera"),
+    Input("reset-camera-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def reset_camera(n_clicks):
+    return n_clicks
+
+@app.callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("increase-tube-radius-button", "n_clicks"),
+    State("tube-radius", "data"),
+    prevent_initial_call=True
+)
+def increase_tube_radius(n_clicks, tube_radius):
+    return tube_radius + 0.01
+
+@app.callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("decrease-tube-radius-button", "n_clicks"),
+    State("tube-radius", "data"),
+    prevent_initial_call=True
+)
+def decrease_tube_radius(n_clicks, tube_radius):
+    return tube_radius - 0.01
+
+@app.callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("increase-sphere-radius-button", "n_clicks"),
+    State("sphere-radius", "data"),
+    prevent_initial_call=True
+)
+def increase_sphere_radius(n_clicks, sphere_radius):
+    return sphere_radius + 0.01
+
+@app.callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("decrease-sphere-radius-button", "n_clicks"),
+    State("sphere-radius", "data"),
+    prevent_initial_call=True
+)
+def decrease_sphere_radius(n_clicks, sphere_radius):
+    return sphere_radius - 0.01
 
 if __name__ == "__main__":
     app.run(debug=True)

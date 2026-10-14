@@ -11,11 +11,6 @@ from dash_vtk.utils import to_mesh_state
 import pyvista as pv
 import numpy as np
 
-# Shape dimension constants
-TUBE_RADIUS = 0.05
-SPHERE_RADIUS = 0.1
-
-
 def build_lines(graph):
     """
     Build base PyVista PolyData object.
@@ -29,21 +24,21 @@ def build_lines(graph):
     return lines
 
 
-def tubes_mesh_state(graph):
+def tubes_mesh_state(graph, tube_radius):
     """
     Create mesh state for tubes around the edges.
     """
-    tubes = build_lines(graph).tube(radius=TUBE_RADIUS, n_sides=24)
+    tubes = build_lines(graph).tube(radius=tube_radius, n_sides=24)
     return to_mesh_state(tubes)
 
 
-def spheres_mesh_state(graph):
+def spheres_mesh_state(graph, sphere_radius):
     """
     Create mesh state for spheres at the vertices.
     """
     spheres = build_lines(graph).glyph(
         geom=pv.Sphere(
-            radius=SPHERE_RADIUS, theta_resolution=24, phi_resolution=24
+            radius=sphere_radius, theta_resolution=24, phi_resolution=24
         ),
         orient=False,
         scale=False,
@@ -51,12 +46,12 @@ def spheres_mesh_state(graph):
     return to_mesh_state(spheres, field_to_keep="colors")
 
 
-def highlight_vertex_mesh_state(center):
+def highlight_vertex_mesh_state(center, sphere_radius):
     """
     Create mesh state for highlight sphere around selected vertex.
     """
     highlight = pv.Sphere(
-        radius=SPHERE_RADIUS * 2,
+        radius=sphere_radius * 2,
         center=center,
         theta_resolution=24,
         phi_resolution=24,
@@ -64,7 +59,7 @@ def highlight_vertex_mesh_state(center):
     return to_mesh_state(highlight)
 
 
-def highlight_edge_mesh_state(vertex1_position, vertex2_position):
+def highlight_edge_mesh_state(vertex1_position, vertex2_position, tube_radius):
     """
     Create mesh state for highlight tube around selected edge.
     """
@@ -72,5 +67,5 @@ def highlight_edge_mesh_state(vertex1_position, vertex2_position):
         np.array([vertex1_position, vertex2_position], dtype=np.float64),
         lines=[2, 0, 1],
     )
-    highlight = lines.tube(radius=TUBE_RADIUS * 2, n_sides=24)
+    highlight = lines.tube(radius=tube_radius * 2, n_sides=24)
     return to_mesh_state(highlight)
