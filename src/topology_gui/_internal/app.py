@@ -159,15 +159,26 @@ appearance_dropdown = dbc.DropdownMenu(
         ),
         dbc.DropdownMenuItem(
             "Decrease tube radius",
-            id="decrease-tube-radius-button"
+            id="decrease-tube-radius-button",
+            disabled=False
         ),
+        dbc.DropdownMenuItem(
+            "Reset tube radius",
+            id="reset-tube-radius-button"
+        ),
+        dbc.DropdownMenuItem(divider=True),
         dbc.DropdownMenuItem(
             "Increase sphere radius",
             id="increase-sphere-radius-button"
         ),
         dbc.DropdownMenuItem(
             "Decrease sphere radius",
-            id="decrease-sphere-radius-button"
+            id="decrease-sphere-radius-button",
+            disabled=False
+        ),
+        dbc.DropdownMenuItem(
+            "Reset sphere radius",
+            id="reset-sphere-radius-button"
         )
     ],
     id="appearance-dropdown",
@@ -623,7 +634,9 @@ def increase_tube_radius(n_clicks, tube_radius):
     prevent_initial_call=True
 )
 def decrease_tube_radius(n_clicks, tube_radius):
-    return tube_radius - 0.01
+    if tube_radius > 0.01:
+        return tube_radius - 0.01
+    return no_update
 
 @app.callback(
     Output("sphere-radius", "data", allow_duplicate=True),
@@ -641,7 +654,44 @@ def increase_sphere_radius(n_clicks, sphere_radius):
     prevent_initial_call=True
 )
 def decrease_sphere_radius(n_clicks, sphere_radius):
-    return sphere_radius - 0.01
+    if sphere_radius > 0.01:
+        return sphere_radius - 0.01
+    return no_update
+
+@app.callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("reset-tube-radius-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def reset_tube_radius(n_clicks):
+    return initial_tube_radius
+
+@app.callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("reset-sphere-radius-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def decrease_sphere_radius(n_clicks):
+    return initial_sphere_radius
+
+@app.callback(
+    Output("decrease-tube-radius-button", "disabled"),
+    Input("tube-radius", "data")
+)
+def disable_decrease_tube_radius(tube_radius):
+    if tube_radius <= 0.01:
+        return True
+    return False
+
+@app.callback(
+    Output("decrease-sphere-radius-button", "disabled"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+)
+def disable_decrease_sphere_radius(tube_radius, sphere_radius):
+    if sphere_radius <= tube_radius * 1.25:
+        return True
+    return False
 
 if __name__ == "__main__":
     app.run(debug=True)
