@@ -46,15 +46,21 @@ def spheres_mesh_state(graph, sphere_radius):
     return to_mesh_state(spheres, field_to_keep="colors")
 
 
-def highlight_vertex_mesh_state(center, sphere_radius):
+def highlight_vertex_mesh_state(centers, sphere_radius):
     """
-    Create mesh state for highlight sphere around selected vertex.
+    Create mesh state for highlight sphere around selected vertices.
     """
-    highlight = pv.Sphere(
-        radius=sphere_radius * 2,
-        center=center,
-        theta_resolution=24,
-        phi_resolution=24,
+    lines = pv.PolyData(
+        np.array(centers, dtype=np.float64)
+    )
+    highlight = lines.glyph( 
+        geom=pv.Sphere(
+            radius=sphere_radius * 2,
+            theta_resolution=24,
+            phi_resolution=24,
+        ),
+        orient=False,
+        scale=False,
     )
     return to_mesh_state(highlight)
 

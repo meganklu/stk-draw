@@ -243,6 +243,14 @@ menu_row = dbc.Row(
             ),
             width="auto",
         ),
+        dbc.Col(
+            dbc.Switch(
+                id="select-multiple",
+                label="Select multiple",
+                value=False
+            ),
+            width="auto",
+        ),
     ],
     align="end",
     justify="start",
@@ -253,7 +261,7 @@ app.layout = dbc.Container(
     style={"height": "100vh"},
     children=[
         dcc.Store(id="graph", data=initial_graph.to_dict()),
-        dcc.Store(id="selected-vertex", data=None),
+        dcc.Store(id="selected-vertices", data=None),
         dcc.Store(id="selected-edge", data=None),
         dcc.Store(id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
@@ -285,6 +293,7 @@ app.layout = dbc.Container(
                 "bottom": "25px",
                 "left": "25px",
                 "zIndex": 1,
+                "whiteSpace": "pre-line", 
             },
         ),
     ],
@@ -294,16 +303,17 @@ app.layout = dbc.Container(
 # Interaction
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("view", "clickInfo"),
+    State("select-multiple", "value"),
     State("graph", "data"),
-    State("selected-vertex", "data"),
+    State("selected-vertices", "data"),
     State("selected-edge", "data"),
     prevent_initial_call=True,
 )
-def select(info, graph_data, selected_vertex, selected_edge):
+def select(info, select_multiple, graph_data, selected_vertices, selected_edge):
     if not info or "representationId" not in info:
         return no_update, no_update, no_update, no_update
 
@@ -316,24 +326,39 @@ def select(info, graph_data, selected_vertex, selected_edge):
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
         x, y, z = vertex.position
-        if selected_vertex is None:
+        if selected_vertices is None:
             return (
                 no_update,
-                {"id": vertex_id, "position": vertex.position},
+                [vertex_id],
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
             )
-        if selected_vertex["id"] == vertex_id:
+        if vertex_id in selected_vertices:
             # Deselect
-            return no_update, None, None, ""
+            selected_vertices.remove(vertex_id)
+            return (
+                no_update, 
+                selected_vertices or None, 
+                None, 
+                ""
+            )
 
+        if select_multiple:
+            selected_vertices.append(vertex_id)
+            return (
+                no_update,
+                selected_vertices,
+                None,
+                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            )
+        
         # Create new edge
-        graph.add_edge(selected_vertex["id"], vertex_id)
+        graph.add_edge(selected_vertices[0], vertex_id)
         return (
             graph.to_dict(),
             None,
-            [selected_vertex["id"], vertex_id],
-            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertex['id']} and vertex {vertex_id}",
+            [selected_vertices[0], vertex_id],
+            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertices[0]} and vertex {vertex_id}",
         )
 
     if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
@@ -359,24 +384,25 @@ def select(info, graph_data, selected_vertex, selected_edge):
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
     State("graph", "data"),
-    State("selected-vertex", "data"),
+    State("selected-vertices", "data"),
     State("selected-edge", "data"),
     prevent_initial_call=True,
 )
-def delete(n_clicks, graph_data, selected_vertex, selected_edge):
+def delete(n_clicks, graph_data, selected_vertices, selected_edge):
     graph = TopologyGraph.from_dict(graph_data)
-    if selected_vertex is not None:
-        graph.remove_vertex(selected_vertex["id"])
+    if selected_vertices is not None:
+        for id in selected_vertices:
+            graph.remove_vertex(id)
         return (
             graph.to_dict(),
             None,
             no_update,
-            f"Removed vertex {selected_vertex['id']}",
+            f"Removed vertices {selected_vertices}",
         )
     graph.remove_edge(selected_edge[0], selected_edge[1])
     return (
@@ -389,18 +415,18 @@ def delete(n_clicks, graph_data, selected_vertex, selected_edge):
 
 @app.callback(
     Output("delete-button", "disabled"),
-    Input("selected-vertex", "data"),
+    Input("selected-vertices", "data"),
     Input("selected-edge", "data"),
 )
-def enable_delete(selected_vertex, selected_edge):
-    if selected_vertex or selected_edge:
+def enable_delete(selected_vertices, selected_edge):
+    if selected_vertices or selected_edge:
         return False
     return True
 
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("add-vertex-button", "n_clicks"),
     State("graph", "data"),
@@ -412,7 +438,7 @@ def add_vertex(n_clicks, graph_data):
     x, y, z = vertex.position
     return (
         graph.to_dict(),
-        {"id": vertex.id, "position": vertex.position},
+        [vertex.id],
         f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})",
     )
 
@@ -434,13 +460,18 @@ def render_graph(graph_data, tube_radius, sphere_radius):
 @app.callback(
     Output("highlight-vertex-mesh", "state"),
     Output("highlight-vertex-rep", "actor"),
-    Input("selected-vertex", "data"),
-    Input("sphere-radius", "data")
+    Input("selected-vertices", "data"),
+    Input("sphere-radius", "data"),
+    Input("graph", "data")
 )
-def render_selected_vertex(selected_vertex, sphere_radius):
-    if selected_vertex is None:
+def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
+    if selected_vertices is None:
         return no_update, {"visibility": False}
-    return highlight_vertex_mesh_state(selected_vertex["position"], sphere_radius), {"visibility": True}
+    graph = TopologyGraph.from_dict(graph_data)
+    positions = []
+    for id in selected_vertices:
+        positions.append(graph.get_vertex(id).position)
+    return highlight_vertex_mesh_state(positions, sphere_radius), {"visibility": True}
 
 @app.callback(
     Output("highlight-edge-mesh", "state"),
@@ -478,44 +509,47 @@ app.clientside_callback(
     Input("view-container", "id"),
     Input("view", "id"),
     Input("interaction-mode-radios", "value"),
-    Input("selected-vertex", "data"),
     prevent_initial_call=True,
 )
 
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("drag-info", "data"),
     State("graph", "data"),
-    State("selected-vertex", "data"),
+    State("selected-vertices", "data"),
     prevent_initial_call=True,
 )
-def move_vertex(drag, graph_data, selected_vertex):
+def move_vertex(drag, graph_data, selected_vertices):
     graph = TopologyGraph.from_dict(graph_data)
 
-    if selected_vertex is None:
+    if selected_vertices is None:
         return no_update, no_update, no_update
 
-    vertex = graph.get_vertex(selected_vertex["id"])
-    x, y, z = vertex.position
     dx = drag["dx"]
     dy = drag["dy"]
     dz = drag["dz"]
-    vertex.position = [x + dx, y + dy, z + dz]
-    x, y, z = vertex.position
+    tooltip = []
+    
+    for id in selected_vertices:
+        vertex = graph.get_vertex(id)
+        x, y, z = vertex.position
+        vertex.position = [x + dx, y + dy, z + dz]
+        x, y, z = vertex.position
+        tooltip.append(f"Moved vertex {id} to ({x:.2f}, {y:.2f}, {z:.2f})")
 
     if drag["dragging"]:
         return (
             graph.to_dict(),
-            {"id": selected_vertex["id"], "position": vertex.position},
-            f"Moved vertex {selected_vertex['id']} to ({x:.2f}, {y:.2f}, {z:.2f})",
+            no_update,
+            "\n".join(tooltip)
         )
     return (
         graph.to_dict(),
         None,
-        f"Moved vertex {selected_vertex['id']} to ({x:.2f}, {y:.2f}, {z:.2f})",
+        "\n".join(tooltip)
     )
 
 
@@ -552,7 +586,7 @@ def name_button_text(readonly):
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "value"),
-    Output("selected-vertex", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("upload-file", "contents"),

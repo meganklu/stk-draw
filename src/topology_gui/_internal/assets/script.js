@@ -33,14 +33,13 @@ if (!window.dash_clientside) {
 }
 
 window.dash_clientside.clientside = {
-    set_drag_info: function (containerId, viewId, mode, selectedVertex) {
+    set_drag_info: function (containerId, viewId, mode) {
         const container = document.getElementById(containerId);
         if (!container) {
             return window.dash_clientside.no_update;
         }
 
         container.dataset.mode = mode;
-        container.dataset.vertexPosition = selectedVertex ? JSON.stringify(selectedVertex.position) : "";
 
         if (container.dataset.dragInitialized) {
             return window.dash_clientside.no_update;
@@ -89,12 +88,12 @@ window.dash_clientside.clientside = {
             }
 
             // Depth of the selected vertex
-            if (!container.dataset.vertexPosition) {
-                return;
-            }
-            const point = JSON.parse(container.dataset.vertexPosition);
-            depth = view.openglRenderWindow.worldToDisplay(point[0], point[1], point[2], view.renderer)[2];
+            const [x, y] = toDisplay(view, e).map(Math.round);
+            const hit = view.pick(x, y, x, y)
+                .find((h) => h.representationId === "highlight-vertex-rep");
+            if (!hit) return;
 
+            depth = hit.displayPosition[2];
             dragging = true;
             last = pointerToWorld(e);
         }, true);
