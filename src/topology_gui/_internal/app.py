@@ -21,10 +21,11 @@ from dash_extensions import EventListener
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.utilities import (
+from topology_gui._internal.utilities.graph_selection import (
     closest_vertex,
     closest_edge,
 )
+from topology_gui._internal.utilities.colors import rgb_to_hexadecimal
 
 from topology_gui._internal.mesh_states.topology_graph import (
     tubes_mesh_state,
@@ -32,7 +33,7 @@ from topology_gui._internal.mesh_states.topology_graph import (
     highlight_vertices_mesh_state,
     highlight_edge_mesh_state,
 )
-from topology_gui._internal.gui_settings.interaction_modes import (
+from topology_gui._internal.menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
@@ -153,12 +154,6 @@ file_dropdown = dbc.DropdownMenu(
     id="file-dropdown",
     label="File",
 )
-
-def clamp(x): 
-  return max(0, min(x, 255))
-
-def rgb_to_hexadecimal(rgb):
-    return "#{0:02x}{1:02x}{2:02x}".format(clamp(rgb[0]), clamp(rgb[1]), clamp(rgb[2]))
 
 def vertex_color_selector(graph):
     children = []
@@ -849,7 +844,7 @@ def toggle_select_multiple_shift(n_events, event):
     State("graph", "data"),
     prevent_initial_call=True
 )
-def open_modal(n_open, graph_data):
+def open_color_modal(n_open, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return True, vertex_color_selector(graph)
 
@@ -858,7 +853,7 @@ def open_modal(n_open, graph_data):
     Input("cancel-vertex-colors-modal", "n_clicks"),
     prevent_initial_call=True
 )
-def cancel_modal(n_clicks):
+def cancel_color_modal(n_clicks):
     return False
 
 app.clientside_callback(

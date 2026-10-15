@@ -1,6 +1,5 @@
 # TODO: change type to a different data type than string?
 # Determine number of connections possible for a given type, restrict type for given stk TopologyGraph subclass, etc.
-# TODO: check if the color is valid? or check that color values are [0, 255] elsewhere
 
 from collections import abc
 from dataclasses import dataclass

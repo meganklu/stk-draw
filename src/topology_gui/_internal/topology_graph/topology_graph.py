@@ -1,5 +1,3 @@
-# TODO: change functions to get info for plotly dash
-
 from collections import abc
 
 import numpy as np

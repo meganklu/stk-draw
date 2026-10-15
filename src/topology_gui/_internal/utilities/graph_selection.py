@@ -1,12 +1,9 @@
 """
-Utilities
+Utilities for graph selection
 =========
 
 
-This module defines general-purpose objects, functions and classes.
-
-Functions, classes, etc. defined here should not depend on any other
-part of ``topology-gui``. They must be completely self-sufficient.
+This module defines functions for selecting the closest objects on a graph.
 """
 
 import numpy as np
