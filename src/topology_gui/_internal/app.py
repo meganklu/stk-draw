@@ -567,7 +567,7 @@ def update_interaction_mode(mode):
 
 
 app.clientside_callback(
-    ClientsideFunction(namespace="clientside", function_name="set_drag_info"),
+    ClientsideFunction(namespace="drag", function_name="set_drag_info"),
     Output("view-container", "id"),
     Input("view-container", "id"),
     Input("view", "id"),
@@ -833,7 +833,7 @@ def toggle_select_multiple(n_clicks, state):
     State("shift-listener", "event"),
     prevent_initial_call=True,
 )
-def toggle_select_multiple(n_events, event):
+def toggle_select_multiple_shift(n_events, event):
     if not event:
         return no_update
 
@@ -862,7 +862,7 @@ def cancel_modal(n_clicks):
     return False
 
 app.clientside_callback(
-    ClientsideFunction(namespace="clientside", function_name="change_vertex_colors"),
+    ClientsideFunction(namespace="color", function_name="change_vertex_colors"),
     Output("vertex-colors-modal", "is_open"),
     Input("close-vertex-colors-modal", "n_clicks"),
     State("graph", "data"),
