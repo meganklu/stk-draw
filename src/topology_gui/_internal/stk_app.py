@@ -27,6 +27,8 @@ from topology_gui._internal.utilities.graph_selection import (
 from topology_gui._internal.mesh_states.stk_molecule import (
     tubes_mesh_state,
     spheres_mesh_state,
+)
+from topology_gui._internal.mesh_states.selection import (
     highlight_vertices_mesh_state,
     highlight_edge_mesh_state,
 )
@@ -68,6 +70,7 @@ view = dash_vtk.View(
     children=[
         dash_vtk.GeometryRepresentation(
             id="tubes-rep",
+            mapper={"colorMode": 2},
             children=[
                 dash_vtk.Mesh(
                     id="tubes-mesh",

@@ -66,3 +66,36 @@ def get_pyvista_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray, np.ndar
         np.array(bonds, dtype=int),
         np.array(atom_colors, dtype=np.uint8),
     )
+
+def get_split_bond_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Get points, lines, and colors for bonds split at their midpoints.
+    (Each half is colored by the atom it is attached to.)
+
+    Returns:
+        points: (4 * n_bonds, 3) atom1, mid, mid, atom2 for each bond
+        lines:  (2 * n_bonds, 3) rows of [2, i, j] for each half-bond
+        colors: (4 * n_bonds, 3) uint8 RGB per point
+    """
+    positions, bonds, atom_colors = get_pyvista_info(mol)
+    atom1 = bonds[:, 1]
+    atom2 = bonds[:, 2]
+    n = len(bonds)
+
+    position1 = positions[atom1]
+    position2 = positions[atom2]
+    mid = (position1 + position2) / 2
+
+    # For bond k, points are laid out as: 4k = atom1, 4k+1 = mid, 4k+2 = mid, 4k+3 = atom2
+    points = np.stack([position1, mid, mid, position2], axis=1).reshape(-1, 3)
+
+    color1 = atom_colors[atom1]
+    color2 = atom_colors[atom2]
+    colors = np.stack([color1, color1, color2, color2], axis=1).reshape(-1, 3).astype(np.uint8)
+
+    base = 4 * np.arange(n)
+    lines = np.empty((2 * n, 3), dtype=int)
+    lines[0::2] = np.column_stack([np.full(n, 2), base, base + 1])      # first half
+    lines[1::2] = np.column_stack([np.full(n, 2), base + 2, base + 3])  # second half
+
+    return points, lines, colors
