@@ -288,7 +288,7 @@ class TopologyGraph:
             np.array(ids),
             np.array(positions).reshape(-1, 3),
             np.array(types),
-            np.array(colors).reshape(-1, 3),
+            np.array(colors, dtype=np.uint8).reshape(-1, 3),
         )
 
     def get_edge_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

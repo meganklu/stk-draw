@@ -154,6 +154,50 @@ file_dropdown = dbc.DropdownMenu(
     label="File",
 )
 
+def clamp(x): 
+  return max(0, min(x, 255))
+
+def rgb_to_hexadecimal(rgb):
+    return "#{0:02x}{1:02x}{2:02x}".format(clamp(rgb[0]), clamp(rgb[1]), clamp(rgb[2]))
+
+def vertex_color_selector(graph):
+    children = []
+    for type, color in graph.type_colors.items():
+        children.append(
+            dbc.Col(
+                [
+                    dbc.Label(type),
+                    dbc.Input(
+                        type="color",
+                        id=f"{type}-color",
+                        value=rgb_to_hexadecimal(color),
+                        style={"width": 75, "height": 50},
+                    ),
+                ],
+                class_name="d-flex flex-column align-items-center"
+            )
+        )
+    return dbc.Row(
+        children,
+        class_name="row-cols-1 row-cols-md-2 g-3"
+    )
+
+vertex_colors_modal = dbc.Modal(
+    [
+        dbc.ModalHeader(dbc.ModalTitle("Vertex type colors")),
+        dbc.ModalBody(
+            id="vertex-colors-modal-body", 
+            children=vertex_color_selector(initial_graph)
+        ),
+        dbc.ModalFooter([
+            dbc.Button("Cancel", id="cancel-vertex-colors-modal", outline=True, n_clicks=0),
+            dbc.Button("Save and close", id="close-vertex-colors-modal", class_name="ms-auto", n_clicks=0)
+        ])
+    ],
+    id="vertex-colors-modal",
+    is_open=False
+)
+
 appearance_dropdown = dbc.DropdownMenu(
     [
         dbc.DropdownMenuItem(
@@ -179,6 +223,13 @@ appearance_dropdown = dbc.DropdownMenu(
         dbc.DropdownMenuItem(
             "Reset sphere radius", id="reset-sphere-radius-button"
         ),
+        dbc.DropdownMenuItem(divider=True),
+        dbc.DropdownMenuItem(
+            "Edit vertex type colors",
+            id="open-vertex-colors-modal",
+            n_clicks=0
+        ),
+        vertex_colors_modal
     ],
     id="appearance-dropdown",
     direction="end",
@@ -227,7 +278,7 @@ menu_row = dbc.Row(
         ),
         dbc.Col(
             interaction_mode_radios,
-            className="radio-group",
+            class_name="radio-group",
             width="auto",
         ),
         dbc.Col(
@@ -791,6 +842,32 @@ def toggle_select_multiple(n_events, event):
         return "Disable select multiple"
     return "Enable select multiple"
 
+@app.callback(
+    Output("vertex-colors-modal", "is_open", allow_duplicate=True),
+    Output("vertex-colors-modal-body", "children"),
+    Input("open-vertex-colors-modal", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True
+)
+def open_modal(n_open, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    return True, vertex_color_selector(graph)
+
+@app.callback(
+    Output("vertex-colors-modal", "is_open", allow_duplicate=True),
+    Input("cancel-vertex-colors-modal", "n_clicks"),
+    prevent_initial_call=True
+)
+def cancel_modal(n_clicks):
+    return False
+
+app.clientside_callback(
+    ClientsideFunction(namespace="clientside", function_name="change_vertex_colors"),
+    Output("vertex-colors-modal", "is_open"),
+    Input("close-vertex-colors-modal", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
 
 if __name__ == "__main__":
     app.run(debug=True)
