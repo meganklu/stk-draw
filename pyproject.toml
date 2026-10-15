@@ -18,6 +18,7 @@ dependencies = [
     "dash-vtk",
     "numpy",
     "pyvista",
+    "stk-lite>=2026.10.13.2",
 ]
 
 [project.optional-dependencies]

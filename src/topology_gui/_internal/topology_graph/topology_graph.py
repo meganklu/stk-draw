@@ -312,7 +312,7 @@ class TopologyGraph:
         Get points, lines, and colors for a PyVista PolyData object.
 
         Returns:
-            A tuple of arrays for the vertex ids (points), vertex indices of the edges (adjusted for removed vertices and with a 2 before each vertex pair; lines), and colors.
+            A tuple of arrays for the vertex positions (points), vertex indices of the edges (adjusted for removed vertices and with a 2 before each vertex pair; lines), and vertex colors.
         """
         vertex_ids, vertex_positions, _, vertex_colors = self.get_vertex_info()
         edge_vertex_ids, _ = self.get_edge_info()
