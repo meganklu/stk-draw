@@ -21,15 +21,15 @@ from dash_extensions import EventListener
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.graph_selection import (
+from topology_gui._internal.utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
-from topology_gui._internal.utilities.colors import rgb_to_hexadecimal
+from topology_gui._internal.utils.colors import rgb_to_hexadecimal
 
 from topology_gui._internal.mesh_states.topology_graph import (
-    tubes_mesh_state,
-    spheres_mesh_state,
+    topo_tubes_mesh_state,
+    topo_spheres_mesh_state,
 )
 from topology_gui._internal.mesh_states.selection import (
     highlight_vertices_mesh_state,
@@ -69,7 +69,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="tubes-mesh",
-                    state=tubes_mesh_state(initial_graph, initial_tube_radius),
+                    state=topo_tubes_mesh_state(initial_graph, initial_tube_radius),
                 )
             ],
         ),
@@ -79,7 +79,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="spheres-mesh",
-                    state=spheres_mesh_state(
+                    state=topo_spheres_mesh_state(
                         initial_graph, initial_sphere_radius
                     ),
                 )
@@ -508,8 +508,8 @@ def add_vertex(n_clicks, graph_data):
 def render_graph(graph_data, tube_radius, sphere_radius):
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        tubes_mesh_state(graph, tube_radius),
-        spheres_mesh_state(graph, sphere_radius),
+        topo_tubes_mesh_state(graph, tube_radius),
+        topo_spheres_mesh_state(graph, sphere_radius),
     )
 
 

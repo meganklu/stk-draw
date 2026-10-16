@@ -19,14 +19,14 @@ from dash import (
 import dash_vtk
 import dash_bootstrap_components as dbc
 
-from topology_gui._internal.utilities.graph_selection import (
+from topology_gui._internal.utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
 
 from topology_gui._internal.mesh_states.stk_molecule import (
-    tubes_mesh_state,
-    spheres_mesh_state,
+    mol_tubes_mesh_state,
+    mol_spheres_mesh_state,
 )
 from topology_gui._internal.mesh_states.selection import (
     highlight_vertices_mesh_state,
@@ -53,6 +53,34 @@ cage = stk.ConstructedMolecule(
     ),
 )
 
+import stk
+
+host = stk.ConstructedMolecule(
+    topology_graph=stk.cage.FourPlusSix(
+        building_blocks=(
+            stk.BuildingBlock(
+                smiles='NC1CCCCC1N',
+                functional_groups=[
+                    stk.PrimaryAminoFactory(),
+                ],
+            ),
+            stk.BuildingBlock(
+                smiles='O=Cc1cc(C=O)cc(C=O)c1',
+                functional_groups=[stk.AldehydeFactory()],
+            ),
+        ),
+        optimizer=stk.MCHammer(),
+    ),
+)
+complex = stk.ConstructedMolecule(
+    topology_graph=stk.host_guest.Complex(
+        host=stk.BuildingBlock.init_from_molecule(host),
+        guests=stk.host_guest.Guest(
+            building_block=stk.BuildingBlock('[Br][Br]'),
+        ),
+    ),
+)
+
 app = Dash(
     __name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI]
 )
@@ -74,7 +102,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="tubes-mesh",
-                    state=tubes_mesh_state(cage, initial_tube_radius),
+                    state=mol_tubes_mesh_state(complex, initial_tube_radius),
                 )
             ],
         ),
@@ -84,8 +112,8 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="spheres-mesh",
-                    state=spheres_mesh_state(
-                        cage, initial_sphere_radius
+                    state=mol_spheres_mesh_state(
+                        complex, initial_sphere_radius
                     ),
                 )
             ],
