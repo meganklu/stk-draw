@@ -1,3 +1,7 @@
+# TODO: canonicalize ids (order based on vertex type), whenever change is made to topology graph
+# most number of edges go first (run counter, collections counter class over flattened list of vertex ids and edges, count number each vertex id shows up and that determines order
+# Highest connectivity goes first 
+
 from collections import abc
 
 import numpy as np

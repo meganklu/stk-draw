@@ -21,6 +21,7 @@ from dash_extensions import EventListener
 import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
+from topology_gui._internal.views.topology_graph import topology_graph_view
 from topology_gui._internal.utils.graph_selection import (
     closest_vertex,
     closest_edge,
@@ -56,66 +57,6 @@ server = app.server
 initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 initial_tube_radius = 0.05
 initial_sphere_radius = 0.1
-
-view = dash_vtk.View(
-    id="view",
-    pickingModes=["click"],
-    interactorSettings=navigate_interaction,
-    background=[1, 1, 1],
-    triggerResetCamera=0,
-    children=[
-        dash_vtk.GeometryRepresentation(
-            id="tubes-rep",
-            children=[
-                dash_vtk.Mesh(
-                    id="tubes-mesh",
-                    state=topo_tubes_mesh_state(initial_graph, initial_tube_radius),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="spheres-rep",
-            mapper={"colorMode": 2},
-            children=[
-                dash_vtk.Mesh(
-                    id="spheres-mesh",
-                    state=topo_spheres_mesh_state(
-                        initial_graph, initial_sphere_radius
-                    ),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="highlight-vertex-rep",
-            actor={"visibility": False},
-            property={"color": [1, 1, 1], "opacity": 0.25},
-            children=[
-                dash_vtk.Mesh(
-                    id="highlight-vertex-mesh",
-                    state=highlight_vertices_mesh_state(
-                        initial_graph.get_vertex_info()[1][0],
-                        initial_sphere_radius,
-                    ),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="highlight-edge-rep",
-            actor={"visibility": False},
-            property={"color": [1, 1, 1], "opacity": 0.25},
-            children=[
-                dash_vtk.Mesh(
-                    id="highlight-edge-mesh",
-                    state=highlight_edge_mesh_state(
-                        initial_graph.get_vertex_info()[1][0],
-                        initial_graph.get_vertex_info()[1][1],
-                        initial_tube_radius,
-                    ),
-                )
-            ],
-        ),
-    ],
-)
 
 name_row = dbc.Row(
     children=[
@@ -304,6 +245,7 @@ menu_row = dbc.Row(
     justify="start",
 )
 
+# App Layout
 app.layout = dbc.Container(
     fluid=True,
     style={"height": "100vh"},
@@ -335,7 +277,7 @@ app.layout = dbc.Container(
                 html.Div(
                     id="view-container",
                     style={"width": "100%", "height": "100%"},
-                    children=[view],
+                    children=[topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius)],
                 )
             ],
             style={"height": "88%"},
@@ -357,13 +299,15 @@ app.layout = dbc.Container(
 )
 
 
-# Interaction
+# Callbacks
+
+# Topology Graph Callbacks
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
-    Input("view", "clickInfo"),
+    Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
     State("graph", "data"),
     State("selected-vertices", "data"),
@@ -554,7 +498,7 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
 
 
 @app.callback(
-    Output("view", "interactorSettings"),
+    Output("topology-graph-view", "interactorSettings"),
     Input("interaction-mode-radios", "value"),
 )
 def update_interaction_mode(mode):
@@ -567,7 +511,7 @@ app.clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
     Output("view-container", "id"),
     Input("view-container", "id"),
-    Input("view", "id"),
+    Input("topology-graph-view", "id"),
     Input("interaction-mode-radios", "value"),
     prevent_initial_call=True,
 )
@@ -699,7 +643,7 @@ def open_tooltip(content):
 
 
 @app.callback(
-    Output("view", "triggerResetCamera"),
+    Output("topology-graph-view", "triggerResetCamera"),
     Input("reset-camera-button", "n_clicks"),
     prevent_initial_call=True,
 )
