@@ -6,80 +6,189 @@ App for stk viewer
 Plotly Dash app with callbacks.
 """
 
+import json
+import pathlib
+from collections import abc
+
+import dash_bootstrap_components as dbc
+import dash_vtk
+import numpy as np
+import stk
+import stko
 from dash import (
+    ClientsideFunction,
     Dash,
     Input,
     Output,
     State,
-    html,
     dcc,
+    html,
     no_update,
-    ClientsideFunction,
-)
-import dash_vtk
-import dash_bootstrap_components as dbc
-
-from topology_gui._internal.utils.graph_selection import (
-    closest_vertex,
-    closest_edge,
 )
 
-from topology_gui._internal.mesh_states.stk_molecule import (
-    mol_tubes_mesh_state,
-    mol_spheres_mesh_state,
+from topology_gui._internal.menu.interaction_modes import (
+    manipulate_interaction,
+    navigate_interaction,
 )
 from topology_gui._internal.mesh_states.selection import (
-    highlight_vertices_mesh_state,
     highlight_edge_mesh_state,
+    highlight_vertices_mesh_state,
 )
-from topology_gui._internal.menu.interaction_modes import (
-    navigate_interaction,
-    manipulate_interaction,
+from topology_gui._internal.mesh_states.stk_molecule import (
+    mol_spheres_mesh_state,
+    mol_tubes_mesh_state,
+)
+from topology_gui._internal.utils.graph_selection import (
+    closest_edge,
+    closest_vertex,
 )
 
-import numpy as np
 
-import stk
+class CustomTopology:
+    """Container for a custom topology graph."""
 
-bb1 = stk.BuildingBlock("NCCN", [stk.PrimaryAminoFactory()])
+    def __init__(  # noqa: PLR0913
+        self,
+        topology_type: str,
+        building_blocks: (
+            abc.Iterable[stk.BuildingBlock]
+            | dict[stk.BuildingBlock, abc.Sequence[int]]
+        ),
+        vertex_prototypes: abc.Sequence[stk.Vertex],
+        edge_prototypes: abc.Sequence[stk.Edge],
+        vertex_alignments: dict[int, int] | None = None,
+        vertex_positions: dict[int, np.ndarray] | None = None,
+        reaction_factory: stk.ReactionFactory = stk.GenericReactionFactory(),  # noqa: B008
+        num_processes: int = 1,
+        optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
+        scale_multiplier: float = 1.0,
+    ) -> None:
+        """Initialize."""
+
+        type_dict = {"cage": stk.cage.Cage, "complex": stk.complex.Complex}
+
+        class InternalTopology(type_dict[topology_type]):
+            _vertex_prototypes = vertex_prototypes  # type: ignore[assignment]
+            _edge_prototypes = edge_prototypes  # type: ignore[assignment]
+
+        self._topology_graph = InternalTopology(
+            building_blocks=building_blocks,
+            vertex_alignments=vertex_alignments,
+            vertex_positions=vertex_positions,
+            reaction_factory=reaction_factory,
+            num_processes=num_processes,
+            scale_multiplier=scale_multiplier,
+            optimizer=optimizer,
+        )
+
+    def construct(self) -> stk.ConstructionResult:
+        """Construct topology."""
+        return self._topology_graph.construct()
+
+
+json_file = pathlib.Path("3p6_triangle.json")
+
+with json_file.open("r") as f:
+    tgraph = json.load(f)
+
+
+bb1 = stk.BuildingBlock(
+    smiles="[Pd+2]",
+    functional_groups=(stk.SingleAtom(stk.Pd(0, charge=2)) for i in range(4)),
+    position_matrix=[[0, 0, 0]],
+)
+
 bb2 = stk.BuildingBlock(
-    smiles="O=CC(C=O)CC=O",
-    functional_groups=[stk.AldehydeFactory()],
+    smiles="C1=NC=CC(C2=CC=CC(C3=CC=NC=C3)=C2)=C1",
+    functional_groups=[
+        stk.SmartsFunctionalGroupFactory(
+            smarts="[#6]~[#7X2]~[#6]",
+            bonders=(1,),
+            deleters=(),
+        ),
+    ],
 )
+
 cage = stk.ConstructedMolecule(
-    topology_graph=stk.cage.FourPlusSix(
+    topology_graph=stk.cage.M3L6(
         building_blocks=(bb1, bb2),
-        optimizer=stk.MCHammer(),
+        # optimizer=stk.MCHammer(),
     ),
 )
 
-import stk
+vertex_mapping = {
+    "MetalVertex": stk.cage.NonLinearVertex,
+    "BiDentateLigandVertex": stk.cage.LinearVertex,
+}
+vertex_prototypes = [
+    vertex_mapping[k["type"]](
+        id=k["id"],
+        position=k["position"],
+        use_neighbor_placement=False,
+        aligner_edge=0,
+    )
+    for k in tgraph["vertices"]
+]
+id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
 
-host = stk.ConstructedMolecule(
-    topology_graph=stk.cage.FourPlusSix(
-        building_blocks=(
-            stk.BuildingBlock(
-                smiles='NC1CCCCC1N',
-                functional_groups=[
-                    stk.PrimaryAminoFactory(),
-                ],
-            ),
-            stk.BuildingBlock(
-                smiles='O=Cc1cc(C=O)cc(C=O)c1',
-                functional_groups=[stk.AldehydeFactory()],
+edge_prototypes = []
+for edge in tgraph["edges"]:
+    for _ in range(edge["num_connections"]):
+        edge_prototypes.append(
+            stk.Edge(
+                id=len(edge_prototypes),
+                vertex1=id_mapping[edge["vertex1_id"]],
+                vertex2=id_mapping[edge["vertex2_id"]],
+                periodicity=(0, 0, 0),
+                position=None,
+            )
+        )
+
+print(vertex_prototypes)
+print(edge_prototypes)
+
+cage = stk.ConstructedMolecule(
+    topology_graph=CustomTopology(
+        building_blocks=(bb1, bb2),
+        vertex_prototypes=vertex_prototypes,
+        edge_prototypes=edge_prototypes,
+        # vertex_alignments=vertex_alignments,
+        # vertex_positions=vertex_positions,
+        reaction_factory=stk.DativeReactionFactory(
+            stk.GenericReactionFactory(
+                bond_orders={
+                    frozenset(
+                        {
+                            stk.GenericFunctionalGroup,
+                            stk.SingleAtom,
+                        }
+                    ): 9,
+                },
             ),
         ),
-        optimizer=stk.MCHammer(),
+        # num_processes: int = 1,
+        # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
+        # scale_multiplier: float = 1.0,
+        # optimizer=stk.MCHammer(),
     ),
 )
-complex = stk.ConstructedMolecule(
-    topology_graph=stk.host_guest.Complex(
-        host=stk.BuildingBlock.init_from_molecule(host),
-        guests=stk.host_guest.Guest(
-            building_block=stk.BuildingBlock('[Br][Br]'),
-        ),
-    ),
-)
+
+# gfnff = stko.OptimizerSequence(
+#     stko.GFNFFTopo(
+#         version="harmonic2020",
+#         charge=6,
+#         solvent="dmso",
+#         square_planar=True,
+#     ),
+#     stko.GFNFFTopo(
+#         version="conformer2020",
+#         charge=6,
+#         solvent="dmso",
+#         square_planar=True,
+#     ),
+# )
+# cage = gfnff.optimize(cage)
+
 
 app = Dash(
     __name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI]
@@ -102,7 +211,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="tubes-mesh",
-                    state=mol_tubes_mesh_state(complex, initial_tube_radius),
+                    state=mol_tubes_mesh_state(cage, initial_tube_radius),
                 )
             ],
         ),
@@ -112,9 +221,7 @@ view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="spheres-mesh",
-                    state=mol_spheres_mesh_state(
-                        complex, initial_sphere_radius
-                    ),
+                    state=mol_spheres_mesh_state(cage, initial_sphere_radius),
                 )
             ],
         ),
