@@ -10,6 +10,9 @@ setup:
 run:
     uv run src/topology_gui/_internal/app.py
 
+run_stk_test:
+    uv run src/topology_gui/_internal/stk_app.py
+
 # Auto-fix code issues
 fix:
     uv run ruff format .

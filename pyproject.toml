@@ -19,6 +19,8 @@ dependencies = [
     "numpy",
     "pyvista",
     "stk-lite>=2026.10.13.2",
+    "stko-lite",
+    "gfnff",
 ]
 
 [project.optional-dependencies]
