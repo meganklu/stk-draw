@@ -1230,7 +1230,7 @@ name = "pyobjc-framework-cocoa"
 version = "12.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core" },
+    { name = "pyobjc-core", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/75/76/49c6da2c6a831020b4854ba20079d5a1030474bffc776b7b73c2eeff8c15/pyobjc_framework_cocoa-12.2.2.tar.gz", hash = "sha256:c96c0ef69a71afbbb0e6a7d594b455c5fe47d62e0db376ee7a2b4b828c16ace9", size = 3132831, upload-time = "2026-08-11T19:44:02.288Z" }
 wheels = [
@@ -1377,6 +1377,19 @@ wheels = [
 ]
 
 [[package]]
+name = "rmsd"
+version = "1.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ed/c0/7d4d1a02f14e69c59cb64b73433e57d49fa99c9ae7fa371858cc3b668145/rmsd-1.7.0.tar.gz", hash = "sha256:550cfe9a7a28b6db4244911c300f18c7b57399609c7601c7495909dc9657217d", size = 183392, upload-time = "2026-09-26T18:51:28.415Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/67/90/7abd91d033b994158c7201cd4df99c9736c6aef1e30bf419c3566ad88170/rmsd-1.7.0-py3-none-any.whl", hash = "sha256:5529e32d7891e33535995605c5d2d0f2fdc967adca560daa038e9bb0ee636f7b", size = 22693, upload-time = "2026-09-26T18:51:27.446Z" },
+]
+
+[[package]]
 name = "ruff"
 version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1518,6 +1531,19 @@ wheels = [
 ]
 
 [[package]]
+name = "stko-lite"
+version = "2026.10.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rmsd" },
+    { name = "stk-lite" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c2/99/05c85feabb8d990b17f942c36e9d74b30d58423f6f07ed60b093128d13ac/stko_lite-2026.10.14.0.tar.gz", hash = "sha256:9741b376b56913a46d1bc4e9329c8b40b9682e0edc58d55aacc2fb8363fb7bf0", size = 21761525, upload-time = "2026-10-14T08:16:48.319Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ae/39/032bd500e7b43b73f2e06f39ea6a5b9f0ff8f858b321fe006b473022afc6/stko_lite-2026.10.14.0-py3-none-any.whl", hash = "sha256:9275ad27570074925cbbc13de5509c4fcb0415b46361d8519def080f8b9950e3", size = 69355, upload-time = "2026-10-14T08:16:45.731Z" },
+]
+
+[[package]]
 name = "topology-gui"
 version = "0.1.0"
 source = { editable = "." }
@@ -1529,6 +1555,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pyvista" },
     { name = "stk-lite" },
+    { name = "stko-lite" },
 ]
 
 [package.optional-dependencies]
@@ -1546,6 +1573,7 @@ requires-dist = [
     { name = "pyvista" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.16.10" },
     { name = "stk-lite", specifier = ">=2026.10.13.2" },
+    { name = "stko-lite" },
 ]
 provides-extras = ["dev"]
 
