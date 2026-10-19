@@ -15,7 +15,7 @@ import stk
 from topology_gui._internal.stk_utils.pyvista_info import get_pyvista_info, get_split_bond_info
 
 
-def mol_tubes_mesh_state(mol, tube_radius):
+def bonds_mesh_state(mol, tube_radius):
     """
     Create mesh state for tubes around the bonds.
     """
@@ -29,7 +29,7 @@ def mol_tubes_mesh_state(mol, tube_radius):
     return to_mesh_state(tubes, field_to_keep="colors")
 
 
-def mol_spheres_mesh_state(mol, sphere_radius):
+def atoms_mesh_state(mol, sphere_radius):
     """
     Create mesh state for spheres at the atoms.
     """

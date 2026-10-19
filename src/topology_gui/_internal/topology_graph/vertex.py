@@ -45,6 +45,13 @@ class Vertex:
         """
         return self._type
 
+    @id.setter
+    def id(self, id: int):
+        """
+        Change the id of the vertex.
+        """
+        self._id = id
+    
     @position.setter
     def position(self, position: abc.Sequence[tuple[float, float, float]]):
         """

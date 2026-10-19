@@ -11,9 +11,9 @@ from dash_vtk.utils import to_mesh_state
 import pyvista as pv
 import numpy as np
 
-def highlight_vertices_mesh_state(centers, sphere_radius):
+def highlight_spheres_mesh_state(centers, sphere_radius):
     """
-    Create mesh state for highlight spheres around selected vertices.
+    Create mesh state for highlight spheres around selected vertices/atoms.
     """
     lines = pv.PolyData(np.array(centers, dtype=np.float64))
     highlight = lines.glyph(
@@ -28,9 +28,9 @@ def highlight_vertices_mesh_state(centers, sphere_radius):
     return to_mesh_state(highlight)
 
 
-def highlight_edge_mesh_state(vertex1_position, vertex2_position, tube_radius):
+def highlight_tube_mesh_state(vertex1_position, vertex2_position, tube_radius):
     """
-    Create mesh state for highlight tube around selected edge.
+    Create mesh state for highlight tube around selected edge/bond.
     """
     lines = pv.PolyData(
         np.array([vertex1_position, vertex2_position], dtype=np.float64),

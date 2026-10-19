@@ -12,7 +12,7 @@ import pyvista as pv
 import numpy as np
 
 
-def topo_build_lines(graph):
+def build_lines(graph):
     """
     Build base PyVista PolyData object.
     """
@@ -25,23 +25,23 @@ def topo_build_lines(graph):
     return lines
 
 
-def topo_tubes_mesh_state(graph, tube_radius):
+def edges_mesh_state(graph, tube_radius):
     """
     Create mesh state for tubes around the edges.
     """
-    tubes = topo_build_lines(graph).tube(radius=tube_radius, n_sides=24)
-    return to_mesh_state(tubes)
+    edges = build_lines(graph).tube(radius=tube_radius, n_sides=24)
+    return to_mesh_state(edges)
 
 
-def topo_spheres_mesh_state(graph, sphere_radius):
+def vertices_mesh_state(graph, sphere_radius):
     """
     Create mesh state for spheres at the vertices.
     """
-    spheres = topo_build_lines(graph).glyph(
+    vertices = build_lines(graph).glyph(
         geom=pv.Sphere(
             radius=sphere_radius, theta_resolution=24, phi_resolution=24
         ),
         orient=False,
         scale=False,
     )
-    return to_mesh_state(spheres, field_to_keep="colors")
+    return to_mesh_state(vertices, field_to_keep="colors")

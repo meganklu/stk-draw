@@ -22,6 +22,7 @@ import dash_vtk
 
 from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
 from topology_gui._internal.views.topology_graph import topology_graph_view
+from topology_gui._internal.views.stk_molecule import stk_molecule_view
 from topology_gui._internal.utils.graph_selection import (
     closest_vertex,
     closest_edge,
@@ -29,18 +30,18 @@ from topology_gui._internal.utils.graph_selection import (
 from topology_gui._internal.utils.colors import rgb_to_hexadecimal
 
 from topology_gui._internal.mesh_states.topology_graph import (
-    topo_tubes_mesh_state,
-    topo_spheres_mesh_state,
+    edges_mesh_state,
+    vertices_mesh_state,
 )
 from topology_gui._internal.mesh_states.selection import (
-    highlight_vertices_mesh_state,
-    highlight_edge_mesh_state,
+    highlight_spheres_mesh_state,
+    highlight_tube_mesh_state,
 )
 from topology_gui._internal.menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
-
+import stk
 import numpy as np
 import json
 import base64
@@ -57,6 +58,30 @@ server = app.server
 initial_graph = TopologyGraph.from_dict(initial_graph_dict())
 initial_tube_radius = 0.05
 initial_sphere_radius = 0.1
+
+bb1 = stk.BuildingBlock(
+    smiles="[Pd+2]",
+    functional_groups=(stk.SingleAtom(stk.Pd(0, charge=2)) for i in range(4)),
+    position_matrix=[[0, 0, 0]],
+)
+
+bb2 = stk.BuildingBlock(
+    smiles="C1=NC=CC(C2=CC=CC(C3=CC=NC=C3)=C2)=C1",
+    functional_groups=[
+        stk.SmartsFunctionalGroupFactory(
+            smarts="[#6]~[#7X2]~[#6]",
+            bonders=(1,),
+            deleters=(),
+        ),
+    ],
+)
+
+cage = stk.ConstructedMolecule(
+    topology_graph=stk.cage.M3L6(
+        building_blocks=(bb1, bb2),
+        # optimizer=stk.MCHammer(),
+    ),
+)
 
 name_row = dbc.Row(
     children=[
@@ -259,10 +284,10 @@ app.layout = dbc.Container(
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
         EventListener(
-            id="shift-listener",
+            id="key-listener",
             events=[
-                {"event": "keydown", "props": ["type", "key", "shiftKey"]},
-                {"event": "keyup", "props": ["type", "key", "shiftKey"]},
+                {"event": "keydown", "props": ["type", "key"]},
+                {"event": "keyup", "props": ["type", "key"]},
             ],
         ),
         html.Div(
@@ -274,10 +299,19 @@ app.layout = dbc.Container(
         ),
         html.Div(
             children=[
-                html.Div(
+                dbc.Row(
                     id="view-container",
                     style={"width": "100%", "height": "100%"},
-                    children=[topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius)],
+                    children=[
+                        dbc.Col(
+                            topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius),
+                            width=6
+                        ),
+                        dbc.Col(
+                            stk_molecule_view(cage, initial_tube_radius * 3, initial_sphere_radius * 3),
+                            width=6
+                        )
+                    ],
                 )
             ],
             style={"height": "88%"},
@@ -297,9 +331,6 @@ app.layout = dbc.Container(
         ),
     ],
 )
-
-
-# Callbacks
 
 # Topology Graph Callbacks
 @app.callback(
@@ -325,7 +356,7 @@ def select(
     graph = TopologyGraph.from_dict(graph_data)
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
-    if info["representationId"] in ("spheres-rep", "highlight-vertex-rep"):
+    if info["representationId"] in ("vertices-rep", "highlight-vertex-rep"):
         # Select index of the vertex closest to the mouse click position
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
@@ -360,7 +391,7 @@ def select(
             f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertices[0]} and vertex {vertex_id}",
         )
 
-    if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
+    if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
         (vertex1_id, vertex2_id) = closest_edge(
             point, vertex_ids, vertex_positions, edge_vertex_ids
@@ -387,29 +418,34 @@ def select(
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
+    Input("key-listener", "n_events"),
+    State("key-listener", "event"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
     prevent_initial_call=True,
 )
-def delete(n_clicks, graph_data, selected_vertices, selected_edge):
-    graph = TopologyGraph.from_dict(graph_data)
-    if selected_vertices is not None:
-        for id in selected_vertices:
-            graph.remove_vertex(id)
-        return (
-            graph.to_dict(),
-            None,
-            no_update,
-            f"Removed vertices {selected_vertices}",
-        )
-    graph.remove_edge(selected_edge[0], selected_edge[1])
-    return (
-        graph.to_dict(),
-        no_update,
-        None,
-        f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
-    )
+def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_edge):
+    if n_clicks or event.get("key") == "Backspace":
+        graph = TopologyGraph.from_dict(graph_data)
+        if selected_vertices:
+            for id in selected_vertices:
+                graph.remove_vertex(id)
+            return (
+                graph.to_dict(),
+                None,
+                no_update,
+                f"Removed vertices {selected_vertices}",
+            )
+        if selected_edge:
+            graph.remove_edge(selected_edge[0], selected_edge[1])
+            return (
+                graph.to_dict(),
+                no_update,
+                None,
+                f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
+            )
+    return no_update, no_update, no_update, no_update
 
 
 @app.callback(
@@ -443,8 +479,8 @@ def add_vertex(n_clicks, graph_data):
 
 
 @app.callback(
-    Output("tubes-mesh", "state"),
-    Output("spheres-mesh", "state"),
+    Output("edges-mesh", "state"),
+    Output("vertices-mesh", "state"),
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
@@ -452,8 +488,8 @@ def add_vertex(n_clicks, graph_data):
 def render_graph(graph_data, tube_radius, sphere_radius):
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        topo_tubes_mesh_state(graph, tube_radius),
-        topo_spheres_mesh_state(graph, sphere_radius),
+        edges_mesh_state(graph, tube_radius),
+        vertices_mesh_state(graph, sphere_radius),
     )
 
 
@@ -471,7 +507,7 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     positions = []
     for id in selected_vertices:
         positions.append(graph.get_vertex(id).position)
-    return highlight_vertices_mesh_state(positions, sphere_radius), {
+    return highlight_spheres_mesh_state(positions, sphere_radius), {
         "visibility": True
     }
 
@@ -488,7 +524,7 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
         return no_update, {"visibility": False}
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        highlight_edge_mesh_state(
+        highlight_tube_mesh_state(
             graph.get_vertex(selected_edge[0]).position,
             graph.get_vertex(selected_edge[1]).position,
             tube_radius,
@@ -770,12 +806,12 @@ def toggle_select_multiple(n_clicks, state):
 
 @app.callback(
     Output("select-multiple", "children", allow_duplicate=True),
-    Input("shift-listener", "n_events"),
-    State("shift-listener", "event"),
+    Input("key-listener", "n_events"),
+    State("key-listener", "event"),
     prevent_initial_call=True,
 )
 def toggle_select_multiple_shift(n_events, event):
-    if not event:
+    if not event or event.get("key") != "Shift":
         return no_update
 
     event_type = event.get("type")
@@ -809,6 +845,9 @@ app.clientside_callback(
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+# stk Molecule Callbacks
+
 
 if __name__ == "__main__":
     app.run(debug=True)
