@@ -33,6 +33,10 @@ from topology_gui._internal.mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
 )
+from topology_gui._internal.mesh_states.stk_molecule import (
+    atoms_mesh_state,
+    bonds_mesh_state,
+)
 from topology_gui._internal.mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
@@ -923,6 +927,62 @@ def select_mol(
         )
 
     return no_update, no_update, no_update
+
+@app.callback(
+    Output("bonds-mesh", "state"),
+    Output("atoms-mesh", "state"),
+    Input("mol", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+)
+def render_graph(mol_data, tube_radius, sphere_radius):
+    mol = mol_from_dict(mol_data)
+    return (
+        bonds_mesh_state(mol, tube_radius * 3),
+        atoms_mesh_state(mol, sphere_radius * 3),
+    )
+
+
+@app.callback(
+    Output("highlight-atom-mesh", "state"),
+    Output("highlight-atom-rep", "actor"),
+    Input("selected-atoms", "data"),
+    Input("sphere-radius", "data"),
+    Input("mol", "data"),
+)
+def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
+    if selected_atoms is None:
+        return no_update, {"visibility": False}
+    mol = mol_from_dict(mol_data)
+    all_positions = mol.get_position_matrix()
+    positions = []
+    for id in selected_atoms:
+        positions.append(all_positions[id])
+    return highlight_spheres_mesh_state(positions, sphere_radius * 3), {
+        "visibility": True
+    }
+
+
+@app.callback(
+    Output("highlight-bond-mesh", "state"),
+    Output("highlight-bond-rep", "actor"),
+    Input("selected-bond", "data"),
+    Input("tube-radius", "data"),
+    State("mol", "data"),
+)
+def render_selected_bonds(selected_bond, tube_radius, mol_data):
+    if selected_bond is None:
+        return no_update, {"visibility": False}
+    mol = mol_from_dict(mol_data)
+    positions = mol.get_position_matrix()
+    return (
+        highlight_tube_mesh_state(
+            positions[selected_bond[0]],
+            positions[selected_bond[1]],
+            tube_radius * 3,
+        ),
+        {"visibility": True},
+    )
 
 
 if __name__ == "__main__":
