@@ -1,36 +1,17 @@
 import stk
+import atomlite
 
-def atom_to_dict(atom: stk.Atom) -> dict:
+def mol_to_dict(mol: stk.ConstructedMolecule) -> dict:
     """
-    Get a dictionary version of an stk atom.
+    Get a dictionary version of an stk ConstructedMolecule.
     """
-    
-
-def atom_from_dict(data: dict) -> stk.Atom:
-    """
-    Get an stk atom from a dictionary.
-    """
-
-def bond_to_dict(atom: stk.Bond) -> dict:
-    """
-    Get a dictionary version of an stk bond.
-    """
-    
-
-def bond_from_dict(data: dict) -> stk.Bond:
-    """
-    Get an stk bond from a dictionary.
-    """
+    return mol.to_atomlite()
 
 
-def mol_to_dict(mol: stk.BuildingBlock | stk.ConstructedMolecule) -> dict:
-    """
-    Get a dictionary version of an stk molecule.
-    """
-    
 
-def mol_from_dict(data: dict) -> stk.BuildingBlock | stk.ConstructedMolecule:
+def mol_from_dict(data: dict) -> stk.ConstructedMolecule:
     """
-    Get an stk molecule from a dictionary.
+    Get an stk ConstructedMolecule from a dictionary.
     """
-    
+    rdkit_molecule = atomlite.json_to_rdkit(data)
+    return stk.BuildingBlock.init_from_rdkit_mol(rdkit_molecule)

@@ -28,7 +28,7 @@ from topology_gui._internal.utils.graph_selection import (
     closest_edge,
 )
 from topology_gui._internal.utils.colors import rgb_to_hexadecimal
-
+from topology_gui._internal.stk_utils.stk_dict import mol_to_dict, mol_from_dict
 from topology_gui._internal.mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
@@ -283,6 +283,9 @@ app.layout = dbc.Container(
         ),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
+        dcc.Store(id="mol", data=mol_to_dict(cage)),
+        dcc.Store(id="selected-atoms", data=None),
+        dcc.Store(id="selected-bond", data=None),
         EventListener(
             id="key-listener",
             events=[
@@ -346,7 +349,7 @@ app.layout = dbc.Container(
     State("drag-info", "data"),
     prevent_initial_call=True,
 )
-def select(
+def select_graph(
     info, select_multiple, graph_data, selected_vertices, selected_edge, drag
 ):
     if not info or "representationId" not in info or drag["dragging"]:
@@ -847,6 +850,79 @@ app.clientside_callback(
 )
 
 # stk Molecule Callbacks
+@app.callback(
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bond", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("stk-molecule-view", "clickInfo"),
+    State("select-multiple", "children"),
+    State("mol", "data"),
+    State("selected-atoms", "data"),
+    State("selected-bond", "data"),
+    prevent_initial_call=True,
+)
+def select_mol(
+    info, select_multiple, mol_data, selected_atoms, selected_bond
+):
+    if not info or "representationId" not in info:
+        return no_update, no_update, no_update
+
+    point = np.array(info["worldPosition"])
+    mol = mol_from_dict(mol_data)
+    atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
+    atom_ids = np.array(list(atoms.keys()))
+    atom_positions = mol.get_position_matrix()
+
+    if info["representationId"] in ("atoms-rep", "highlight-atom-rep"):
+        # Select index of the atom closest to the mouse click position
+        atom_id = int(closest_vertex(point, atom_ids, atom_positions))
+        atom = atoms[atom_id]
+        x, y, z = atom_positions[atom_id]
+        if selected_atoms is None:
+            return (
+                [atom_id],
+                None,
+                f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            )
+        if atom_id in selected_atoms:
+            # Deselect
+            selected_atoms.remove(atom_id)
+            return selected_atoms or None, None, ""
+
+        if select_multiple == "Disable select multiple":
+            selected_atoms.append(atom_id)
+            return (
+                selected_atoms,
+                None,
+                f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            )
+
+    if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
+        bonds = {}
+        for bond in mol.get_bonds():
+            atom1 = bond.get_atom1().get_id()
+            atom2 = bond.get_atom2().get_id()
+            bonds[(atom1, atom2)] = bond
+        bond_atom_ids = np.array(list(bonds.keys()))
+
+        (atom1_id, atom2_id) = closest_edge(
+            point, atom_ids, atom_positions, bond_atom_ids
+        )
+        atom1_id, atom2_id = int(atom1_id), int(atom2_id)
+        if selected_bond == [atom1_id, atom2_id] or selected_bond == [atom2_id, atom1_id]:
+            # Deselect
+            return None, None, ""
+        bond = bonds.get((atom1_id, atom2_id)) or bonds.get((atom2_id, atom1_id))
+        element1 = atoms[atom1_id].__class__.__name__
+        element2 = atoms[atom2_id].__class__.__name__
+        order = bond.get_order() if bond is not None else "?"
+        return (
+            None,
+            [atom1_id, atom2_id],
+            f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}",
+        )
+
+    return no_update, no_update, no_update
 
 
 if __name__ == "__main__":
