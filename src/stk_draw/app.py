@@ -799,9 +799,11 @@ def enable_decrease_sphere_radius(tube_radius, sphere_radius):
     Output("deselect-button", "disabled"),
     Input("selected-vertices", "data"),
     Input("selected-edge", "data"),
+    Input("selected-atoms", "data"),
+    Input("selected-bond", "data")
 )
-def enable_deselect_button(selected_vertices, selected_edge):
-    if selected_vertices or selected_edge:
+def enable_deselect_button(selected_vertices, selected_edge, selected_atoms, selected_bond):
+    if selected_vertices or selected_edge or selected_atoms or selected_bond:
         return False
     return True
 
@@ -809,12 +811,14 @@ def enable_deselect_button(selected_vertices, selected_edge):
 @app.callback(
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bond", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("deselect-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def deselect(n_clicks):
-    return None, None, ""
+    return None, None, None, None, ""
 
 
 @app.callback(
