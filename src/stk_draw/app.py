@@ -30,6 +30,7 @@ from utils.graph_selection import (
 )
 from utils.colors import rgb_to_hexadecimal
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
+from stk_utils.topology_types import topology_type_options, vertex_types
 from stk_utils.custom_topology import CustomTopology
 from mesh_states.topology_graph import (
     edges_mesh_state,
@@ -136,14 +137,14 @@ file_dropdown = dbc.DropdownMenu(
 
 def vertex_color_selector(graph):
     children = []
-    for type, color in graph.type_colors.items():
+    for vertex_type, color in graph.vertex_type_colors.items():
         children.append(
             dbc.Col(
                 [
-                    dbc.Label(type),
+                    dbc.Label(vertex_type),
                     dbc.Input(
                         type="color",
-                        id=f"{type}-color",
+                        id=f"{vertex_type}-color",
                         value=rgb_to_hexadecimal(color),
                         style={"width": 75, "height": 50},
                     ),
@@ -240,6 +241,12 @@ selection_buttons = dbc.ButtonGroup(
     id="selection-buttons",
 )
 
+type_select = dbc.Select(
+    id="type-select",
+    options=topology_type_options(),
+    value=initial_graph.type,
+)
+
 menu_row = dbc.Row(
     children=[
         dbc.Col(
@@ -253,6 +260,10 @@ menu_row = dbc.Row(
         dbc.Col(
             interaction_mode_radios,
             class_name="radio-group",
+            width="auto",
+        ),
+        dbc.Col(
+            type_select,
             width="auto",
         ),
         dbc.Col(
@@ -388,7 +399,7 @@ def select_graph(
         if vertex_id in selected_vertices:
             # Deselect
             selected_vertices.remove(vertex_id)
-            return (no_update, selected_vertices or None, None, "")
+            return (no_update, selected_vertices or None, None, "", no_update)
 
         if select_multiple == "Disable select multiple":
             selected_vertices.append(vertex_id)
@@ -417,7 +428,7 @@ def select_graph(
         )
         if selected_edge == [vertex1_id, vertex2_id]:
             # Deselect
-            return no_update, None, None, ""
+            return no_update, None, None, "", no_update
         num_connections = graph.get_edge(
             vertex1_id, vertex2_id
         ).num_connections
@@ -891,6 +902,17 @@ app.clientside_callback(
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Input("type-select", "value"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def change_type(type, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    graph.type = type
+    return graph.to_dict()
 
 # stk Molecule Callbacks
 @app.callback(

@@ -1,5 +1,6 @@
 {
     "name": "3p6_triangle",
+    "type": "cage",
     "next_vertex_id": 13,
     "type_colors": {
         "MetalVertex": [
