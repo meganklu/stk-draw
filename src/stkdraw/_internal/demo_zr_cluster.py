@@ -6,7 +6,7 @@ Demo zirconium cluster topology graph.
 Generate a topology graph and export as a dictionary.
 """
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
+from topology_graph.topology_graph import TopologyGraph
 
 import numpy as np
 

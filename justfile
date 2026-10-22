@@ -8,7 +8,10 @@ setup:
 
 # Run Plotly Dash app
 run:
-    uv run src/topology_gui/_internal/app.py
+    uv run src/stkdraw/_internal/app.py
+
+run_stk_test:
+    uv run src/stkdraw/_internal/stk_app.py
 
 # Auto-fix code issues
 fix:

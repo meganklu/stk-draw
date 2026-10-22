@@ -2,8 +2,8 @@ from collections import abc
 
 import numpy as np
 
-from topology_gui._internal.topology_graph.vertex import Vertex
-from topology_gui._internal.topology_graph.edge import Edge
+from topology_graph.vertex import Vertex
+from topology_graph.edge import Edge
 
 DEFAULT_PALETTE = (
     (31, 119, 180),
@@ -312,7 +312,7 @@ class TopologyGraph:
         Get points, lines, and colors for a PyVista PolyData object.
 
         Returns:
-            A tuple of arrays for the vertex ids (points), vertex indices of the edges (adjusted for removed vertices and with a 2 before each vertex pair; lines), and colors.
+            A tuple of arrays for the vertex positions (points), vertex indices of the edges (adjusted for removed vertices and with a 2 before each vertex pair; lines), and vertex colors.
         """
         vertex_ids, vertex_positions, _, vertex_colors = self.get_vertex_info()
         edge_vertex_ids, _ = self.get_edge_info()
@@ -339,27 +339,57 @@ class TopologyGraph:
             np.array(vertex_colors, dtype=np.uint8),
         )
 
+    def canonical_id_map(self) -> dict[int, int]:
+        """
+        Map old vertex ids to canonical vertex ids.
+        Canonical vertex ids are contiguous from 0 and ordered by number of edges.
+        Vertices with the most connections are first. Ties are broken by vertex type then by old id number.
+
+        Returns:
+            A dictionary mapping old vertex id -> new vertex id.
+        """
+        def degree(vertex_id: int) -> int:
+            return sum(
+                edge.num_connections
+                for edge in self._adjacency_list[vertex_id].values()
+            )
+
+        order = sorted(self._vertices, key=lambda vertex_id: (-degree(vertex_id), self._vertices[vertex_id].type, vertex_id))
+        return {old_id: new_id for new_id, old_id in enumerate(order)}
+
     def to_dict(self) -> dict:
         """
-        Get a dictionary version of the graph information.
+        Get a dictionary version of the graph information with canonical vertex ids.
+        Canonical vertex ids are contiguous from 0 and ordered by number of edges.
         """
+        id_map = self.canonical_id_map()
+
+        # Vertices in canonical id order
+        vertices = []
+        for old_id in sorted(self._vertices, key=id_map.__getitem__):
+            vertex_dict = self._vertices[old_id].to_dict()
+            vertex_dict["id"] = id_map[old_id]
+            vertices.append(vertex_dict)
+
         # Get a list of the edges (only adding each edge once)
-        edges = [
-            edge.to_dict()
-            for vertex1_id, list in self._adjacency_list.items()
-            for edge in list.values()
-            if vertex1_id == edge.vertex1_id
-        ]
+        edges = []
+        for vertex1_id, list in self._adjacency_list.items():
+            for vertex2_id, edge in list.items():
+                if vertex1_id != edge.vertex1_id:
+                    continue
+                new_vertex1_id, new_vertex2_id = sorted((id_map[vertex1_id], id_map[vertex2_id]))
+                # New edge to prevent corrupting the graph when looping through
+                remapped = Edge(new_vertex1_id, new_vertex2_id, edge.num_connections)
+                edges.append(remapped.to_dict())
+
         return {
             "name": self._name,
-            "next_vertex_id": self._next_vertex_id,
+            "next_vertex_id": len(vertices),
             "type_colors": {
                 type: [int(c) for c in color]
                 for type, color in self._type_colors.items()
             },
-            "vertices": [
-                vertex.to_dict() for vertex in self._vertices.values()
-            ],
+            "vertices": vertices,
             "edges": edges,
         }
 

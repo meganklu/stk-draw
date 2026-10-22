@@ -20,99 +20,77 @@ import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 import dash_vtk
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.utilities.graph_selection import (
+from topology_graph.topology_graph import TopologyGraph
+from views.topology_graph import topology_graph_view
+from views.stk_molecule import stk_molecule_view
+from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
-from topology_gui._internal.utilities.colors import rgb_to_hexadecimal
-
-from topology_gui._internal.mesh_states.topology_graph import (
-    tubes_mesh_state,
-    spheres_mesh_state,
-    highlight_vertices_mesh_state,
-    highlight_edge_mesh_state,
+from utils.colors import rgb_to_hexadecimal
+from stk_utils.stk_dict import mol_to_dict, mol_from_dict
+from stk_utils.custom_topology import CustomTopology
+from mesh_states.topology_graph import (
+    edges_mesh_state,
+    vertices_mesh_state,
 )
-from topology_gui._internal.menu.interaction_modes import (
+from mesh_states.stk_molecule import (
+    atoms_mesh_state,
+    bonds_mesh_state,
+)
+from mesh_states.selection import (
+    highlight_spheres_mesh_state,
+    highlight_tube_mesh_state,
+)
+from menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
-
+import stk
 import numpy as np
 import json
+import pathlib 
 import base64
 
-from topology_gui._internal.demo_zr_cluster import initial_graph_dict
+# from demo_zr_cluster import initial_graph_dict
 
 # GUI setup
 app = Dash(
-    __name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI]
+    __name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI]
 )
 server = app.server
 
 # TopologyGraph initialization with Zr cluster
-initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+# initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+json_file = pathlib.Path("3p6_triangle.json")
+with json_file.open("r") as f:
+    initial_graph = TopologyGraph.from_dict(json.load(f))
+
 initial_tube_radius = 0.05
 initial_sphere_radius = 0.1
 
-view = dash_vtk.View(
-    id="view",
-    pickingModes=["click"],
-    interactorSettings=navigate_interaction,
-    background=[1, 1, 1],
-    triggerResetCamera=0,
-    children=[
-        dash_vtk.GeometryRepresentation(
-            id="tubes-rep",
-            children=[
-                dash_vtk.Mesh(
-                    id="tubes-mesh",
-                    state=tubes_mesh_state(initial_graph, initial_tube_radius),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="spheres-rep",
-            mapper={"colorMode": 2},
-            children=[
-                dash_vtk.Mesh(
-                    id="spheres-mesh",
-                    state=spheres_mesh_state(
-                        initial_graph, initial_sphere_radius
-                    ),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="highlight-vertex-rep",
-            actor={"visibility": False},
-            property={"color": [1, 1, 1], "opacity": 0.25},
-            children=[
-                dash_vtk.Mesh(
-                    id="highlight-vertex-mesh",
-                    state=highlight_vertices_mesh_state(
-                        initial_graph.get_vertex_info()[1][0],
-                        initial_sphere_radius,
-                    ),
-                )
-            ],
-        ),
-        dash_vtk.GeometryRepresentation(
-            id="highlight-edge-rep",
-            actor={"visibility": False},
-            property={"color": [1, 1, 1], "opacity": 0.25},
-            children=[
-                dash_vtk.Mesh(
-                    id="highlight-edge-mesh",
-                    state=highlight_edge_mesh_state(
-                        initial_graph.get_vertex_info()[1][0],
-                        initial_graph.get_vertex_info()[1][1],
-                        initial_tube_radius,
-                    ),
-                )
-            ],
+bb1 = stk.BuildingBlock(
+    smiles="[Pd+2]",
+    functional_groups=(stk.SingleAtom(stk.Pd(0, charge=2)) for i in range(4)),
+    position_matrix=[[0, 0, 0]],
+)
+
+bb2 = stk.BuildingBlock(
+    smiles="C1=NC=CC(C2=CC=CC(C3=CC=NC=C3)=C2)=C1",
+    functional_groups=[
+        stk.SmartsFunctionalGroupFactory(
+            smarts="[#6]~[#7X2]~[#6]",
+            bonders=(1,),
+            deleters=(),
         ),
     ],
+)
+
+initial_cage = stk.ConstructedMolecule(
+    topology_graph=stk.cage.M3L6(
+        building_blocks=(bb1, bb2),
+        # optimizer=stk.MCHammer(),
+    ),
 )
 
 name_row = dbc.Row(
@@ -302,6 +280,7 @@ menu_row = dbc.Row(
     justify="start",
 )
 
+# App Layout
 app.layout = dbc.Container(
     fluid=True,
     style={"height": "100vh"},
@@ -314,11 +293,15 @@ app.layout = dbc.Container(
         ),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
+        dcc.Store(id="mol", data=None),
+        dcc.Store(id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]),
+        dcc.Store(id="selected-atoms", data=None),
+        dcc.Store(id="selected-bond", data=None),
         EventListener(
-            id="shift-listener",
+            id="key-listener",
             events=[
-                {"event": "keydown", "props": ["type", "key", "shiftKey"]},
-                {"event": "keyup", "props": ["type", "key", "shiftKey"]},
+                {"event": "keydown", "props": ["type", "key"]},
+                {"event": "keyup", "props": ["type", "key"]},
             ],
         ),
         html.Div(
@@ -330,10 +313,19 @@ app.layout = dbc.Container(
         ),
         html.Div(
             children=[
-                html.Div(
+                dbc.Row(
                     id="view-container",
                     style={"width": "100%", "height": "100%"},
-                    children=[view],
+                    children=[
+                        dbc.Col(
+                            topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius),
+                            width=6
+                        ),
+                        dbc.Col(
+                            stk_molecule_view(initial_cage, initial_tube_radius * 3, initial_sphere_radius * 3),
+                            width=6
+                        )
+                    ],
                 )
             ],
             style={"height": "88%"},
@@ -354,14 +346,13 @@ app.layout = dbc.Container(
     ],
 )
 
-
-# Interaction
+# Topology Graph Callbacks
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
-    Input("view", "clickInfo"),
+    Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
     State("graph", "data"),
     State("selected-vertices", "data"),
@@ -369,7 +360,7 @@ app.layout = dbc.Container(
     State("drag-info", "data"),
     prevent_initial_call=True,
 )
-def select(
+def select_graph(
     info, select_multiple, graph_data, selected_vertices, selected_edge, drag
 ):
     if not info or "representationId" not in info or drag["dragging"]:
@@ -379,7 +370,7 @@ def select(
     graph = TopologyGraph.from_dict(graph_data)
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
-    if info["representationId"] in ("spheres-rep", "highlight-vertex-rep"):
+    if info["representationId"] in ("vertices-rep", "highlight-vertex-rep"):
         # Select index of the vertex closest to the mouse click position
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
@@ -414,7 +405,7 @@ def select(
             f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertices[0]} and vertex {vertex_id}",
         )
 
-    if info["representationId"] in ("tubes-rep", "highlight-edge-rep"):
+    if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
         (vertex1_id, vertex2_id) = closest_edge(
             point, vertex_ids, vertex_positions, edge_vertex_ids
@@ -441,29 +432,34 @@ def select(
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
+    Input("key-listener", "n_events"),
+    State("key-listener", "event"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
     prevent_initial_call=True,
 )
-def delete(n_clicks, graph_data, selected_vertices, selected_edge):
-    graph = TopologyGraph.from_dict(graph_data)
-    if selected_vertices is not None:
-        for id in selected_vertices:
-            graph.remove_vertex(id)
-        return (
-            graph.to_dict(),
-            None,
-            no_update,
-            f"Removed vertices {selected_vertices}",
-        )
-    graph.remove_edge(selected_edge[0], selected_edge[1])
-    return (
-        graph.to_dict(),
-        no_update,
-        None,
-        f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
-    )
+def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_edge):
+    if n_clicks or event.get("key") == "Backspace":
+        graph = TopologyGraph.from_dict(graph_data)
+        if selected_vertices:
+            for id in selected_vertices:
+                graph.remove_vertex(id)
+            return (
+                graph.to_dict(),
+                None,
+                no_update,
+                f"Removed vertices {selected_vertices}",
+            )
+        if selected_edge:
+            graph.remove_edge(selected_edge[0], selected_edge[1])
+            return (
+                graph.to_dict(),
+                no_update,
+                None,
+                f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
+            )
+    return no_update, no_update, no_update, no_update
 
 
 @app.callback(
@@ -497,8 +493,8 @@ def add_vertex(n_clicks, graph_data):
 
 
 @app.callback(
-    Output("tubes-mesh", "state"),
-    Output("spheres-mesh", "state"),
+    Output("edges-mesh", "state"),
+    Output("vertices-mesh", "state"),
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
@@ -506,8 +502,8 @@ def add_vertex(n_clicks, graph_data):
 def render_graph(graph_data, tube_radius, sphere_radius):
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        tubes_mesh_state(graph, tube_radius),
-        spheres_mesh_state(graph, sphere_radius),
+        edges_mesh_state(graph, tube_radius),
+        vertices_mesh_state(graph, sphere_radius),
     )
 
 
@@ -525,7 +521,7 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     positions = []
     for id in selected_vertices:
         positions.append(graph.get_vertex(id).position)
-    return highlight_vertices_mesh_state(positions, sphere_radius), {
+    return highlight_spheres_mesh_state(positions, sphere_radius), {
         "visibility": True
     }
 
@@ -542,7 +538,7 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
         return no_update, {"visibility": False}
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        highlight_edge_mesh_state(
+        highlight_tube_mesh_state(
             graph.get_vertex(selected_edge[0]).position,
             graph.get_vertex(selected_edge[1]).position,
             tube_radius,
@@ -552,7 +548,7 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
 
 
 @app.callback(
-    Output("view", "interactorSettings"),
+    Output("topology-graph-view", "interactorSettings"),
     Input("interaction-mode-radios", "value"),
 )
 def update_interaction_mode(mode):
@@ -565,7 +561,7 @@ app.clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
     Output("view-container", "id"),
     Input("view-container", "id"),
-    Input("view", "id"),
+    Input("topology-graph-view", "id"),
     Input("interaction-mode-radios", "value"),
     prevent_initial_call=True,
 )
@@ -697,7 +693,7 @@ def open_tooltip(content):
 
 
 @app.callback(
-    Output("view", "triggerResetCamera"),
+    Output("topology-graph-view", "triggerResetCamera"),
     Input("reset-camera-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -824,12 +820,12 @@ def toggle_select_multiple(n_clicks, state):
 
 @app.callback(
     Output("select-multiple", "children", allow_duplicate=True),
-    Input("shift-listener", "n_events"),
-    State("shift-listener", "event"),
+    Input("key-listener", "n_events"),
+    State("key-listener", "event"),
     prevent_initial_call=True,
 )
 def toggle_select_multiple_shift(n_events, event):
-    if not event:
+    if not event or event.get("key") != "Shift":
         return no_update
 
     event_type = event.get("type")
@@ -863,6 +859,210 @@ app.clientside_callback(
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+# stk Molecule Callbacks
+@app.callback(
+    Output("mol", "data"),
+    Input("graph", "data"),
+    Input("building-blocks", "data"),
+)
+def graph_to_mol(graph_data, bb_data):
+    building_blocks = []
+    for bb in bb_data:
+        building_blocks.append(mol_from_dict(bb))
+   
+    vertex_mapping = {
+        "MetalVertex": stk.cage.NonLinearVertex,
+        "BiDentateLigandVertex": stk.cage.LinearVertex,
+    }
+    vertex_prototypes = [
+        vertex_mapping[k["type"]](
+            id=k["id"],
+            position=k["position"],
+            use_neighbor_placement=False,
+            aligner_edge=0,
+        )
+        for k in graph_data["vertices"]
+    ]
+    id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
+
+    edge_prototypes = []
+    for edge in graph_data["edges"]:
+        for _ in range(edge["num_connections"]):
+            edge_prototypes.append(
+                stk.Edge(
+                    id=len(edge_prototypes),
+                    vertex1=id_mapping[edge["vertex1_id"]],
+                    vertex2=id_mapping[edge["vertex2_id"]],
+                    periodicity=(0, 0, 0),
+                    position=None,
+                )
+            )
+
+    # print(vertex_prototypes)
+    # print(edge_prototypes)
+
+    cage = stk.ConstructedMolecule(
+        topology_graph=CustomTopology(
+            topology_type="cage",
+            building_blocks=building_blocks,
+            vertex_prototypes=vertex_prototypes,
+            edge_prototypes=edge_prototypes,
+            # vertex_alignments=vertex_alignments,
+            # vertex_positions=vertex_positions,
+            reaction_factory=stk.DativeReactionFactory(
+                stk.GenericReactionFactory(
+                    bond_orders={
+                        frozenset(
+                            {
+                                stk.GenericFunctionalGroup,
+                                stk.SingleAtom,
+                            }
+                        ): 9,
+                    },
+                ),
+            ),
+            # num_processes: int = 1,
+            # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
+            # scale_multiplier: float = 1.0,
+            # optimizer=stk.MCHammer(),
+        ),
+    )
+    return mol_to_dict(cage)
+
+
+@app.callback(
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bond", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Input("stk-molecule-view", "clickInfo"),
+    State("select-multiple", "children"),
+    State("mol", "data"),
+    State("selected-atoms", "data"),
+    State("selected-bond", "data"),
+    prevent_initial_call=True,
+)
+def select_mol(
+    info, select_multiple, mol_data, selected_atoms, selected_bond
+):
+    if not info or "representationId" not in info:
+        return no_update, no_update, no_update
+
+    point = np.array(info["worldPosition"])
+    mol = mol_from_dict(mol_data)
+    atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
+    atom_ids = np.array(list(atoms.keys()))
+    atom_positions = mol.get_position_matrix()
+
+    if info["representationId"] in ("atoms-rep", "highlight-atom-rep"):
+        # Select index of the atom closest to the mouse click position
+        atom_id = int(closest_vertex(point, atom_ids, atom_positions))
+        atom = atoms[atom_id]
+        x, y, z = atom_positions[atom_id]
+        if selected_atoms is None:
+            return (
+                [atom_id],
+                None,
+                f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            )
+        if atom_id in selected_atoms:
+            # Deselect
+            selected_atoms.remove(atom_id)
+            return selected_atoms or None, None, ""
+
+        if select_multiple == "Disable select multiple":
+            selected_atoms.append(atom_id)
+            return (
+                selected_atoms,
+                None,
+                f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            )
+
+    if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
+        bonds = {}
+        for bond in mol.get_bonds():
+            atom1 = bond.get_atom1().get_id()
+            atom2 = bond.get_atom2().get_id()
+            bonds[(atom1, atom2)] = bond
+        bond_atom_ids = np.array(list(bonds.keys()))
+
+        (atom1_id, atom2_id) = closest_edge(
+            point, atom_ids, atom_positions, bond_atom_ids
+        )
+        atom1_id, atom2_id = int(atom1_id), int(atom2_id)
+        if selected_bond == [atom1_id, atom2_id] or selected_bond == [atom2_id, atom1_id]:
+            # Deselect
+            return None, None, ""
+        bond = bonds.get((atom1_id, atom2_id)) or bonds.get((atom2_id, atom1_id))
+        element1 = atoms[atom1_id].__class__.__name__
+        element2 = atoms[atom2_id].__class__.__name__
+        order = bond.get_order() if bond is not None else "?"
+        return (
+            None,
+            [atom1_id, atom2_id],
+            f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}",
+        )
+
+    return no_update, no_update, no_update
+
+@app.callback(
+    Output("bonds-mesh", "state"),
+    Output("atoms-mesh", "state"),
+    Input("mol", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+)
+def render_mol(mol_data, tube_radius, sphere_radius):
+    if mol_data:
+        mol = mol_from_dict(mol_data)
+        return (
+            bonds_mesh_state(mol, tube_radius * 3),
+            atoms_mesh_state(mol, sphere_radius * 3),
+        )
+    return no_update
+
+
+@app.callback(
+    Output("highlight-atom-mesh", "state"),
+    Output("highlight-atom-rep", "actor"),
+    Input("selected-atoms", "data"),
+    Input("sphere-radius", "data"),
+    Input("mol", "data"),
+)
+def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
+    if selected_atoms is None:
+        return no_update, {"visibility": False}
+    mol = mol_from_dict(mol_data)
+    all_positions = mol.get_position_matrix()
+    positions = []
+    for id in selected_atoms:
+        positions.append(all_positions[id])
+    return highlight_spheres_mesh_state(positions, sphere_radius * 3), {
+        "visibility": True
+    }
+
+
+@app.callback(
+    Output("highlight-bond-mesh", "state"),
+    Output("highlight-bond-rep", "actor"),
+    Input("selected-bond", "data"),
+    Input("tube-radius", "data"),
+    State("mol", "data"),
+)
+def render_selected_bonds(selected_bond, tube_radius, mol_data):
+    if selected_bond is None:
+        return no_update, {"visibility": False}
+    mol = mol_from_dict(mol_data)
+    positions = mol.get_position_matrix()
+    return (
+        highlight_tube_mesh_state(
+            positions[selected_bond[0]],
+            positions[selected_bond[1]],
+            tube_radius * 3,
+        ),
+        {"visibility": True},
+    )
+
 
 if __name__ == "__main__":
     app.run(debug=True)
