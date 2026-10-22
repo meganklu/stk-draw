@@ -249,6 +249,11 @@ type_select = dbc.Select(
     value=initial_graph.type,
 )
 
+vertex_type_select = dbc.Select(
+    id="vertex-type-select",
+    options=vertex_types(initial_graph.type)
+)
+
 menu_row = dbc.Row(
     children=[
         dbc.Col(
@@ -269,10 +274,15 @@ menu_row = dbc.Row(
             width="auto",
         ),
         dbc.Col(
+            vertex_type_select,
+            width="auto",
+        ),
+        dbc.Col(
             dbc.Button(
                 "Add vertex",
                 id="add-vertex-button",
                 n_clicks=0,
+                disabled=True,
             ),
             width="auto",
         ),
@@ -368,18 +378,20 @@ app.layout = dbc.Container(
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
+    State("vertex-type-select", "value"),
     prevent_initial_call=True,
 )
 def select_graph(
-    info, select_multiple, graph_data, selected_vertices, selected_edge
+    info, select_multiple, graph_data, selected_vertices, selected_edge, selected_type
 ):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update, no_update, no_update
 
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
@@ -397,30 +409,39 @@ def select_graph(
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
                 "info",
+                vertex.type,
             )
         if vertex_id in selected_vertices:
             # Deselect
             selected_vertices.remove(vertex_id)
-            return (no_update, selected_vertices or None, None, "", no_update)
+            return (no_update, selected_vertices or None, None, "", no_update, "")
 
         if select_multiple == "Disable select multiple":
             selected_vertices.append(vertex_id)
+            if selected_type == vertex.type:
+                type = selected_type
+            else:
+                type = ""
             return (
                 no_update,
                 selected_vertices,
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
                 "info",
+                type,
             )
 
         # Create new edge
         graph.add_edge(selected_vertices[0], vertex_id)
+        id_map = graph.canonical_id_map()
+        mapped_selected = [id_map[selected_vertices[0]], id_map[vertex_id]]
         return (
             graph.to_dict(),
             None,
-            [selected_vertices[0], vertex_id],
-            f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertices[0]} and vertex {vertex_id}",
+            mapped_selected,
+            f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
             "success",
+            "",
         )
 
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
@@ -430,7 +451,7 @@ def select_graph(
         )
         if selected_edge == [vertex1_id, vertex2_id]:
             # Deselect
-            return no_update, None, None, "", no_update
+            return no_update, None, None, "", no_update, ""
         num_connections = graph.get_edge(
             vertex1_id, vertex2_id
         ).num_connections
@@ -440,9 +461,10 @@ def select_graph(
             [vertex1_id, vertex2_id],
             f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
             "info",
+            "",
         )
 
-    return no_update, no_update, no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update, no_update, no_update
 
 
 @app.callback(
@@ -451,6 +473,7 @@ def select_graph(
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
     Input("key-listener", "n_events"),
     State("key-listener", "event"),
@@ -472,6 +495,7 @@ def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_ed
                 no_update,
                 f"Removed vertices {selected_vertices}",
                 "success",
+                "",
             )
         if selected_edge:
             graph.remove_edge(selected_edge[0], selected_edge[1])
@@ -481,8 +505,9 @@ def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_ed
                 None,
                 f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
                 "success",
+                "",
             )
-    return no_update, no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update, no_update, no_update
 
 
 @app.callback(
@@ -502,17 +527,19 @@ def enable_delete(selected_vertices, selected_edge):
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
     Input("add-vertex-button", "n_clicks"),
+    State("vertex-type-select", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
-def add_vertex(n_clicks, graph_data):
+def add_vertex(n_clicks, vertex_type, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
-    vertex = graph.add_vertex([0, 0, 0], "Vertex")
+    next_position = (n_clicks - 1) * 0.05
+    vertex = graph.add_vertex([next_position, next_position, next_position], vertex_type)
     x, y, z = vertex.position
     return (
         graph.to_dict(),
         [vertex.id],
-        f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})",
+        f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
         "success",
     )
 
@@ -907,6 +934,8 @@ app.clientside_callback(
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
+    Output("vertex-type-select", "options"),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("type-select", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -914,7 +943,35 @@ app.clientside_callback(
 def change_type(type, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     graph.type = type
-    return graph.to_dict()
+    return graph.to_dict(), vertex_types(type), ""
+
+@app.callback(
+    Output("add-vertex-button", "disabled"),
+    Input("vertex-type-select", "value")
+)
+def enable_add_vertex_button(vertex_type):
+    if vertex_type == "":
+        return True
+    return False
+
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Input("vertex-type-select", "value"),
+    State("graph", "data"),
+    State("selected-vertices", "data"),
+    prevent_initial_call=True,
+)
+def change_vertex_type(vertex_type, graph_data, selected_vertices):
+    if selected_vertices is None:
+        return no_update, no_update
+    graph = TopologyGraph.from_dict(graph_data)
+    for id in selected_vertices:
+        vertex = graph.get_vertex(id)
+        vertex.type = vertex_type
+    id_map = graph.canonical_id_map()
+    mapped_selected = [id_map[old_id] for old_id in selected_vertices]
+    return graph.to_dict(), mapped_selected
 
 # stk Molecule Callbacks
 @app.callback(
