@@ -437,10 +437,11 @@ def select_graph(
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
+    State("name-input", "readonly"),
     prevent_initial_call=True,
 )
-def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_edge):
-    if n_clicks or event.get("key") == "Backspace":
+def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_edge, name_input):
+    if n_clicks or (event.get("key") == "Backspace" and name_input):
         graph = TopologyGraph.from_dict(graph_data)
         if selected_vertices:
             for id in selected_vertices:
@@ -875,8 +876,12 @@ app.clientside_callback(
     Output("mol", "data"),
     Input("graph", "data"),
     Input("building-blocks", "data"),
+    State("drag-info", "data")
 )
-def graph_to_mol(graph_data, bb_data):
+def graph_to_mol(graph_data, bb_data, drag):
+    if drag and drag["dragging"]:
+        return no_update # only rebuild after vertex dragging is complete
+
     building_blocks = []
     for bb in bb_data:
         building_blocks.append(mol_from_dict(bb))
