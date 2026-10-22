@@ -30,7 +30,7 @@ from utils.graph_selection import (
 )
 from utils.colors import rgb_to_hexadecimal
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
-from stk_utils.topology_types import topology_type_options, vertex_types
+from stk_utils.topology_types import topology_type_options, vertex_classes, vertex_types
 from stk_utils.custom_topology import CustomTopology
 from mesh_states.topology_graph import (
     edges_mesh_state,
@@ -55,6 +55,8 @@ import pathlib
 import base64
 
 # from demo_zr_cluster import initial_graph_dict
+
+EMPTY_MESH_STATE = {"mesh": {"points": []}}
 
 # GUI setup
 app = Dash(
@@ -930,10 +932,7 @@ def graph_to_mol(graph_data, bb_data, drag):
 
     building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
-    vertex_mapping = {
-        "MetalVertex": stk.cage.NonLinearVertex,
-        "BiDentateLigandVertex": stk.cage.LinearVertex,
-    }
+    vertex_mapping = vertex_classes(graph_data["type"])
     vertex_prototypes = [
         vertex_mapping[k["type"]](
             id=k["id"],
@@ -989,7 +988,7 @@ def graph_to_mol(graph_data, bb_data, drag):
         )
     except Exception as e:
         return (
-            no_update,
+            None,
             f"Unable to build stk molecule: {type(e).__name__}: {e}",
             "danger",
         )
@@ -1089,7 +1088,7 @@ def render_mol(mol_data, tube_radius, sphere_radius):
             bonds_mesh_state(mol, tube_radius * 3),
             atoms_mesh_state(mol, sphere_radius * 3),
         )
-    return no_update, no_update
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
 
 
 @app.callback(
