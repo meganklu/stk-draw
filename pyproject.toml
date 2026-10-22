@@ -3,9 +3,9 @@ requires = ["uv_build>=0.12.18,<0.13.0"]
 build-backend = "uv_build"
 
 [project]
-name = "topology-gui"
+name = "stk-draw"
 version = "0.1.0"
-description = "Graphical interface to create topology graphs for stk"
+description = "Graphical interface to create complex molecules with stk"
 readme = "README.md"
 authors = [
     { name = "Megan Lu", email = "mklu847@gmail.com" }

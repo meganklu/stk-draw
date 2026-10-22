@@ -56,7 +56,7 @@ import base64
 
 # GUI setup
 app = Dash(
-    __name__, title="topology-gui", external_stylesheets=[dbc.themes.YETI]
+    __name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI]
 )
 server = app.server
 
