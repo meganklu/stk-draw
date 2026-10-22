@@ -29,6 +29,7 @@ from topology_gui._internal.utils.graph_selection import (
 )
 from topology_gui._internal.utils.colors import rgb_to_hexadecimal
 from topology_gui._internal.stk_utils.stk_dict import mol_to_dict, mol_from_dict
+from topology_gui._internal.stk_utils.custom_topology import CustomTopology
 from topology_gui._internal.mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
@@ -48,6 +49,7 @@ from topology_gui._internal.menu.interaction_modes import (
 import stk
 import numpy as np
 import json
+import pathlib
 import base64
 
 from topology_gui._internal.demo_zr_cluster import initial_graph_dict
@@ -59,7 +61,11 @@ app = Dash(
 server = app.server
 
 # TopologyGraph initialization with Zr cluster
-initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+# initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+json_file = pathlib.Path("3p6_triangle.json")
+with json_file.open("r") as f:
+    initial_graph = TopologyGraph.from_dict(json.load(f))
+
 initial_tube_radius = 0.05
 initial_sphere_radius = 0.1
 
@@ -287,7 +293,8 @@ app.layout = dbc.Container(
         ),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
-        dcc.Store(id="mol", data=mol_to_dict(cage)),
+        dcc.Store(id="mol", data=None),
+        dcc.Store(id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]),
         dcc.Store(id="selected-atoms", data=None),
         dcc.Store(id="selected-bond", data=None),
         EventListener(
@@ -855,6 +862,76 @@ app.clientside_callback(
 
 # stk Molecule Callbacks
 @app.callback(
+    Output("mol", "data"),
+    Input("graph", "data"),
+    Input("building-blocks", "data"),
+)
+def graph_to_mol(graph_data, bb_data):
+    # building_blocks = []
+    # for bb in bb_data:
+    #     building_blocks.append(mol_from_dict(bb))
+   
+    vertex_mapping = {
+        "MetalVertex": stk.cage.NonLinearVertex,
+        "BiDentateLigandVertex": stk.cage.LinearVertex,
+    }
+    vertex_prototypes = [
+        vertex_mapping[k["type"]](
+            id=k["id"],
+            position=k["position"],
+            use_neighbor_placement=False,
+            aligner_edge=0,
+        )
+        for k in graph_data["vertices"]
+    ]
+    id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
+
+    edge_prototypes = []
+    for edge in graph_data["edges"]:
+        for _ in range(edge["num_connections"]):
+            edge_prototypes.append(
+                stk.Edge(
+                    id=len(edge_prototypes),
+                    vertex1=id_mapping[edge["vertex1_id"]],
+                    vertex2=id_mapping[edge["vertex2_id"]],
+                    periodicity=(0, 0, 0),
+                    position=None,
+                )
+            )
+
+    # print(vertex_prototypes)
+    # print(edge_prototypes)
+
+    cage = stk.ConstructedMolecule(
+        topology_graph=CustomTopology(
+            topology_type="cage",
+            building_blocks=(bb1, bb2),
+            vertex_prototypes=vertex_prototypes,
+            edge_prototypes=edge_prototypes,
+            # vertex_alignments=vertex_alignments,
+            # vertex_positions=vertex_positions,
+            reaction_factory=stk.DativeReactionFactory(
+                stk.GenericReactionFactory(
+                    bond_orders={
+                        frozenset(
+                            {
+                                stk.GenericFunctionalGroup,
+                                stk.SingleAtom,
+                            }
+                        ): 9,
+                    },
+                ),
+            ),
+            # num_processes: int = 1,
+            # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
+            # scale_multiplier: float = 1.0,
+            # optimizer=stk.MCHammer(),
+        ),
+    )
+    return mol_to_dict(cage)
+
+
+@app.callback(
     Output("selected-atoms", "data", allow_duplicate=True),
     Output("selected-bond", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
@@ -935,12 +1012,14 @@ def select_mol(
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
 )
-def render_graph(mol_data, tube_radius, sphere_radius):
-    mol = mol_from_dict(mol_data)
-    return (
-        bonds_mesh_state(mol, tube_radius * 3),
-        atoms_mesh_state(mol, sphere_radius * 3),
-    )
+def render_mol(mol_data, tube_radius, sphere_radius):
+    if mol_data:
+        mol = mol_from_dict(mol_data)
+        return (
+            bonds_mesh_state(mol, tube_radius * 3),
+            atoms_mesh_state(mol, sphere_radius * 3),
+        )
+    return no_update
 
 
 @app.callback(
