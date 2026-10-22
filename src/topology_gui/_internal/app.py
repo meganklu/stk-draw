@@ -49,10 +49,10 @@ from menu.interaction_modes import (
 import stk
 import numpy as np
 import json
-import pathlib
+import pathlib 
 import base64
 
-from demo_zr_cluster import initial_graph_dict
+# from demo_zr_cluster import initial_graph_dict
 
 # GUI setup
 app = Dash(

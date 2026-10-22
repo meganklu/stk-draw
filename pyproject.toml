@@ -12,7 +12,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "dash",
+    "dash[cloud]",
     "dash-bootstrap-components",
     "dash-extensions>=2.0.6",
     "dash-vtk",
