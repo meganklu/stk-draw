@@ -2,8 +2,8 @@ from collections import abc
 
 import numpy as np
 
-from topology_gui._internal.topology_graph.vertex import Vertex
-from topology_gui._internal.topology_graph.edge import Edge
+from topology_graph.vertex import Vertex
+from topology_graph.edge import Edge
 
 DEFAULT_PALETTE = (
     (31, 119, 180),

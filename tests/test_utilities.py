@@ -1,8 +1,8 @@
 import numpy as np
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.topology_graph.vertex import Vertex
-from topology_gui._internal.utilities.utilities import (
+from topology_graph.topology_graph import TopologyGraph
+from topology_graph.vertex import Vertex
+from utilities.utilities import (
     closest_vertex,
     closest_edge,
 )

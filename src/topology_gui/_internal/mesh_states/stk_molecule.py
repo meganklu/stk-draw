@@ -12,7 +12,7 @@ import pyvista as pv
 import numpy as np
 import stk
 
-from topology_gui._internal.stk_utils.pyvista_info import get_pyvista_info, get_split_bond_info
+from stk_utils.pyvista_info import get_pyvista_info, get_split_bond_info
 
 
 def bonds_mesh_state(mol, tube_radius):

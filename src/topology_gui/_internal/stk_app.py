@@ -26,19 +26,19 @@ from dash import (
     no_update,
 )
 
-from topology_gui._internal.menu.interaction_modes import (
+from menu.interaction_modes import (
     manipulate_interaction,
     navigate_interaction,
 )
-from topology_gui._internal.mesh_states.selection import (
+from mesh_states.selection import (
     highlight_edge_mesh_state,
     highlight_vertices_mesh_state,
 )
-from topology_gui._internal.mesh_states.stk_molecule import (
+from mesh_states.stk_molecule import (
     mol_spheres_mesh_state,
     mol_tubes_mesh_state,
 )
-from topology_gui._internal.utils.graph_selection import (
+from utils.graph_selection import (
     closest_edge,
     closest_vertex,
 )

@@ -2,8 +2,8 @@
 Simple test of a TopologyGraph object
 """
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.topology_graph.vertex import Vertex
+from topology_graph.topology_graph import TopologyGraph
+from topology_graph.vertex import Vertex
 
 if __name__ == "__main__":
     graph = TopologyGraph()

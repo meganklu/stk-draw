@@ -20,29 +20,29 @@ import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 import dash_vtk
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.views.topology_graph import topology_graph_view
-from topology_gui._internal.views.stk_molecule import stk_molecule_view
-from topology_gui._internal.utils.graph_selection import (
+from topology_graph.topology_graph import TopologyGraph
+from views.topology_graph import topology_graph_view
+from views.stk_molecule import stk_molecule_view
+from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
-from topology_gui._internal.utils.colors import rgb_to_hexadecimal
-from topology_gui._internal.stk_utils.stk_dict import mol_to_dict, mol_from_dict
-from topology_gui._internal.stk_utils.custom_topology import CustomTopology
-from topology_gui._internal.mesh_states.topology_graph import (
+from utils.colors import rgb_to_hexadecimal
+from stk_utils.stk_dict import mol_to_dict, mol_from_dict
+from stk_utils.custom_topology import CustomTopology
+from mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
 )
-from topology_gui._internal.mesh_states.stk_molecule import (
+from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
 )
-from topology_gui._internal.mesh_states.selection import (
+from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from topology_gui._internal.menu.interaction_modes import (
+from menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
@@ -52,7 +52,7 @@ import json
 import pathlib
 import base64
 
-from topology_gui._internal.demo_zr_cluster import initial_graph_dict
+from demo_zr_cluster import initial_graph_dict
 
 # GUI setup
 app = Dash(
@@ -86,7 +86,7 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-cage = stk.ConstructedMolecule(
+initial_cage = stk.ConstructedMolecule(
     topology_graph=stk.cage.M3L6(
         building_blocks=(bb1, bb2),
         # optimizer=stk.MCHammer(),
@@ -322,7 +322,7 @@ app.layout = dbc.Container(
                             width=6
                         ),
                         dbc.Col(
-                            stk_molecule_view(cage, initial_tube_radius * 3, initial_sphere_radius * 3),
+                            stk_molecule_view(initial_cage, initial_tube_radius * 3, initial_sphere_radius * 3),
                             width=6
                         )
                     ],

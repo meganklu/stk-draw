@@ -1,11 +1,11 @@
 import dash_vtk
 import stk
-from topology_gui._internal.menu.interaction_modes import navigate_interaction
-from topology_gui._internal.mesh_states.selection import (
+from menu.interaction_modes import navigate_interaction
+from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from topology_gui._internal.mesh_states.stk_molecule import (
+from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
 )

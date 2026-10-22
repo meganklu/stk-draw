@@ -1,15 +1,15 @@
 import dash_vtk
 
-from topology_gui._internal.topology_graph.topology_graph import TopologyGraph
-from topology_gui._internal.mesh_states.topology_graph import (
+from topology_graph.topology_graph import TopologyGraph
+from mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
 )
-from topology_gui._internal.mesh_states.selection import (
+from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from topology_gui._internal.menu.interaction_modes import (
+from menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
