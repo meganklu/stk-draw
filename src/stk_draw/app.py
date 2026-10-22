@@ -62,7 +62,7 @@ server = app.server
 
 # TopologyGraph initialization with Zr cluster
 # initial_graph = TopologyGraph.from_dict(initial_graph_dict())
-json_file = pathlib.Path("3p6_triangle.json")
+json_file = pathlib.Path(__file__).parent / "3p6_triangle.json"
 with json_file.open("r") as f:
     initial_graph = TopologyGraph.from_dict(json.load(f))
 
@@ -288,6 +288,7 @@ app.layout = dbc.Container(
         dcc.Store(id="graph", data=initial_graph.to_dict()),
         dcc.Store(id="selected-vertices", data=None),
         dcc.Store(id="selected-edge", data=None),
+        dcc.Store(id="drag-origin", data=None),
         dcc.Store(
             id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
         ),
@@ -357,13 +358,12 @@ app.layout = dbc.Container(
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edge", "data"),
-    State("drag-info", "data"),
     prevent_initial_call=True,
 )
 def select_graph(
-    info, select_multiple, graph_data, selected_vertices, selected_edge, drag
+    info, select_multiple, graph_data, selected_vertices, selected_edge
 ):
-    if not info or "representationId" not in info or drag["dragging"]:
+    if not info or "representationId" not in info:
         return no_update, no_update, no_update, no_update
 
     point = np.array(info["worldPosition"])
@@ -559,8 +559,7 @@ def update_interaction_mode(mode):
 
 app.clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
-    Output("view-container", "id"),
-    Input("view-container", "id"),
+    Output("topology-graph-view", "id"),
     Input("topology-graph-view", "id"),
     Input("interaction-mode-radios", "value"),
     prevent_initial_call=True,
@@ -569,34 +568,45 @@ app.clientside_callback(
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
+    Output("drag-origin", "data"),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Input("drag-info", "data"),
+    State("drag-origin", "data"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     prevent_initial_call=True,
 )
-def move_vertex(drag, graph_data, selected_vertices):
+def move_vertex(drag, origin, graph_data, selected_vertices):
+    if selected_vertices is None or drag.get("dragId") is None:
+        return no_update, no_update, no_update, no_update
+
     graph = TopologyGraph.from_dict(graph_data)
 
-    if selected_vertices is None:
-        return no_update, no_update, no_update
+    if origin is None or origin["dragId"] != drag["dragId"]:
+        # Record where the vertices started after first message of a new drag
+        origin = {
+            "dragId": drag["dragId"],
+            "positions": {
+                str(vertex_id): list(map(float, graph.get_vertex(vertex_id).position))
+                for vertex_id in selected_vertices
+            },
+        }
 
-    dx = drag["dx"]
-    dy = drag["dy"]
-    dz = drag["dz"]
+    total = np.array([drag["dx"], drag["dy"], drag["dz"]], dtype=float) 
     tooltip = []
 
-    for id in selected_vertices:
-        vertex = graph.get_vertex(id)
+    for vertex_id, start in origin["positions"].items():
+        vertex = graph.get_vertex(int(vertex_id))
+        if vertex is None:
+            continue
+        vertex.position = (np.asarray(start) + total).tolist()
         x, y, z = vertex.position
-        vertex.position = [x + dx, y + dy, z + dz]
-        x, y, z = vertex.position
-        tooltip.append(f"Moved vertex {id} to ({x:.2f}, {y:.2f}, {z:.2f})")
+        tooltip.append(f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})")
 
     if drag["dragging"]:
-        return (graph.to_dict(), no_update, "\n".join(tooltip))
-    return (graph.to_dict(), None, "\n".join(tooltip))
+        return (graph.to_dict(), origin, no_update, "\n".join(tooltip))
+    return (graph.to_dict(), origin, None, "\n".join(tooltip))
 
 
 @app.callback(
@@ -1019,7 +1029,7 @@ def render_mol(mol_data, tube_radius, sphere_radius):
             bonds_mesh_state(mol, tube_radius * 3),
             atoms_mesh_state(mol, sphere_radius * 3),
         )
-    return no_update
+    return no_update, no_update
 
 
 @app.callback(
