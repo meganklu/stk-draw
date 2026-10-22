@@ -867,9 +867,9 @@ app.clientside_callback(
     Input("building-blocks", "data"),
 )
 def graph_to_mol(graph_data, bb_data):
-    # building_blocks = []
-    # for bb in bb_data:
-    #     building_blocks.append(mol_from_dict(bb))
+    building_blocks = []
+    for bb in bb_data:
+        building_blocks.append(mol_from_dict(bb))
    
     vertex_mapping = {
         "MetalVertex": stk.cage.NonLinearVertex,
@@ -905,7 +905,7 @@ def graph_to_mol(graph_data, bb_data):
     cage = stk.ConstructedMolecule(
         topology_graph=CustomTopology(
             topology_type="cage",
-            building_blocks=(bb1, bb2),
+            building_blocks=building_blocks,
             vertex_prototypes=vertex_prototypes,
             edge_prototypes=edge_prototypes,
             # vertex_alignments=vertex_alignments,

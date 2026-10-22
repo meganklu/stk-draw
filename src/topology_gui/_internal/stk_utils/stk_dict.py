@@ -8,13 +8,20 @@ def mol_to_dict(mol: stk.Molecule) -> dict:
     functional_groups = None
     placer_ids = None
     if isinstance(mol, stk.BuildingBlock):
-        functional_groups = mol.get_functional_groups()
-        # dictionary with functional group id as key and value as dictionary of atoms and their roles
-        # drop down turns factory into this dictionary (safer to pass through)
+        functional_groups_list = mol.get_functional_groups()
+        if functional_groups_list:
+            functional_groups = []
+        for functional_group in functional_groups_list:
+            functional_groups.append({
+                "atoms": list(functional_group.get_atom_ids()),
+                "bonders": list(functional_group.get_bonder_ids()),
+                "deleters": list(functional_group.get_deleter_ids()),
+                "placers": list(functional_group.get_placer_ids())
+            })
         placer_ids = list(mol.get_placer_ids())
     return {
         "atomlite": mol.to_atomlite(),
-        # "functional_groups": functional_groups,
+        "functional_groups": functional_groups,
         "placer_ids": placer_ids
     }
 
@@ -25,9 +32,22 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
     Get an stk BuildingBlock from a dictionary.
     """
     rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
-    # functional_groups = data["functional_groups"]
-    return stk.BuildingBlock.init_from_rdkit_mol(
+    mol = stk.BuildingBlock.init_from_rdkit_mol(
         molecule=rdkit_molecule,
-        # functional_groups=functional_groups,
         placer_ids=data["placer_ids"]
     )
+    atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
+    if data["functional_groups"]:
+        functional_groups = []
+        for functional_group in data["functional_groups"]:
+            functional_groups.append(
+                stk.GenericFunctionalGroup(
+                    atoms=[atoms[id] for id in functional_group["atoms"]],
+                    bonders=[atoms[id] for id in functional_group["bonders"]],
+                    deleters=[atoms[id] for id in functional_group["deleters"]],
+                    placers=[atoms[id] for id in functional_group["placers"]]
+                )
+            )
+        return stk.BuildingBlock.init_from_molecule(molecule=mol, functional_groups=functional_groups)
+    else:
+        return mol
