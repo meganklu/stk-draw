@@ -16,6 +16,7 @@ from dash import (
     no_update,
     ClientsideFunction,
 )
+from dash.exceptions import PreventUpdate
 import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 import dash_vtk
@@ -49,7 +50,7 @@ from menu.interaction_modes import (
 import stk
 import numpy as np
 import json
-import pathlib 
+import pathlib
 import base64
 
 # from demo_zr_cluster import initial_graph_dict
@@ -159,7 +160,7 @@ vertex_colors_modal = dbc.Modal(
     [
         dbc.ModalHeader(dbc.ModalTitle("Vertex type colors")),
         dbc.ModalBody(
-            id="vertex-colors-modal-body", 
+            id="vertex-colors-modal-body",
             children=vertex_color_selector(initial_graph)
         ),
         dbc.ModalFooter([
@@ -353,6 +354,7 @@ app.layout = dbc.Container(
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
     State("graph", "data"),
@@ -364,7 +366,7 @@ def select_graph(
     info, select_multiple, graph_data, selected_vertices, selected_edge
 ):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update, no_update
 
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
@@ -381,6 +383,7 @@ def select_graph(
                 [vertex_id],
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info",
             )
         if vertex_id in selected_vertices:
             # Deselect
@@ -394,6 +397,7 @@ def select_graph(
                 selected_vertices,
                 None,
                 f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info",
             )
 
         # Create new edge
@@ -403,6 +407,7 @@ def select_graph(
             None,
             [selected_vertices[0], vertex_id],
             f"Vertex {vertex_id}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {selected_vertices[0]} and vertex {vertex_id}",
+            "success",
         )
 
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
@@ -421,9 +426,10 @@ def select_graph(
             None,
             [vertex1_id, vertex2_id],
             f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
+            "info",
         )
 
-    return no_update, no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update, no_update
 
 
 @app.callback(
@@ -431,6 +437,7 @@ def select_graph(
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
     Input("key-listener", "n_events"),
     State("key-listener", "event"),
@@ -451,6 +458,7 @@ def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_ed
                 None,
                 no_update,
                 f"Removed vertices {selected_vertices}",
+                "success",
             )
         if selected_edge:
             graph.remove_edge(selected_edge[0], selected_edge[1])
@@ -459,6 +467,7 @@ def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_ed
                 no_update,
                 None,
                 f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
+                "success",
             )
     return no_update, no_update, no_update, no_update
 
@@ -478,6 +487,7 @@ def enable_delete(selected_vertices, selected_edge):
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("add-vertex-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -490,6 +500,7 @@ def add_vertex(n_clicks, graph_data):
         graph.to_dict(),
         [vertex.id],
         f"Added vertex {vertex.id}: ({x:.2f}, {y:.2f}, {z:.2f})",
+        "success",
     )
 
 
@@ -572,6 +583,7 @@ app.clientside_callback(
     Output("drag-origin", "data"),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("drag-info", "data"),
     State("drag-origin", "data"),
     State("graph", "data"),
@@ -580,7 +592,7 @@ app.clientside_callback(
 )
 def move_vertex(drag, origin, graph_data, selected_vertices):
     if selected_vertices is None or drag.get("dragId") is None:
-        return no_update, no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update, no_update
 
     graph = TopologyGraph.from_dict(graph_data)
 
@@ -594,7 +606,7 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
             },
         }
 
-    total = np.array([drag["dx"], drag["dy"], drag["dz"]], dtype=float) 
+    total = np.array([drag["dx"], drag["dy"], drag["dz"]], dtype=float)
     tooltip = []
 
     for vertex_id, start in origin["positions"].items():
@@ -606,8 +618,8 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
         tooltip.append(f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})")
 
     if drag["dragging"]:
-        return (graph.to_dict(), origin, no_update, "\n".join(tooltip))
-    return (graph.to_dict(), origin, None, "\n".join(tooltip))
+        return (graph.to_dict(), origin, no_update, "\n".join(tooltip), "success")
+    return (graph.to_dict(), origin, None, "\n".join(tooltip), "success")
 
 
 @app.callback(
@@ -648,6 +660,7 @@ def name_button_text(readonly):
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("upload-file", "contents"),
     Input("upload-file", "filename"),
     prevent_initial_call=True,
@@ -665,6 +678,7 @@ def open_from_file(contents, filename):
                 None,
                 None,
                 f"Opened topology graph from file {filename}",
+                "success"
             )
         except Exception as e:
             print(e)
@@ -674,13 +688,15 @@ def open_from_file(contents, filename):
                 no_update,
                 no_update,
                 f"Unable to open file {filename}",
+                "danger",
             )
-    return no_update, no_update, no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update, no_update, no_update
 
 
 @app.callback(
     Output("download-file", "data"),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("save-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -693,6 +709,7 @@ def save_to_file(n_clicks, graph_data):
             filename=f"{graph.name}.json",
         ),
         f"Saved topology graph to file {graph.name}.json",
+        "success",
     )
 
 
@@ -878,18 +895,19 @@ app.clientside_callback(
 # stk Molecule Callbacks
 @app.callback(
     Output("mol", "data"),
+    Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("graph", "data"),
     Input("building-blocks", "data"),
-    State("drag-info", "data")
+    State("drag-info", "data"),
+    prevent_initial_call=True
 )
 def graph_to_mol(graph_data, bb_data, drag):
     if drag and drag["dragging"]:
-        return no_update # only rebuild after vertex dragging is complete
+        return no_update, no_update, no_update # only rebuild after vertex dragging is complete
 
-    building_blocks = []
-    for bb in bb_data:
-        building_blocks.append(mol_from_dict(bb))
-   
+    building_blocks = [mol_from_dict(bb) for bb in bb_data]
+
     vertex_mapping = {
         "MetalVertex": stk.cage.NonLinearVertex,
         "BiDentateLigandVertex": stk.cage.LinearVertex,
@@ -920,40 +938,48 @@ def graph_to_mol(graph_data, bb_data, drag):
 
     # print(vertex_prototypes)
     # print(edge_prototypes)
-
-    cage = stk.ConstructedMolecule(
-        topology_graph=CustomTopology(
-            topology_type="cage",
-            building_blocks=building_blocks,
-            vertex_prototypes=vertex_prototypes,
-            edge_prototypes=edge_prototypes,
-            # vertex_alignments=vertex_alignments,
-            # vertex_positions=vertex_positions,
-            reaction_factory=stk.DativeReactionFactory(
-                stk.GenericReactionFactory(
-                    bond_orders={
-                        frozenset(
-                            {
-                                stk.GenericFunctionalGroup,
-                                stk.SingleAtom,
-                            }
-                        ): 9,
-                    },
+    try:
+        cage = stk.ConstructedMolecule(
+            topology_graph=CustomTopology(
+                topology_type="cage",
+                building_blocks=building_blocks,
+                vertex_prototypes=vertex_prototypes,
+                edge_prototypes=edge_prototypes,
+                # vertex_alignments=vertex_alignments,
+                # vertex_positions=vertex_positions,
+                reaction_factory=stk.DativeReactionFactory(
+                    stk.GenericReactionFactory(
+                        bond_orders={
+                            frozenset(
+                                {
+                                    stk.GenericFunctionalGroup,
+                                    stk.SingleAtom,
+                                }
+                            ): 9,
+                        },
+                    ),
                 ),
+                # num_processes: int = 1,
+                # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
+                # scale_multiplier: float = 1.0,
+                # optimizer=stk.MCHammer(),
             ),
-            # num_processes: int = 1,
-            # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
-            # scale_multiplier: float = 1.0,
-            # optimizer=stk.MCHammer(),
-        ),
-    )
-    return mol_to_dict(cage)
+        )
+    except Exception as e:
+        return (
+            no_update,
+            f"Unable to build stk molecule: {type(e).__name__}: {e}",
+            "danger",
+        )
+
+    return mol_to_dict(cage), no_update, no_update
 
 
 @app.callback(
     Output("selected-atoms", "data", allow_duplicate=True),
     Output("selected-bond", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("stk-molecule-view", "clickInfo"),
     State("select-multiple", "children"),
     State("mol", "data"),
@@ -983,11 +1009,12 @@ def select_mol(
                 [atom_id],
                 None,
                 f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info"
             )
         if atom_id in selected_atoms:
             # Deselect
             selected_atoms.remove(atom_id)
-            return selected_atoms or None, None, ""
+            return selected_atoms or None, None, "", no_update
 
         if select_multiple == "Disable select multiple":
             selected_atoms.append(atom_id)
@@ -995,6 +1022,7 @@ def select_mol(
                 selected_atoms,
                 None,
                 f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info"
             )
 
     if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
@@ -1011,7 +1039,7 @@ def select_mol(
         atom1_id, atom2_id = int(atom1_id), int(atom2_id)
         if selected_bond == [atom1_id, atom2_id] or selected_bond == [atom2_id, atom1_id]:
             # Deselect
-            return None, None, ""
+            return None, None, "", no_update
         bond = bonds.get((atom1_id, atom2_id)) or bonds.get((atom2_id, atom1_id))
         element1 = atoms[atom1_id].__class__.__name__
         element2 = atoms[atom2_id].__class__.__name__
@@ -1020,6 +1048,7 @@ def select_mol(
             None,
             [atom1_id, atom2_id],
             f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}",
+            "info"
         )
 
     return no_update, no_update, no_update
