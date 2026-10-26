@@ -29,13 +29,15 @@
         ];
     }
 
+    const SEND_INTERVAL_MS = 80; // ~12 updates per second (for remote server)
+
     if (!window.dash_clientside) {
         window.dash_clientside = {};
     }
 
     window.dash_clientside.drag = {
-        set_drag_info: function (containerId, viewId, mode) {
-            const container = document.getElementById(containerId);
+        set_drag_info: function (viewId, mode) {
+            const container = document.getElementById(viewId);
             if (!container) {
                 return window.dash_clientside.no_update;
             }
@@ -50,26 +52,43 @@
             let dragging = false;
             let view = null;
             let depth = 0;
-            let last = [0, 0, 0];
-            let pending = [0, 0, 0];
+            let dragId = null;
             let frame = null;
+            let last = [0, 0, 0];
+            let total = [0, 0, 0];
+            let sent = [0, 0, 0];
+            let lastSend = 0;
+            let moved = false;
+            let suppressClick = false;
 
             const send = (status) => {
                 window.dash_clientside.set_props("drag-info", {
                     data: {
                         dragging: status,
-                        dx: pending[0],
-                        dy: pending[1],
-                        dz: pending[2]
+                        dragId: dragId,
+                        dx: total[0],
+                        dy: total[1],
+                        dz: total[2]
                     }
                 });
-                pending = [0, 0, 0];
+                sent = total.slice();
+                lastSend = performance.now();
             }
 
             const flush = () => {
                 frame = null;
-                if (pending[0] !== 0 || pending[1] !== 0 || pending[2] !== 0) {
+                if (!dragging) {
+                    return;
+                }
+
+                if (total[0] == sent[0] && total[1] == sent[1] && total[2] == sent[2]) {
+                    return; // unchanged
+                }
+
+                if (performance.now() - lastSend >= SEND_INTERVAL_MS) {
                     send(true);
+                } else {
+                    frame = requestAnimationFrame(flush); // try again next frame
                 }
             };
 
@@ -79,6 +98,7 @@
             };
 
             container.addEventListener("pointerdown", (e) => {
+                suppressClick = false;
                 if (Number(container.dataset.mode) !== 2 || e.button !== 0) {
                     return;
                 }
@@ -95,11 +115,15 @@
                 if (!hit) return;
 
                 depth = hit.displayPosition[2];
+                dragId = Date.now();
+                total = [0, 0, 0];
+                sent = [0, 0, 0];
                 dragging = true;
+                moved = false;
                 last = pointerToWorld(e);
             }, true);
 
-            container.addEventListener("pointermove", (e) => {
+            window.addEventListener("pointermove", (e) => {
                 if (!dragging) {
                     return;
                 }
@@ -107,17 +131,18 @@
                 const current = pointerToWorld(e);
 
                 for (let i = 0; i < 3; i++) {
-                    pending[i] += current[i] - last[i];
+                    total[i] += current[i] - last[i];
                 }
 
                 last = current;
+                moved = true;
 
                 if (!frame) {
                     frame = requestAnimationFrame(flush);
                 }
             }, true);
 
-            container.addEventListener("pointerup", () => {
+            window.addEventListener("pointerup", () => {
                 if (!dragging) {
                     return;
                 }
@@ -129,7 +154,16 @@
                     frame = null;
                 }
                 send(false);
+                suppressClick = moved;
             }, true);
+
+            container.addEventListener("click", (e) => {
+                if (suppressClick) {
+                    suppressClick = false;
+                    e.stopPropagation(); // prevent dash_vtk from seeing click after drag released
+                } 
+            }, true)
+
             return window.dash_clientside.no_update;
         }
     }

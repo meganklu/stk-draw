@@ -24,14 +24,16 @@ class TopologyGraph:
     Represents a topology graph.
     """
 
-    def __init__(self, name: str = None) -> None:
+    def __init__(self, type: str, name: str = "") -> None:
         """
         Initialize a :class:`.TopologyGraph`.
         """
-        if name is None:
+        if name == "":
             self._name = "topology_graph"
         else:
             self._name = name
+
+        self._type = type
 
         # vertex_id -> Vertex
         self._vertices = {}
@@ -40,7 +42,7 @@ class TopologyGraph:
         self._adjacency_list = {}
 
         # vertex type -> [r, g, b]
-        self._type_colors = {}
+        self._vertex_type_colors = {}
 
         self._next_vertex_id = 0
 
@@ -55,21 +57,38 @@ class TopologyGraph:
         return self._name
 
     @name.setter
-    def name(self, name: str = None):
+    def name(self, name: str):
         """
         Change the name of the topology graph.
         """
         self._name = name
 
     @property
-    def type_colors(self) -> dict[str, list[int]]:
+    def type(self) -> str:
+        """
+        Get the type.
+
+        Returns:
+            The type of the :class:`TopologyGraph`.
+        """
+        return self._type
+
+    @type.setter
+    def type(self, type: str):
+        """
+        Change the type of the topology graph.
+        """
+        self._type = type
+
+    @property
+    def vertex_type_colors(self) -> dict[str, list[int]]:
         """
         Get a copy of the vertex type -> RGB color mapping.
 
         Returns:
             A dictionary mapping :class:`Vertex` type to color.
         """
-        return {t: list(c) for t, c in self._type_colors.items()}
+        return {vertex_type: list(color) for vertex_type, color in self._vertex_type_colors.items()}
 
     def get_vertex(self, vertex_id: int) -> Vertex:
         """
@@ -106,7 +125,7 @@ class TopologyGraph:
             return None
         return self._adjacency_list[vertex1_id][vertex2_id]
 
-    def get_type_color(self, type: str) -> list[int] | None:
+    def get_vertex_type_color(self, vertex_type: str) -> list[int] | None:
         """
         Get the color for a vertex type.
 
@@ -118,36 +137,36 @@ class TopologyGraph:
             The color of the vertex type.
             None if the vertex type does not exist or does not have a color.
         """
-        color = self._type_colors.get(type)
+        color = self._vertex_type_colors.get(vertex_type)
         return None if color is None else list(color)
 
-    def set_type_color(self, type: str, color: abc.Sequence[int]) -> None:
+    def set_vertex_type_color(self, vertex_type: str, color: abc.Sequence[int]) -> None:
         """
         Set the color for a vertex type (changes every vertex of that type).
         """
-        self._type_colors[type] = color
+        self._vertex_type_colors[vertex_type] = color
 
-    def _ensure_type_color(self, type: str) -> list[int]:
+    def _ensure_vertex_type_color(self, vertex_type: str) -> list[int]:
         """
-        Return the type's color, assigning the next unused palette color if needed.
+        Return the vertex type's color, assigning the next unused palette color if needed.
         """
-        if type not in self._type_colors:
-            used = {tuple(c) for c in self._type_colors.values()}
+        if vertex_type not in self._vertex_type_colors:
+            used = {tuple(c) for c in self._vertex_type_colors.values()}
             unused = [c for c in DEFAULT_PALETTE if c not in used]
             color = (
                 unused[0]
                 if unused
                 else DEFAULT_PALETTE[
-                    len(self._type_colors) % len(DEFAULT_PALETTE)
+                    len(self._vertex_type_colors) % len(DEFAULT_PALETTE)
                 ]
             )
-            self._type_colors[type] = list(color)
-        return self._type_colors[type]
+            self._vertex_type_colors[vertex_type] = list(color)
+        return self._vertex_type_colors[vertex_type]
 
     def add_vertex(
         self,
         position: abc.Sequence[tuple[float, float, float]],
-        type: str,
+        vertex_type: str,
     ) -> Vertex:
         """
         Adds a vertex.
@@ -156,13 +175,13 @@ class TopologyGraph:
             position:
                 The position of the vertex.
 
-            type:
+            vertex_type:
                 The stk Vertex subclass of the vertex.
 
         Returns:
             The :class:`Vertex` added to the graph.
         """
-        vertex = Vertex(self._next_vertex_id, position, type)
+        vertex = Vertex(self._next_vertex_id, position, vertex_type)
         vertex_id = self._next_vertex_id
         self._next_vertex_id += 1
         self._vertices[vertex_id] = vertex
@@ -281,7 +300,7 @@ class TopologyGraph:
             ids.append(vertex_id)
             positions.append(vertex.position)
             types.append(vertex.type)
-            colors.append(self._ensure_type_color(vertex.type))
+            colors.append(self._ensure_vertex_type_color(vertex.type))
         return (
             np.array(ids),
             np.array(positions).reshape(-1, 3),
@@ -384,10 +403,11 @@ class TopologyGraph:
 
         return {
             "name": self._name,
+            "type": self._type,
             "next_vertex_id": len(vertices),
-            "type_colors": {
+            "vertex_type_colors": {
                 type: [int(c) for c in color]
-                for type, color in self._type_colors.items()
+                for type, color in self._vertex_type_colors.items()
             },
             "vertices": vertices,
             "edges": edges,
@@ -398,13 +418,13 @@ class TopologyGraph:
         """
         Create a :class:`.TopologyGraph` object from a dictionary.
         """
-        graph = cls(data["name"])
+        graph = cls(name=data["name"], type=data["type"])
         graph._next_vertex_id = data["next_vertex_id"]
-        for type, color in data.get("type_colors", {}).items():
-            graph.set_type_color(type, color)
+        for vertex_type, color in data.get("vertex_type_colors", {}).items():
+            graph.set_vertex_type_color(vertex_type, color)
         for vertex_data in data["vertices"]:
             vertex = Vertex.from_dict(vertex_data)
-            graph._ensure_type_color(vertex.type)
+            graph._ensure_vertex_type_color(vertex.type)
             graph._vertices[vertex.id] = vertex
             graph._adjacency_list[vertex.id] = {}
         for edge_data in data["edges"]:
