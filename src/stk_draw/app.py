@@ -44,6 +44,7 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
+from mesh_states.empty import EMPTY_MESH_STATE
 from menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
@@ -59,8 +60,6 @@ import pathlib
 import base64
 
 # from demo_zr_cluster import initial_graph_dict
-
-EMPTY_MESH_STATE = {"mesh": {"points": []}}
 
 # GUI setup
 app = Dash(
@@ -94,6 +93,7 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
+# TODO: remove this initial_cage
 initial_cage = stk.ConstructedMolecule(
     topology_graph=stk.cage.M3L6(
         building_blocks=(bb1, bb2),
@@ -189,7 +189,7 @@ def select_graph(
     info, select_multiple, graph_data, selected_vertices, selected_edge, selected_type
 ):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update, no_update, no_update, no_update
+        raise PreventUpdate
 
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
@@ -262,7 +262,7 @@ def select_graph(
             "",
         )
 
-    return no_update, no_update, no_update, no_update, no_update, no_update
+    raise PreventUpdate
 
 
 @app.callback(
@@ -305,7 +305,7 @@ def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_ed
                 "success",
                 "",
             )
-    return no_update, no_update, no_update, no_update, no_update, no_update
+    raise PreventUpdate
 
 
 @app.callback(
@@ -431,7 +431,7 @@ app.clientside_callback(
 )
 def move_vertex(drag, origin, graph_data, selected_vertices):
     if selected_vertices is None or drag.get("dragId") is None:
-        return no_update, no_update, no_update, no_update, no_update, no_update
+        raise PreventUpdate
 
     graph = TopologyGraph.from_dict(graph_data)
 
@@ -500,11 +500,14 @@ def name_button_text(readonly):
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
+    Output("type-select", "value", allow_duplicate=True),
+    Output("vertex-type-select", "options", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("upload-file", "contents"),
     Input("upload-file", "filename"),
     prevent_initial_call=True,
 )
-def open_from_file(contents, filename):
+def open_from_file(contents, filename): # TODO: reset to allow uploading same file multiple times
     if contents:
         content_type, content_string = contents.split(",")
         graph_data_string = base64.b64decode(content_string)
@@ -517,7 +520,10 @@ def open_from_file(contents, filename):
                 None,
                 None,
                 f"Opened topology graph from file {filename}",
-                "success"
+                "success",
+                graph.type,
+                vertex_types(graph.type),
+                ""
             )
         except Exception as e:
             return (
@@ -527,8 +533,11 @@ def open_from_file(contents, filename):
                 no_update,
                 f"Unable to open file {filename}",
                 "danger",
+                no_update,
+                no_update,
+                no_update
             )
-    return no_update, no_update, no_update, no_update, no_update, no_update
+    raise PreventUpdate
 
 
 @app.callback(
@@ -741,6 +750,8 @@ app.clientside_callback(
     prevent_initial_call=True,
 )
 def change_type(type, graph_data):
+    if not type:
+        raise PreventUpdate
     graph = TopologyGraph.from_dict(graph_data)
     graph.type = type
     return (
@@ -770,7 +781,7 @@ def enable_add_vertex_button(vertex_type):
 )
 def change_vertex_type(vertex_type, graph_data, selected_vertices):
     if selected_vertices is None:
-        return no_update, no_update
+        raise PreventUpdate
     graph = TopologyGraph.from_dict(graph_data)
     for id in selected_vertices:
         vertex = graph.get_vertex(id)
@@ -784,8 +795,9 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
     Output("name-input", "value", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
-    Output("tooltip", "children", allow_duplicate=True),
-    Output("tooltip", "color", allow_duplicate=True),
+    Output("type-select", "value", allow_duplicate=True),
+    Output("vertex-type-select", "options", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("new-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -796,8 +808,9 @@ def new_graph(n_clicks):
         graph.name,
         None,
         None,
-        "Select a topology graph type",
-        "warning"
+        "",
+        None,
+        ""
     )
 
 # stk Molecule Callbacks
@@ -814,10 +827,14 @@ def new_graph(n_clicks):
 )
 def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
-        return no_update, no_update, no_update, no_update # only rebuild after vertex dragging is complete
+        raise PreventUpdate # only rebuild after vertex dragging is complete
 
     building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
+    if not graph_data["type"]:
+        return None, "Select a topology graph type", "danger", no_update
+    if not graph_data["vertices"]:
+        return None, "Add vertices to the graph", "warning", no_update
     vertex_mapping = vertex_classes(graph_data["type"])
     try:
         vertex_prototypes = [
@@ -912,7 +929,7 @@ def select_mol(
     info, select_multiple, mol_data, selected_atoms, selected_bond
 ):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update, no_update
+        raise PreventUpdate
 
     point = np.array(info["worldPosition"])
     mol = mol_from_dict(mol_data)
@@ -971,7 +988,7 @@ def select_mol(
             "info"
         )
 
-    return no_update, no_update, no_update, no_update
+    raise PreventUpdate
 
 @app.callback(
     Output("bonds-mesh", "state"),
@@ -998,7 +1015,7 @@ def render_mol(mol_data, tube_radius, sphere_radius):
     Input("mol", "data"),
 )
 def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
-    if selected_atoms is None:
+    if selected_atoms is None or mol_data is None:
         return no_update, {"visibility": False}
     mol = mol_from_dict(mol_data)
     all_positions = mol.get_position_matrix()
@@ -1018,7 +1035,7 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
     Input("mol", "data"),
 )
 def render_selected_bonds(selected_bond, tube_radius, mol_data):
-    if selected_bond is None:
+    if selected_bond is None or mol_data is None:
         return no_update, {"visibility": False}
     mol = mol_from_dict(mol_data)
     positions = mol.get_position_matrix()
