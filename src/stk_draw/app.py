@@ -318,7 +318,7 @@ app.layout = dbc.Container(
         ),
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
-        dcc.Store(id="mol", data=None),
+        dcc.Store(id="mol", data=mol_to_dict(initial_cage)),
         dcc.Store(id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]),
         dcc.Store(id="selected-atoms", data=None),
         dcc.Store(id="selected-bond", data=None),
@@ -624,6 +624,7 @@ app.clientside_callback(
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
     Input("drag-info", "data"),
     State("drag-origin", "data"),
     State("graph", "data"),
@@ -632,7 +633,7 @@ app.clientside_callback(
 )
 def move_vertex(drag, origin, graph_data, selected_vertices):
     if selected_vertices is None or drag.get("dragId") is None:
-        return no_update, no_update, no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update, no_update, no_update
 
     graph = TopologyGraph.from_dict(graph_data)
 
@@ -658,8 +659,8 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
         tooltip.append(f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})")
 
     if drag["dragging"]:
-        return (graph.to_dict(), origin, no_update, "\n".join(tooltip), "success")
-    return (graph.to_dict(), origin, None, "\n".join(tooltip), "success")
+        return (graph.to_dict(), origin, no_update, "\n".join(tooltip), "success", no_update)
+    return (graph.to_dict(), origin, None, "\n".join(tooltip), "success", "")
 
 
 @app.callback(
@@ -721,7 +722,6 @@ def open_from_file(contents, filename):
                 "success"
             )
         except Exception as e:
-            print(e)
             return (
                 no_update,
                 no_update,
@@ -936,6 +936,8 @@ app.clientside_callback(
     Output("graph", "data", allow_duplicate=True),
     Output("vertex-type-select", "options"),
     Output("vertex-type-select", "value", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
     Input("type-select", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -943,7 +945,13 @@ app.clientside_callback(
 def change_type(type, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     graph.type = type
-    return graph.to_dict(), vertex_types(type), ""
+    return (
+        graph.to_dict(),
+        vertex_types(type),
+        "",
+        f"Graph type changed to {type}",
+        "success"
+    )
 
 @app.callback(
     Output("add-vertex-button", "disabled"),
@@ -990,15 +998,18 @@ def graph_to_mol(graph_data, bb_data, drag):
     building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
     vertex_mapping = vertex_classes(graph_data["type"])
-    vertex_prototypes = [
-        vertex_mapping[k["type"]](
-            id=k["id"],
-            position=k["position"],
-            use_neighbor_placement=False,
-            aligner_edge=0,
-        )
-        for k in graph_data["vertices"]
-    ]
+    try:
+        vertex_prototypes = [
+            vertex_mapping[k["type"]](
+                id=k["id"],
+                position=k["position"],
+                use_neighbor_placement=False,
+                aligner_edge=0,
+            )
+            for k in graph_data["vertices"]
+        ]
+    except KeyError as e:
+        return None, f"Change vertex types for graph type {graph_data["type"]}", "danger"
     id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
 
     edge_prototypes = []
@@ -1069,7 +1080,7 @@ def select_mol(
     info, select_multiple, mol_data, selected_atoms, selected_bond
 ):
     if not info or "representationId" not in info:
-        return no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update
 
     point = np.array(info["worldPosition"])
     mol = mol_from_dict(mol_data)
@@ -1082,18 +1093,17 @@ def select_mol(
         atom_id = int(closest_vertex(point, atom_ids, atom_positions))
         atom = atoms[atom_id]
         x, y, z = atom_positions[atom_id]
-        if selected_atoms is None:
+        if selected_atoms is not None and atom_id in selected_atoms:
+            # Deselect
+            selected_atoms.remove(atom_id)
+            return selected_atoms or None, None, "", no_update
+        if selected_atoms is None or select_multiple == "Enable select multiple":
             return (
                 [atom_id],
                 None,
                 f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
                 "info"
             )
-        if atom_id in selected_atoms:
-            # Deselect
-            selected_atoms.remove(atom_id)
-            return selected_atoms or None, None, "", no_update
-
         if select_multiple == "Disable select multiple":
             selected_atoms.append(atom_id)
             return (
@@ -1129,7 +1139,7 @@ def select_mol(
             "info"
         )
 
-    return no_update, no_update, no_update
+    return no_update, no_update, no_update, no_update
 
 @app.callback(
     Output("bonds-mesh", "state"),
