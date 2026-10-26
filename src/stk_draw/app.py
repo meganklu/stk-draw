@@ -28,9 +28,8 @@ from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
-from utils.colors import rgb_to_hexadecimal
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
-from stk_utils.topology_types import topology_type_options, vertex_classes, vertex_types
+from stk_utils.topology_types import vertex_classes, vertex_types
 from stk_utils.custom_topology import CustomTopology
 from mesh_states.topology_graph import (
     edges_mesh_state,
@@ -48,6 +47,9 @@ from menu.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
+from menu.name_row import name_row
+from menu.menu_row import menu_row
+from menu.view_dropdown import vertex_color_selector
 import stk
 import stko
 import numpy as np
@@ -98,227 +100,6 @@ initial_cage = stk.ConstructedMolecule(
     ),
 )
 
-name_row = dbc.Row(
-    children=[
-        dbc.Col(
-            dbc.Input(
-                id="name-input",
-                placeholder="topology_graph",
-                value=initial_graph.name,
-                type="text",
-                size="lg",
-                readonly=True,
-                n_submit=0,
-            ),
-        ),
-        dbc.Col(dbc.Button("Edit name", id="name-button", type="submit")),
-    ],
-    align="center",
-    justify="start",
-)
-
-file_dropdown = dbc.DropdownMenu(
-    [
-        dcc.Upload(
-            id="upload-file",
-            children=dbc.DropdownMenuItem("Open from file", id="open-button"),
-            accept=".json",
-        ),
-        html.Div(
-            [
-                dbc.DropdownMenuItem(
-                    "Save to file",
-                    id="save-button",
-                ),
-                dcc.Download(id="download-file"),
-            ]
-        ),
-    ],
-    id="file-dropdown",
-    label="File",
-)
-
-def vertex_color_selector(graph):
-    children = []
-    for vertex_type, color in graph.vertex_type_colors.items():
-        children.append(
-            dbc.Col(
-                [
-                    dbc.Label(vertex_type),
-                    dbc.Input(
-                        type="color",
-                        id=f"{vertex_type}-color",
-                        value=rgb_to_hexadecimal(color),
-                        style={"width": 75, "height": 50},
-                    ),
-                ],
-                class_name="d-flex flex-column align-items-center"
-            )
-        )
-    return dbc.Row(
-        children,
-        class_name="row-cols-1 row-cols-md-2 g-3"
-    )
-
-vertex_colors_modal = dbc.Modal(
-    [
-        dbc.ModalHeader(dbc.ModalTitle("Vertex type colors")),
-        dbc.ModalBody(
-            id="vertex-colors-modal-body",
-            children=vertex_color_selector(initial_graph)
-        ),
-        dbc.ModalFooter([
-            dbc.Button("Cancel", id="cancel-vertex-colors-modal", outline=True, n_clicks=0),
-            dbc.Button("Save and close", id="close-vertex-colors-modal", class_name="ms-auto", n_clicks=0)
-        ])
-    ],
-    id="vertex-colors-modal",
-    is_open=False
-)
-
-appearance_dropdown = dbc.DropdownMenu(
-    [
-        dbc.DropdownMenuItem(
-            "Increase tube radius", id="increase-tube-radius-button"
-        ),
-        dbc.DropdownMenuItem(
-            "Decrease tube radius",
-            id="decrease-tube-radius-button",
-            disabled=False,
-        ),
-        dbc.DropdownMenuItem(
-            "Reset tube radius", id="reset-tube-radius-button"
-        ),
-        dbc.DropdownMenuItem(divider=True),
-        dbc.DropdownMenuItem(
-            "Increase sphere radius", id="increase-sphere-radius-button"
-        ),
-        dbc.DropdownMenuItem(
-            "Decrease sphere radius",
-            id="decrease-sphere-radius-button",
-            disabled=False,
-        ),
-        dbc.DropdownMenuItem(
-            "Reset sphere radius", id="reset-sphere-radius-button"
-        ),
-        dbc.DropdownMenuItem(divider=True),
-        dbc.DropdownMenuItem(
-            "Edit vertex type colors",
-            id="open-vertex-colors-modal",
-            n_clicks=0
-        ),
-        vertex_colors_modal
-    ],
-    id="appearance-dropdown",
-    direction="end",
-    label="Appearance",
-)
-
-view_dropdown = dbc.DropdownMenu(
-    [
-        dbc.DropdownMenuItem("Reset camera", id="reset-camera-button"),
-        appearance_dropdown,
-    ],
-    id="view-dropdown",
-    label="View",
-)
-
-interaction_mode_radios = dbc.RadioItems(
-    id="interaction-mode-radios",
-    className="btn-group",
-    inputClassName="btn-check",
-    labelClassName="btn btn-outline-primary",
-    labelCheckedClassName="active",
-    options=[
-        {"label": "Navigate", "value": 1},
-        {"label": "Manipulate", "value": 2},
-    ],
-    value=1,
-)
-
-selection_buttons = dbc.ButtonGroup(
-    [
-        dbc.Button("Enable select multiple", id="select-multiple", n_clicks=0),
-        dbc.Button("Deselect", id="deselect-button", n_clicks=0, value=True),
-    ],
-    id="selection-buttons",
-)
-
-type_select = dbc.Select(
-    id="type-select",
-    options=topology_type_options(),
-    value=initial_graph.type,
-)
-
-vertex_type_select = dbc.Select(
-    id="vertex-type-select",
-    options=vertex_types(initial_graph.type)
-)
-
-optimize_dropdown = dbc.DropdownMenu(
-    [
-        dbc.DropdownMenuItem("Collapser", id="collapser-button"),
-        dbc.DropdownMenuItem("MCHammer", id="mchammer-button"),
-        dbc.DropdownMenuItem("GFN-FF", id="gfnff-button"),
-    ],
-    id="optimize-dropdown",
-    label="Optimize",
-)
-
-menu_row = dbc.Row(
-    children=[
-        dbc.Col(
-            file_dropdown,
-            width="auto",
-        ),
-        dbc.Col(
-            view_dropdown,
-            width="auto",
-        ),
-        dbc.Col(
-            interaction_mode_radios,
-            class_name="radio-group",
-            width="auto",
-        ),
-        dbc.Col(
-            type_select,
-            width="auto",
-        ),
-        dbc.Col(
-            vertex_type_select,
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Button(
-                "Add vertex",
-                id="add-vertex-button",
-                n_clicks=0,
-                disabled=True,
-            ),
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Button(
-                "Delete",
-                id="delete-button",
-                n_clicks=0,
-                disabled=True,
-            ),
-            width="auto",
-        ),
-        dbc.Col(
-            selection_buttons,
-            width="auto",
-        ),
-        dbc.Col(
-            optimize_dropdown,
-            width="auto",
-        ),
-    ],
-    align="end",
-    justify="start",
-)
-
 # App Layout
 app.layout = dbc.Container(
     fluid=True,
@@ -347,8 +128,8 @@ app.layout = dbc.Container(
         ),
         html.Div(
             [
-                name_row,
-                menu_row,
+                name_row(initial_graph),
+                menu_row(initial_graph),
             ],
             style={"height": "12%"},
         ),
