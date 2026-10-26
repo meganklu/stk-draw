@@ -79,6 +79,7 @@ def appearance_dropdown(initial_graph):
         id="appearance-dropdown",
         direction="end",
         label="Appearance",
+        class_name="internal-dropdown",
     )
 
 def view_dropdown(initial_graph):

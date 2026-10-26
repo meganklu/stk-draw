@@ -13,3 +13,35 @@
   border-bottom-left-radius: 0;
   margin-left: -1px;
 }
+
+/* restyle nested dropdown toggle to look like a dropdown item */
+.internal-dropdown {
+  width: 100%;
+}
+
+.internal-dropdown > .dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  /*padding: var(--bs-dropdown-item-padding-y) var(--bs-dropdown-item-padding-x);*/
+  padding: 0.75rem var(--bs-dropdown-item-padding-x);
+  color: var(--bs-dropdown-link-color);
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  /*font-size: inherit;
+  font-weight: 400;*/
+  font-size: 0.875rem;
+  font-weight: 300;
+  text-align: left;
+  text-transform: none;
+}
+
+.internal-dropdown > .dropdown-toggle:hover,
+.internal-dropdown > .dropdown-toggle:focus,
+.internal-dropdown > .dropdown-toggle.show {
+  color: var(--bs-dropdown-link-hover-color);
+  background-color: var(--bs-dropdown-link-hover-bg);
+  box-shadow: none;
+}

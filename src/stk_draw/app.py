@@ -28,8 +28,9 @@ from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
+from utils.colors import rgb_to_hexadecimal
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
-from stk_utils.topology_types import vertex_classes, vertex_types
+from stk_utils.topology_types import topology_type_options, vertex_classes, vertex_types
 from stk_utils.custom_topology import CustomTopology
 from mesh_states.topology_graph import (
     edges_mesh_state,
@@ -494,7 +495,7 @@ def name_button_text(readonly):
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("name-input", "value"),
+    Output("name-input", "value", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
@@ -778,11 +779,33 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
     mapped_selected = [id_map[old_id] for old_id in selected_vertices]
     return graph.to_dict(), mapped_selected
 
+@app.callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("name-input", "value", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edge", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
+    Input("new-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def new_graph(n_clicks):
+    graph = TopologyGraph("")
+    return (
+        graph.to_dict(),
+        graph.name,
+        None,
+        None,
+        "Select a topology graph type",
+        "warning"
+    )
+
 # stk Molecule Callbacks
 @app.callback(
     Output("mol", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
+    Output("optimizer", "data", allow_duplicate=True),
     Input("graph", "data"),
     Input("building-blocks", "data"),
     Input("optimizer", "data"),
@@ -791,7 +814,7 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
 )
 def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
-        return no_update, no_update, no_update # only rebuild after vertex dragging is complete
+        return no_update, no_update, no_update, no_update # only rebuild after vertex dragging is complete
 
     building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
@@ -807,7 +830,7 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
             for k in graph_data["vertices"]
         ]
     except KeyError as e:
-        return None, f"Change vertex types for graph type {graph_data["type"]}", "danger"
+        return None, f"Change vertex types for graph type {graph_data["type"]}", "danger", no_update
     id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
 
     edge_prototypes = []
@@ -867,9 +890,10 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
             None,
             f"Unable to build stk molecule: {type(e).__name__}: {e}",
             "danger",
+            no_update
         )
 
-    return mol_to_dict(mol), tooltip, tooltip_color
+    return mol_to_dict(mol), tooltip, tooltip_color, None
 
 
 @app.callback(
