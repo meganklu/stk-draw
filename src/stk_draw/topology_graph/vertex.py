@@ -1,5 +1,4 @@
-# TODO: change type to a different data type than string?
-# Determine number of connections possible for a given type, restrict type for given stk TopologyGraph subclass, etc.
+# TODO: Determine number of connections possible for a given type, restrict type for given stk TopologyGraph subclass, etc.
 
 from collections import abc
 from dataclasses import dataclass
@@ -51,7 +50,7 @@ class Vertex:
         Change the id of the vertex.
         """
         self._id = id
-    
+
     @position.setter
     def position(self, position: abc.Sequence[tuple[float, float, float]]):
         """

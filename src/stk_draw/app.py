@@ -465,6 +465,7 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "readonly"),
+    Output("alerts", "children", allow_duplicate=True),
     Input("name-button", "n_clicks"),
     Input("name-input", "n_submit"),
     State("name-input", "readonly"),
@@ -476,11 +477,11 @@ def edit_name(
 ):
     if input_readonly:
         # Clicking button turns on input
-        return no_update, False
+        return no_update, False, no_update
     # Change graph name
     graph_patch = Patch()
     graph_patch["name"] = name
-    return graph_patch, True
+    return graph_patch, True, notify(f"Changed topology graph name to {name}", "success"),
 
 
 @app.callback(
@@ -817,6 +818,16 @@ def new_graph(n_clicks):
         notify("New topology graph created", "success")
     )
 
+@app.callback(
+    Output("save-button", "disabled"),
+    Output("graph-to-png-button", "disabled"),
+    Input("graph", "data")
+)
+def enable_export_graph(graph_data):
+    if graph_data["type"] and graph_data["vertices"]:
+        return False, False
+    return True, True
+
 # stk Molecule Callbacks
 @app.callback(
     Output("mol", "data", allow_duplicate=True),
@@ -1094,6 +1105,75 @@ def gfnff_optimization(n_clicks, mol_data):
     mol_optimized = gfnff.optimize(mol)
     if mol_optimized:
         return mol_to_dict(mol_optimized), notify("Molecule optimized with GFN-FF", "success")
+
+@app.callback(
+    Output("to-mol-button", "disabled"),
+    Output("to-xyz-button", "disabled"),
+    Output("to-pdb-button", "disabled"),
+    Output("mol-to-png-button", "disabled"),
+    Input("mol", "data")
+)
+def enable_export_mol(mol_data):
+    if mol_data:
+        return False, False, False, False
+    return True, True, True, True
+
+@app.callback(
+    Output("download-mol", "data", allow_duplicate=True),
+    Output("alerts", "children", allow_duplicate=True),
+    Input("to-mol-button", "n_clicks"),
+    State("mol", "data"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def export_mol(n_clicks, mol_data, graph_data):
+    mol = mol_from_dict(mol_data)
+    writer = stk.MolWriter()
+    return (
+        dict(
+            content=writer.to_string(mol),
+            filename=f"{graph_data["name"]}.mol",
+        ),
+        notify(f"Exported stk molecule to file {graph_data["name"]}.mol", "success")
+    )
+
+@app.callback(
+    Output("download-mol", "data", allow_duplicate=True),
+    Output("alerts", "children", allow_duplicate=True),
+    Input("to-xyz-button", "n_clicks"),
+    State("mol", "data"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def export_xyz(n_clicks, mol_data, graph_data):
+    mol = mol_from_dict(mol_data)
+    writer = stk.XyzWriter()
+    return (
+        dict(
+            content=writer.to_string(mol),
+            filename=f"{graph_data["name"]}.xyz",
+        ),
+        notify(f"Exported stk molecule to file {graph_data["name"]}.xyz", "success")
+    )
+
+@app.callback(
+    Output("download-mol", "data", allow_duplicate=True),
+    Output("alerts", "children", allow_duplicate=True),
+    Input("to-pdb-button", "n_clicks"),
+    State("mol", "data"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def export_pdb(n_clicks, mol_data, graph_data):
+    mol = mol_from_dict(mol_data)
+    writer = stk.PdbWriter()
+    return (
+        dict(
+            content=writer.to_string(mol),
+            filename=f"{graph_data["name"]}.pdb",
+        ),
+        notify(f"Exported stk molecule to file {graph_data["name"]}.pdb", "success")
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
