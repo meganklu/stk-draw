@@ -49,6 +49,7 @@ from menu.interaction_modes import (
     manipulate_interaction,
 )
 import stk
+import stko
 import numpy as np
 import json
 import pathlib
@@ -254,6 +255,16 @@ vertex_type_select = dbc.Select(
     options=vertex_types(initial_graph.type)
 )
 
+optimize_dropdown = dbc.DropdownMenu(
+    [
+        dbc.DropdownMenuItem("Collapser", id="collapser-button"),
+        dbc.DropdownMenuItem("MCHammer", id="mchammer-button"),
+        dbc.DropdownMenuItem("GFN-FF", id="gfnff-button"),
+    ],
+    id="optimize-dropdown",
+    label="Optimize",
+)
+
 menu_row = dbc.Row(
     children=[
         dbc.Col(
@@ -299,6 +310,10 @@ menu_row = dbc.Row(
             selection_buttons,
             width="auto",
         ),
+        dbc.Col(
+            optimize_dropdown,
+            width="auto",
+        ),
     ],
     align="end",
     justify="start",
@@ -322,6 +337,7 @@ app.layout = dbc.Container(
         dcc.Store(id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]),
         dcc.Store(id="selected-atoms", data=None),
         dcc.Store(id="selected-bond", data=None),
+        dcc.Store(id="optimizer", data=None),
         EventListener(
             id="key-listener",
             events=[
@@ -983,15 +999,16 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
 
 # stk Molecule Callbacks
 @app.callback(
-    Output("mol", "data"),
+    Output("mol", "data", allow_duplicate=True),
     Output("tooltip", "children", allow_duplicate=True),
     Output("tooltip", "color", allow_duplicate=True),
     Input("graph", "data"),
     Input("building-blocks", "data"),
+    Input("optimizer", "data"),
     State("drag-info", "data"),
     prevent_initial_call=True
 )
-def graph_to_mol(graph_data, bb_data, drag):
+def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         return no_update, no_update, no_update # only rebuild after vertex dragging is complete
 
@@ -1025,10 +1042,20 @@ def graph_to_mol(graph_data, bb_data, drag):
                 )
             )
 
-    # print(vertex_prototypes)
-    # print(edge_prototypes)
+    stk_optimizer = stk.NullOptimizer()
+    tooltip = no_update
+    tooltip_color = no_update
+    if optimizer == "collapser":
+        stk_optimizer = stk.Collapser()
+        tooltip = "Molecule optimized with Collapser"
+        tooltip_color = "success"
+    elif optimizer == "mchammer":
+        stk_optimizer = stk.MCHammer()
+        tooltip = "Molecule optimized with MCHammer"
+        tooltip_color = "success"
+
     try:
-        cage = stk.ConstructedMolecule(
+        mol = stk.ConstructedMolecule(
             topology_graph=CustomTopology(
                 topology_type="cage",
                 building_blocks=building_blocks,
@@ -1051,7 +1078,7 @@ def graph_to_mol(graph_data, bb_data, drag):
                 # num_processes: int = 1,
                 # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
                 # scale_multiplier: float = 1.0,
-                # optimizer=stk.MCHammer(),
+                optimizer=stk_optimizer,
             ),
         )
     except Exception as e:
@@ -1061,7 +1088,7 @@ def graph_to_mol(graph_data, bb_data, drag):
             "danger",
         )
 
-    return mol_to_dict(cage), no_update, no_update
+    return mol_to_dict(mol), tooltip, tooltip_color
 
 
 @app.callback(
@@ -1183,7 +1210,7 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
     Output("highlight-bond-rep", "actor"),
     Input("selected-bond", "data"),
     Input("tube-radius", "data"),
-    State("mol", "data"),
+    Input("mol", "data"),
 )
 def render_selected_bonds(selected_bond, tube_radius, mol_data):
     if selected_bond is None:
@@ -1199,6 +1226,58 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
         {"visibility": True},
     )
 
+@app.callback(
+    Output("optimize-dropdown", "disabled"),
+    Input("mol", "data")
+)
+def enable_optimize(mol_data):
+    if mol_data:
+        return False
+    return True
+
+@app.callback(
+    Output("optimizer", "data", allow_duplicate=True),
+    Input("collapser-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def set_optimizer_collapser(n_clicks):
+    return "collapser"
+
+@app.callback(
+    Output("optimizer", "data", allow_duplicate=True),
+    Input("mchammer-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def set_optimizer_mchammer(n_clicks):
+    return "mchammer"
+
+@app.callback(
+    Output("mol", "data", allow_duplicate=True),
+    Output("tooltip", "children", allow_duplicate=True),
+    Output("tooltip", "color", allow_duplicate=True),
+    Input("gfnff-button", "n_clicks"),
+    State("mol", "data"),
+    prevent_initial_call=True,
+)
+def gfnff_optimization(n_clicks, mol_data):
+    mol = mol_from_dict(mol_data)
+    gfnff = stko.OptimizerSequence(
+        stko.GFNFFTopo(
+            version="harmonic2020",
+            charge=6, # TODO: check optimization parameters
+            solvent="dmso",
+            square_planar=True,
+        ),
+        stko.GFNFFTopo(
+            version="conformer2020",
+            charge=6,
+            solvent="dmso",
+            square_planar=True,
+        ),
+    )
+    mol_optimized = gfnff.optimize(mol)
+    if mol_optimized:
+        return mol_to_dict(mol_optimized), "Molecule optimized with GFN-FF", "success"
 
 if __name__ == "__main__":
     app.run(debug=True)
