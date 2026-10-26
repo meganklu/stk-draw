@@ -24,7 +24,7 @@ def stk_molecule_view(initial_mol, initial_tube_radius, initial_sphere_radius):
                 children=[
                     dash_vtk.Mesh(
                         id="bonds-mesh",
-                        state=bonds_mesh_state(initial_mol, initial_tube_radius),
+                        state=bonds_mesh_state(initial_mol, initial_sphere_radius, initial_tube_radius),
                     )
                 ],
             ),

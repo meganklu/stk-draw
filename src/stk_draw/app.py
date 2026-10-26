@@ -1152,7 +1152,7 @@ def render_mol(mol_data, tube_radius, sphere_radius):
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
-            bonds_mesh_state(mol, tube_radius * 3),
+            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3),
             atoms_mesh_state(mol, sphere_radius * 3),
         )
     return EMPTY_MESH_STATE, EMPTY_MESH_STATE
