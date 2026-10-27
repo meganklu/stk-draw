@@ -609,15 +609,13 @@ def save_to_file(n_clicks, graph_data):
         ),
     )
 
-
 @app.callback(
     Output("topology-graph-view", "triggerResetCamera"),
-    Output("stk-molecule-view", "triggerResetCamera"),
-    Input("reset-camera-button", "n_clicks"),
+    Input("reset-graph-camera-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def reset_camera(n_clicks):
-    return n_clicks, n_clicks
+def reset_graph_camera(n_clicks):
+    return n_clicks
 
 
 @app.callback(
@@ -1234,7 +1232,6 @@ def enable_export_mol(mol_data):
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
     Input("to-mol-button", "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
@@ -1243,21 +1240,14 @@ def enable_export_mol(mol_data):
 def export_mol(n_clicks, mol_data, graph_data):
     mol = mol_from_dict(mol_data)
     writer = stk.MolWriter()
-    return (
-        dict(
-            content=writer.to_string(mol),
-            filename=f"{graph_data['name']}_molecule.mol",
-        ),
-        notify(
-            f"Exported stk molecule to file {graph_data['name']}_molecule.mol",
-            "success",
-        ),
+    return dict(
+        content=writer.to_string(mol),
+        filename=f"{graph_data['name']}_molecule.mol",
     )
 
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
     Input("to-xyz-button", "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
@@ -1266,21 +1256,14 @@ def export_mol(n_clicks, mol_data, graph_data):
 def export_xyz(n_clicks, mol_data, graph_data):
     mol = mol_from_dict(mol_data)
     writer = stk.XyzWriter()
-    return (
-        dict(
-            content=writer.to_string(mol),
-            filename=f"{graph_data['name']}_molecule.xyz",
-        ),
-        notify(
-            f"Exported stk molecule to file {graph_data['name']}_molecule.xyz",
-            "success",
-        ),
+    return dict(
+        content=writer.to_string(mol),
+        filename=f"{graph_data['name']}_molecule.xyz",
     )
 
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
     Input("to-pdb-button", "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
@@ -1289,17 +1272,21 @@ def export_xyz(n_clicks, mol_data, graph_data):
 def export_pdb(n_clicks, mol_data, graph_data):
     mol = mol_from_dict(mol_data)
     writer = stk.PdbWriter()
-    return (
-        dict(
-            content=writer.to_string(mol),
-            filename=f"{graph_data['name']}_molecule.pdb",
-        ),
-        notify(
-            f"Exported stk molecule to file {graph_data['name']}_molecule.pdb",
-            "success",
-        ),
+    return dict(
+        content=writer.to_string(mol),
+        filename=f"{graph_data['name']}_molecule.pdb",
     )
 
+@app.callback(
+    Output("alerts", "children", allow_duplicate=True),
+    Input("download-mol", "data"),
+    prevent_initial_call=True,
+)
+def export_mol_message(export_data):
+    return notify(
+        f"Exported stk molecule to file {export_data["filename"]}",
+        "success",
+    )
 
 app.clientside_callback(
     ClientsideFunction(namespace="export", function_name="export_graphics"),
@@ -1309,6 +1296,41 @@ app.clientside_callback(
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+@app.callback(
+    Output("alerts", "children", allow_duplicate=True),
+    Input("download-graphics", "data"),
+    prevent_initial_call=True,
+)
+def export_graphics_message(export_data):
+    if "_molecule.png" in export_data["filename"]:
+        return notify(
+            f"Exported stk molecule to file {export_data["filename"]}",
+            "success",
+        )
+    return notify(
+        f"Exported topology graph to file {export_data["filename"]}",
+        "success",
+    )
+
+@app.callback(
+    Output("stk-molecule-view", "triggerResetCamera"),
+    Input("reset-mol-camera-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_mol_camera(n_clicks):
+    return n_clicks
+
+@app.callback(
+    Output("reset-graph-camera-button", "n_clicks"),
+    Output("reset-mol-camera-button", "n_clicks"),
+    Input("reset-cameras-button", "n_clicks"),
+    State("reset-graph-camera-button", "n_clicks"),
+    State("reset-mol-camera-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
+    return graph_n_clicks + 1, mol_n_clicks + 1
 
 if __name__ == "__main__":
     app.run(debug=True)

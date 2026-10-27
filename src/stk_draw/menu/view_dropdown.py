@@ -97,7 +97,10 @@ def appearance_dropdown(initial_graph):
 def view_dropdown(initial_graph):
     return dbc.DropdownMenu(
         [
-            dbc.DropdownMenuItem("Reset camera", id="reset-camera-button"),
+            dbc.DropdownMenuItem("Reset topology graph camera", id="reset-graph-camera-button", n_clicks = 0),
+            dbc.DropdownMenuItem("Reset stk molecule camera", id="reset-mol-camera-button", n_clicks = 0),
+            dbc.DropdownMenuItem("Reset cameras", id="reset-cameras-button", n_clicks = 0),
+            dbc.DropdownMenuItem(divider=True),
             appearance_dropdown(initial_graph),
         ],
         id="view-dropdown",
