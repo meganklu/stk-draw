@@ -31,14 +31,14 @@ vertex_colors_modal = dbc.Modal(
         dbc.ModalFooter(
             [
                 dbc.Button(
-                    "Cancel",
-                    id="cancel-vertex-colors-modal",
+                    "Reset",
+                    id="reset-vertex-colors-button",
                     outline=True,
                     n_clicks=0,
                 ),
                 dbc.Button(
-                    "Save and close",
-                    id="close-vertex-colors-modal",
+                    "Save",
+                    id="save-vertex-colors-button",
                     class_name="ms-auto",
                     n_clicks=0,
                 ),
@@ -77,7 +77,7 @@ appearance_dropdown = dbc.DropdownMenu(
         dbc.DropdownMenuItem(divider=True),
         dbc.DropdownMenuItem(
             "Edit vertex type colors",
-            id="open-vertex-colors-modal",
+            id="vertex-colors-modal-button",
             n_clicks=0,
         ),
         vertex_colors_modal,

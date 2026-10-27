@@ -35,7 +35,7 @@ building_block_modal = dbc.Modal(
     ],
     id="building-block-modal",
     size="xl",
-    is_open=True,
+    is_open=False,
 )
 
 building_block_dropdown = dbc.DropdownMenu(

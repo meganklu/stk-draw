@@ -547,35 +547,57 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 
 # Vertex colors
 @callback(
+    Output("vertex-colors-modal-button", "disabled"),
+    Input("graph", "data"),
+)
+def enable_color_modal(graph_data):
+    if graph_data and graph_data["vertex_type_colors"]:
+        return False
+    return True
+
+@callback(
     Output("vertex-colors-modal", "is_open", allow_duplicate=True),
-    Output("vertex-colors-modal-body", "children"),
-    Input("open-vertex-colors-modal", "n_clicks"),
+    Output("vertex-colors-modal-body", "children", allow_duplicate=True),
+    Input("vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
-def open_color_modal(n_open, graph_data):
+def open_color_modal(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return True, vertex_color_selector(graph)
 
 
 @callback(
-    Output("vertex-colors-modal", "is_open", allow_duplicate=True),
-    Input("cancel-vertex-colors-modal", "n_clicks"),
+    Output("vertex-colors-modal-body", "children", allow_duplicate=True),
+    Input("reset-vertex-colors-button", "n_clicks"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def cancel_color_modal(n_clicks):
-    return False
+def reset_color_modal(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    return vertex_color_selector(graph)
 
 
 clientside_callback(
     ClientsideFunction(
         namespace="color", function_name="change_vertex_colors"
     ),
-    Output("vertex-colors-modal", "is_open"),
-    Input("close-vertex-colors-modal", "n_clicks"),
+    Output("graph", "data", allow_duplicate=True),
+    Input("save-vertex-colors-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+
+@callback(
+    Output("save-vertex-colors-button", "n_clicks"),
+    Input("vertex-colors-modal", "is_open"),
+    State("save-vertex-colors-button", "n_clicks"),
+)
+def save_colors_on_exit(is_open, n_clicks):
+    if is_open:
+        return no_update
+    return n_clicks + 1
 
 
 # Rendering
