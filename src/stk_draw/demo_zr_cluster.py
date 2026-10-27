@@ -49,7 +49,7 @@ def initial_graph_dict() -> dict:
     )
     initial_graph.add_vertex(
         [-1 * dy * np.sqrt(3) / 2, -1 * dy / 2, -1 * b],
-        "BiDentateLigandVertex"
+        "BiDentateLigandVertex",
     )
 
     # Zr-Zr

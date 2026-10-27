@@ -1,6 +1,5 @@
 import dash_vtk
 
-from topology_graph.topology_graph import TopologyGraph
 from mesh_states.topology_graph import (
     edges_mesh_state,
     vertices_mesh_state,
@@ -11,10 +10,12 @@ from mesh_states.selection import (
 )
 from menu.interaction_modes import (
     navigate_interaction,
-    manipulate_interaction,
 )
 
-def topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius):
+
+def topology_graph_view(
+    initial_graph, initial_tube_radius, initial_sphere_radius
+):
     return dash_vtk.View(
         id="topology-graph-view",
         pickingModes=["click"],
@@ -27,7 +28,9 @@ def topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radiu
                 children=[
                     dash_vtk.Mesh(
                         id="edges-mesh",
-                        state=edges_mesh_state(initial_graph, initial_tube_radius),
+                        state=edges_mesh_state(
+                            initial_graph, initial_tube_radius
+                        ),
                     )
                 ],
             ),

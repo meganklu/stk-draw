@@ -35,6 +35,7 @@ optimize_dropdown = dbc.DropdownMenu(
     label="Optimize",
 )
 
+
 def type_select(initial_graph):
     return dbc.Select(
         id="type-select",
@@ -42,11 +43,12 @@ def type_select(initial_graph):
         value=initial_graph.type,
     )
 
+
 def vertex_type_select(initial_graph):
     return dbc.Select(
-        id="vertex-type-select",
-        options=vertex_types(initial_graph.type)
+        id="vertex-type-select", options=vertex_types(initial_graph.type)
     )
+
 
 def menu_row(initial_graph):
     return dbc.Row(

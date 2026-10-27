@@ -9,8 +9,6 @@ Functions to generate mesh states for the stk molecule.
 from dash_vtk.utils import to_mesh_state
 
 import pyvista as pv
-import numpy as np
-import stk
 
 from stk_utils.pyvista_info import get_pyvista_atom_info, get_pyvista_bond_info
 
@@ -19,7 +17,9 @@ def bonds_mesh_state(mol, sphere_radius, tube_radius):
     """
     Create mesh state for tubes around the bonds.
     """
-    points, lines, colors = get_pyvista_bond_info(mol, sphere_radius, tube_radius)
+    points, lines, colors = get_pyvista_bond_info(
+        mol, sphere_radius, tube_radius
+    )
     lines = pv.PolyData(
         points,
         lines=lines,

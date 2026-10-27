@@ -11,7 +11,9 @@ export_dropdown = dbc.DropdownMenu(
         dbc.DropdownMenuItem(divider=True),
         dbc.DropdownMenuItem("Graphics", header=True),
         dcc.Download(id="download-graphics"),
-        dbc.DropdownMenuItem("Topology graph (.png)", id="graph-to-png-button"),
+        dbc.DropdownMenuItem(
+            "Topology graph (.png)", id="graph-to-png-button"
+        ),
         dbc.DropdownMenuItem("Molecule (.png)", id="mol-to-png-button"),
     ],
     id="export-dropdown",
@@ -26,7 +28,9 @@ file_dropdown = dbc.DropdownMenu(
         dbc.DropdownMenuItem(divider=True),
         dcc.Upload(
             id="upload-file",
-            children=dbc.DropdownMenuItem("Open topology graph from file", id="open-button"),
+            children=dbc.DropdownMenuItem(
+                "Open topology graph from file", id="open-button"
+            ),
             accept=".json",
         ),
         dbc.DropdownMenuItem(divider=True),

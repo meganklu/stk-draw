@@ -1,5 +1,4 @@
 import dash_vtk
-import stk
 from menu.interaction_modes import navigate_interaction
 from mesh_states.selection import (
     highlight_spheres_mesh_state,
@@ -9,6 +8,7 @@ from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
 )
+
 
 def stk_molecule_view(initial_mol, initial_tube_radius, initial_sphere_radius):
     return dash_vtk.View(
@@ -24,7 +24,11 @@ def stk_molecule_view(initial_mol, initial_tube_radius, initial_sphere_radius):
                 children=[
                     dash_vtk.Mesh(
                         id="bonds-mesh",
-                        state=bonds_mesh_state(initial_mol, initial_sphere_radius, initial_tube_radius),
+                        state=bonds_mesh_state(
+                            initial_mol,
+                            initial_sphere_radius,
+                            initial_tube_radius,
+                        ),
                     )
                 ],
             ),
@@ -34,7 +38,9 @@ def stk_molecule_view(initial_mol, initial_tube_radius, initial_sphere_radius):
                 children=[
                     dash_vtk.Mesh(
                         id="atoms-mesh",
-                        state=atoms_mesh_state(initial_mol, initial_sphere_radius),
+                        state=atoms_mesh_state(
+                            initial_mol, initial_sphere_radius
+                        ),
                     )
                 ],
             ),

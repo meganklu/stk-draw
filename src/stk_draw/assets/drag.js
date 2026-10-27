@@ -1,25 +1,4 @@
 (() => {
-    function getVtkView(id) {
-        const view = document.getElementById(id);
-        if (!view) {
-            return null;
-        }
-        const key = Object.keys(view).find(
-            (k) => k.startsWith("__reactFiber$") || k.startsWith("__reactInternalInstance$")
-        );
-        let fiber = key ? view[key] : null;
-
-        // Walk up to the class component that owns the renderer
-        while (fiber) {
-            const inst = fiber.stateNode;
-            if (inst && inst.renderer && inst.openglRenderWindow) {
-                return inst;
-            }
-            fiber = fiber.return;
-        }
-        return null; 
-    }
-
     function toDisplay(view, e) {
         const rect = view.containerRef.current.getBoundingClientRect();
         const [w, h] = view.openglRenderWindow.getSize();
@@ -103,7 +82,7 @@
                     return;
                 }
 
-                view = getVtkView(viewId);
+                view = window.stk_draw.getVtkView(viewId);
                 if (!view) {
                     return;
                 }
@@ -161,7 +140,7 @@
                 if (suppressClick) {
                     suppressClick = false;
                     e.stopPropagation(); // prevent dash_vtk from seeing click after drag released
-                } 
+                }
             }, true)
 
             return window.dash_clientside.no_update;

@@ -9,9 +9,9 @@ Functions to generate mesh states for the topology graph.
 from dash_vtk.utils import to_mesh_state
 
 import pyvista as pv
-import numpy as np
 
 from mesh_states.empty import EMPTY_MESH_STATE
+
 
 def build_lines(graph):
     """

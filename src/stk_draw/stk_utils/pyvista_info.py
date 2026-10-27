@@ -1,4 +1,3 @@
-from collections import abc
 
 import numpy as np
 
@@ -6,38 +5,41 @@ import stk
 
 # https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm
 CPK_COLOR_SCHEME = {
-    6: [200,200,200], # C
-    8: [240,0,0], # O
-    1: [255,255,255], # H
-    7: [143,143,255], # N
-    16: [255,200,50], # S
-    17: [0,255,0], # Cl
-    5: [0,255,0], # B
-    15: [255,165,0], # P
-    26: [255,165,0], # Fe
-    56: [255,165,0], # Ba
-    11: [0,0,255], # Na
-    12: [34,139,34], # Mg
-    30: [165,42,42], # Zn
-    29: [165,42,42], # Cu
-    28: [165,42,42], # Ni
-    35: [165,42,42], # Br
-    20: [128,128,144], # Ca
-    25: [128,128,144], # Mn
-    13: [128,128,144], # Al
-    22: [128,128,144], # Ti
-    24: [128,128,144], # Cr
-    47: [128,128,144], # Ag
-    9: [218,165,32], # F
-    14: [218,165,32], # Si
-    79: [218,165,32], # Au
-    53: [160,32,240], # I
-    3: [178,34,34], # Li
-    2: [255,192,203] # He
+    6: [200, 200, 200],  # C
+    8: [240, 0, 0],  # O
+    1: [255, 255, 255],  # H
+    7: [143, 143, 255],  # N
+    16: [255, 200, 50],  # S
+    17: [0, 255, 0],  # Cl
+    5: [0, 255, 0],  # B
+    15: [255, 165, 0],  # P
+    26: [255, 165, 0],  # Fe
+    56: [255, 165, 0],  # Ba
+    11: [0, 0, 255],  # Na
+    12: [34, 139, 34],  # Mg
+    30: [165, 42, 42],  # Zn
+    29: [165, 42, 42],  # Cu
+    28: [165, 42, 42],  # Ni
+    35: [165, 42, 42],  # Br
+    20: [128, 128, 144],  # Ca
+    25: [128, 128, 144],  # Mn
+    13: [128, 128, 144],  # Al
+    22: [128, 128, 144],  # Ti
+    24: [128, 128, 144],  # Cr
+    47: [128, 128, 144],  # Ag
+    9: [218, 165, 32],  # F
+    14: [218, 165, 32],  # Si
+    79: [218, 165, 32],  # Au
+    53: [160, 32, 240],  # I
+    3: [178, 34, 34],  # Li
+    2: [255, 192, 203],  # He
 }
-UNKNOWN_COLOR = [255,20,147]
+UNKNOWN_COLOR = [255, 20, 147]
 
-def _extract_mol_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+
+def _extract_mol_info(
+    mol: stk.Molecule,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, colors, and number of lines for a molecule.
     Number of lines for a bond depends on the bond order.
@@ -74,7 +76,10 @@ def _extract_mol_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray, np.nda
         np.array(n_lines, dtype=int),
     )
 
-def _offset_direction(positions: np.ndarray, neighbors: list[list[int]], atom1: int, atom2: int) -> np.ndarray:
+
+def _offset_direction(
+    positions: np.ndarray, neighbors: list[list[int]], atom1: int, atom2: int
+) -> np.ndarray:
     """
     Unit vector perpendicular to bond atom1-atom2 along which the parallel lines are spread.
 
@@ -101,9 +106,14 @@ def _offset_direction(positions: np.ndarray, neighbors: list[list[int]], atom1: 
                 return perp / length
 
     # Neither atom has a usable neighbor (linear or isolated fragments)
-    trial = np.array([1.0, 0.0, 0.0]) if abs(axis[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    trial = (
+        np.array([1.0, 0.0, 0.0])
+        if abs(axis[0]) < 0.9
+        else np.array([0.0, 1.0, 0.0])
+    )
     perp = np.cross(axis, trial)
     return perp / np.linalg.norm(perp)
+
 
 def get_pyvista_atom_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray]:
     """
@@ -115,7 +125,10 @@ def get_pyvista_atom_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray]:
     points, _, colors, _ = _extract_mol_info(mol)
     return points, colors
 
-def get_pyvista_bond_info(mol: stk.Molecule, sphere_radius: float, tube_radius: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+
+def get_pyvista_bond_info(
+    mol: stk.Molecule, sphere_radius: float, tube_radius: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, and colors for bonds split at their midpoints.
     (Each half is colored by the atom it is attached to.)
@@ -138,12 +151,18 @@ def get_pyvista_bond_info(mol: stk.Molecule, sphere_radius: float, tube_radius: 
         neighbors[j].append(i)
     directions = np.zeros((n_bonds, 3))
     for k in np.flatnonzero(n_lines > 1):
-        directions[k] = _offset_direction(positions, neighbors, bond_atom1[k], bond_atom2[k])
+        directions[k] = _offset_direction(
+            positions, neighbors, bond_atom1[k], bond_atom2[k]
+        )
 
     # Map each line back to its bond
-    line_bond = np.repeat(np.arange(n_bonds), n_lines) # Repeat each index as many times as the n_lines
-    first_line = np.cumsum(n_lines) - n_lines # Start of the bond's line
-    index_in_bond = np.arange(len(line_bond)) - first_line[line_bond] # Number each line within the bond
+    line_bond = np.repeat(
+        np.arange(n_bonds), n_lines
+    )  # Repeat each index as many times as the n_lines
+    first_line = np.cumsum(n_lines) - n_lines  # Start of the bond's line
+    index_in_bond = (
+        np.arange(len(line_bond)) - first_line[line_bond]
+    )  # Number each line within the bond
     # Center the lines on the bond axis
     # 1 line -> 0; 2 lines -> -0.5, +0.5; 3 lines -> -1, 0, +1
     factors = index_in_bond - (n_lines[line_bond] - 1) / 2
@@ -166,11 +185,19 @@ def get_pyvista_bond_info(mol: stk.Molecule, sphere_radius: float, tube_radius: 
 
     color1 = atom_colors[atom1]
     color2 = atom_colors[atom2]
-    colors = np.stack([color1, color1, color2, color2], axis=1).reshape(-1, 3).astype(np.uint8)
+    colors = (
+        np.stack([color1, color1, color2, color2], axis=1)
+        .reshape(-1, 3)
+        .astype(np.uint8)
+    )
 
     base = 4 * np.arange(n)
     lines = np.empty((2 * n, 3), dtype=int)
-    lines[0::2] = np.column_stack([np.full(n, 2), base, base + 1])      # first half
-    lines[1::2] = np.column_stack([np.full(n, 2), base + 2, base + 3])  # second half
+    lines[0::2] = np.column_stack(
+        [np.full(n, 2), base, base + 1]
+    )  # first half
+    lines[1::2] = np.column_stack(
+        [np.full(n, 2), base + 2, base + 3]
+    )  # second half
 
     return points, lines, colors

@@ -20,7 +20,6 @@ from dash import (
 from dash.exceptions import PreventUpdate
 import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
-import dash_vtk
 
 from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
@@ -29,9 +28,11 @@ from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
-from utils.colors import rgb_to_hexadecimal
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
-from stk_utils.topology_types import topology_type_options, vertex_classes, vertex_types
+from stk_utils.topology_types import (
+    vertex_classes,
+    vertex_types,
+)
 from stk_utils.custom_topology import CustomTopology
 from mesh_states.topology_graph import (
     edges_mesh_state,
@@ -53,7 +54,7 @@ from menu.interaction_modes import (
 from menu.name_row import name_row
 from menu.menu_row import menu_row
 from menu.view_dropdown import vertex_color_selector
-from menu.alert import notify, loading
+from menu.alert import notify
 import stk
 import stko
 import numpy as np
@@ -64,9 +65,7 @@ import base64
 # from demo_zr_cluster import initial_graph_dict
 
 # GUI setup
-app = Dash(
-    __name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI]
-)
+app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI])
 server = app.server
 
 # TopologyGraph initialization with Zr cluster
@@ -118,7 +117,9 @@ app.layout = dbc.Container(
         dcc.Store(id="tube-radius", data=initial_tube_radius),
         dcc.Store(id="sphere-radius", data=initial_sphere_radius),
         dcc.Store(id="mol", data=mol_to_dict(initial_cage)),
-        dcc.Store(id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]),
+        dcc.Store(
+            id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]
+        ),
         dcc.Store(id="selected-atoms", data=None),
         dcc.Store(id="selected-bond", data=None),
         dcc.Store(id="optimizer", data=None),
@@ -143,13 +144,21 @@ app.layout = dbc.Container(
                     style={"width": "100%", "height": "100%"},
                     children=[
                         dbc.Col(
-                            topology_graph_view(initial_graph, initial_tube_radius, initial_sphere_radius),
-                            width=6
+                            topology_graph_view(
+                                initial_graph,
+                                initial_tube_radius,
+                                initial_sphere_radius,
+                            ),
+                            width=6,
                         ),
                         dbc.Col(
-                            stk_molecule_view(initial_cage, initial_tube_radius * 3, initial_sphere_radius * 3),
-                            width=6
-                        )
+                            stk_molecule_view(
+                                initial_cage,
+                                initial_tube_radius * 3,
+                                initial_sphere_radius * 3,
+                            ),
+                            width=6,
+                        ),
                     ],
                 )
             ],
@@ -171,6 +180,7 @@ app.layout = dbc.Container(
     ],
 )
 
+
 # Topology Graph Callbacks
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -187,7 +197,12 @@ app.layout = dbc.Container(
     prevent_initial_call=True,
 )
 def select_graph(
-    info, select_multiple, graph_data, selected_vertices, selected_edge, selected_type
+    info,
+    select_multiple,
+    graph_data,
+    selected_vertices,
+    selected_edge,
+    selected_type,
 ):
     if not info or "representationId" not in info:
         raise PreventUpdate
@@ -206,7 +221,10 @@ def select_graph(
                 no_update,
                 [vertex_id],
                 None,
-                notify(f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})", "info"),
+                notify(
+                    f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    "info",
+                ),
                 vertex.type,
             )
         if vertex_id in selected_vertices:
@@ -224,7 +242,10 @@ def select_graph(
                 no_update,
                 selected_vertices,
                 None,
-                notify(f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})", "info"),
+                notify(
+                    f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    "info",
+                ),
                 type,
             )
 
@@ -258,7 +279,10 @@ def select_graph(
             no_update,
             None,
             [vertex1_id, vertex2_id],
-            notify(f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)", "info"),
+            notify(
+                f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
+                "info",
+            ),
             "",
         )
 
@@ -280,7 +304,15 @@ def select_graph(
     State("name-input", "readonly"),
     prevent_initial_call=True,
 )
-def delete(n_clicks, n_events, event, graph_data, selected_vertices, selected_edge, name_input):
+def delete(
+    n_clicks,
+    n_events,
+    event,
+    graph_data,
+    selected_vertices,
+    selected_edge,
+    name_input,
+):
     if n_clicks or (event.get("key") == "Backspace" and name_input):
         graph = TopologyGraph.from_dict(graph_data)
         if selected_vertices:
@@ -331,12 +363,17 @@ def enable_delete(selected_vertices, selected_edge):
 def add_vertex(n_clicks, vertex_type, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     next_position = (n_clicks - 1) * 0.05
-    vertex = graph.add_vertex([next_position, next_position, next_position], vertex_type)
+    vertex = graph.add_vertex(
+        [next_position, next_position, next_position], vertex_type
+    )
     x, y, z = vertex.position
     return (
         graph.to_dict(),
         [vertex.id],
-        notify(f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})", "success"),
+        notify(
+            f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            "success",
+        ),
     )
 
 
@@ -437,7 +474,9 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
         origin = {
             "dragId": drag["dragId"],
             "positions": {
-                str(vertex_id): list(map(float, graph.get_vertex(vertex_id).position))
+                str(vertex_id): list(
+                    map(float, graph.get_vertex(vertex_id).position)
+                )
                 for vertex_id in selected_vertices
             },
         }
@@ -454,12 +493,20 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
         position = (np.asarray(start) + total).tolist()
         graph_patch["vertices"][int(vertex_id)]["position"] = position
         x, y, z = position
-        message.append(f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})")
+        message.append(
+            f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})"
+        )
 
     if drag["dragging"]:
         # Only notify once the drag ends
         return (graph_patch, origin, no_update, no_update, no_update)
-    return (graph_patch, origin, None, notify("\n".join(message), "success"), "")
+    return (
+        graph_patch,
+        origin,
+        None,
+        notify("\n".join(message), "success"),
+        "",
+    )
 
 
 @app.callback(
@@ -472,16 +519,18 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
     State("name-input", "value"),
     prevent_initial_call=True,
 )
-def edit_name(
-    button_n_clicks, input_n_submit, input_readonly, name
-):
+def edit_name(button_n_clicks, input_n_submit, input_readonly, name):
     if input_readonly:
         # Clicking button turns on input
         return no_update, False, no_update
     # Change graph name
     graph_patch = Patch()
     graph_patch["name"] = name
-    return graph_patch, True, notify(f"Changed topology graph name to {name}", "success"),
+    return (
+        graph_patch,
+        True,
+        notify(f"Changed topology graph name to {name}", "success"),
+    )
 
 
 @app.callback(
@@ -527,7 +576,7 @@ def open_from_file(contents, filename):
             "",
             None,
         )
-    except Exception as e:
+    except Exception:
         return (
             no_update,
             no_update,
@@ -553,9 +602,11 @@ def save_to_file(n_clicks, graph_data):
     return (
         dict(
             content=json.dumps(graph_data, indent=4),
-            filename=f"{graph.name}.json",
+            filename=f"{graph.name}_graph.json",
         ),
-        notify(f"Saved topology graph to file {graph.name}.json", "success"),
+        notify(
+            f"Saved topology graph to file {graph.name}_graph.json", "success"
+        ),
     )
 
 
@@ -657,9 +708,11 @@ def enable_decrease_sphere_radius(tube_radius, sphere_radius):
     Input("selected-vertices", "data"),
     Input("selected-edge", "data"),
     Input("selected-atoms", "data"),
-    Input("selected-bond", "data")
+    Input("selected-bond", "data"),
 )
-def enable_deselect_button(selected_vertices, selected_edge, selected_atoms, selected_bond):
+def enable_deselect_button(
+    selected_vertices, selected_edge, selected_atoms, selected_bond
+):
     if selected_vertices or selected_edge or selected_atoms or selected_bond:
         return False
     return True
@@ -704,24 +757,27 @@ def toggle_select_multiple_shift(n_events, event):
         return "Disable select multiple"
     return "Enable select multiple"
 
+
 @app.callback(
     Output("vertex-colors-modal", "is_open", allow_duplicate=True),
     Output("vertex-colors-modal-body", "children"),
     Input("open-vertex-colors-modal", "n_clicks"),
     State("graph", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def open_color_modal(n_open, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return True, vertex_color_selector(graph)
 
+
 @app.callback(
     Output("vertex-colors-modal", "is_open", allow_duplicate=True),
     Input("cancel-vertex-colors-modal", "n_clicks"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def cancel_color_modal(n_clicks):
     return False
+
 
 app.clientside_callback(
     ClientsideFunction(namespace="alert", function_name="schedule_close"),
@@ -731,12 +787,15 @@ app.clientside_callback(
 )
 
 app.clientside_callback(
-    ClientsideFunction(namespace="color", function_name="change_vertex_colors"),
+    ClientsideFunction(
+        namespace="color", function_name="change_vertex_colors"
+    ),
     Output("vertex-colors-modal", "is_open"),
     Input("close-vertex-colors-modal", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -758,14 +817,16 @@ def change_type(type):
         notify(f"Graph type changed to {type}", "success"),
     )
 
+
 @app.callback(
     Output("add-vertex-button", "disabled"),
-    Input("vertex-type-select", "value")
+    Input("vertex-type-select", "value"),
 )
 def enable_add_vertex_button(vertex_type):
     if vertex_type == "":
         return True
     return False
+
 
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
@@ -796,6 +857,7 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
     )
     return graph.to_dict(), mapped_selected, notify(message, "success")
 
+
 @app.callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "value", allow_duplicate=True),
@@ -818,18 +880,30 @@ def new_graph(n_clicks):
         "",
         None,
         "",
-        notify("New topology graph created", "success")
+        notify("New topology graph created", "success"),
     )
+
 
 @app.callback(
     Output("save-button", "disabled"),
     Output("graph-to-png-button", "disabled"),
-    Input("graph", "data")
+    Input("graph", "data"),
 )
 def enable_export_graph(graph_data):
     if graph_data["type"] and graph_data["vertices"]:
         return False, False
     return True, True
+
+
+app.clientside_callback(
+    ClientsideFunction(namespace="export", function_name="export_graphics"),
+    Output("graph-to-png-button", "id"),
+    Input("graph-to-png-button", "n_clicks"),
+    State("topology-graph-view", "id"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+
 
 # stk Molecule Callbacks
 @app.callback(
@@ -840,16 +914,20 @@ def enable_export_graph(graph_data):
     Input("building-blocks", "data"),
     Input("optimizer", "data"),
     State("drag-info", "data"),
-    prevent_initial_call=True
+    prevent_initial_call=True,
 )
 def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
-        raise PreventUpdate # only rebuild after vertex dragging is complete
+        raise PreventUpdate  # only rebuild after vertex dragging is complete
 
     building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
     if not graph_data["type"]:
-        return None, notify("Select a topology graph type", "danger"), no_update
+        return (
+            None,
+            notify("Select a topology graph type", "danger"),
+            no_update,
+        )
     if not graph_data["vertices"]:
         return None, notify("Add vertices to the graph", "warning"), no_update
     vertex_mapping = vertex_classes(graph_data["type"])
@@ -863,9 +941,18 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
             )
             for k in graph_data["vertices"]
         ]
-    except KeyError as e:
-        return None, notify(f"Change vertex types for graph type {graph_data["type"]}", "danger"), no_update
-    id_mapping: dict[int, stk.Vertex] = {i.get_id(): i for i in vertex_prototypes}
+    except KeyError:
+        return (
+            None,
+            notify(
+                f"Change vertex types for graph type {graph_data['type']}",
+                "danger",
+            ),
+            no_update,
+        )
+    id_mapping: dict[int, stk.Vertex] = {
+        i.get_id(): i for i in vertex_prototypes
+    }
 
     edge_prototypes = []
     for edge in graph_data["edges"]:
@@ -919,8 +1006,11 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
     except Exception as e:
         return (
             None,
-            notify(f"Unable to build stk molecule: {type(e).__name__}: {e}", "danger"),
-            no_update
+            notify(
+                f"Unable to build stk molecule: {type(e).__name__}: {e}",
+                "danger",
+            ),
+            no_update,
         )
 
     return mol_to_dict(mol), alert, None
@@ -937,9 +1027,7 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
     State("selected-bond", "data"),
     prevent_initial_call=True,
 )
-def select_mol(
-    info, select_multiple, mol_data, selected_atoms, selected_bond
-):
+def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
     if not info or "representationId" not in info:
         raise PreventUpdate
 
@@ -958,18 +1046,27 @@ def select_mol(
             # Deselect
             selected_atoms.remove(atom_id)
             return selected_atoms or None, None, no_update
-        if selected_atoms is None or select_multiple == "Enable select multiple":
+        if (
+            selected_atoms is None
+            or select_multiple == "Enable select multiple"
+        ):
             return (
                 [atom_id],
                 None,
-                notify(f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})", "info"),
+                notify(
+                    f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    "info",
+                ),
             )
         if select_multiple == "Disable select multiple":
             selected_atoms.append(atom_id)
             return (
                 selected_atoms,
                 None,
-                notify(f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})", "info"),
+                notify(
+                    f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    "info",
+                ),
             )
 
     if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
@@ -984,20 +1081,29 @@ def select_mol(
             point, atom_ids, atom_positions, bond_atom_ids
         )
         atom1_id, atom2_id = int(atom1_id), int(atom2_id)
-        if selected_bond == [atom1_id, atom2_id] or selected_bond == [atom2_id, atom1_id]:
+        if selected_bond == [atom1_id, atom2_id] or selected_bond == [
+            atom2_id,
+            atom1_id,
+        ]:
             # Deselect
             return None, None, no_update
-        bond = bonds.get((atom1_id, atom2_id)) or bonds.get((atom2_id, atom1_id))
+        bond = bonds.get((atom1_id, atom2_id)) or bonds.get(
+            (atom2_id, atom1_id)
+        )
         element1 = atoms[atom1_id].__class__.__name__
         element2 = atoms[atom2_id].__class__.__name__
         order = bond.get_order() if bond is not None else "?"
         return (
             None,
             [atom1_id, atom2_id],
-            notify(f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}", "info"),
+            notify(
+                f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}",
+                "info",
+            ),
         )
 
     raise PreventUpdate
+
 
 @app.callback(
     Output("bonds-mesh", "state"),
@@ -1057,14 +1163,13 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
         {"visibility": True},
     )
 
-@app.callback(
-    Output("optimize-dropdown", "disabled"),
-    Input("mol", "data")
-)
+
+@app.callback(Output("optimize-dropdown", "disabled"), Input("mol", "data"))
 def enable_optimize(mol_data):
     if mol_data:
         return False
     return True
+
 
 @app.callback(
     Output("optimizer", "data", allow_duplicate=True),
@@ -1074,6 +1179,7 @@ def enable_optimize(mol_data):
 def set_optimizer_collapser(n_clicks):
     return "collapser"
 
+
 @app.callback(
     Output("optimizer", "data", allow_duplicate=True),
     Input("mchammer-button", "n_clicks"),
@@ -1081,6 +1187,7 @@ def set_optimizer_collapser(n_clicks):
 )
 def set_optimizer_mchammer(n_clicks):
     return "mchammer"
+
 
 @app.callback(
     Output("mol", "data", allow_duplicate=True),
@@ -1094,7 +1201,7 @@ def gfnff_optimization(n_clicks, mol_data):
     gfnff = stko.OptimizerSequence(
         stko.GFNFFTopo(
             version="harmonic2020",
-            charge=6, # TODO: check optimization parameters
+            charge=6,  # TODO: check optimization parameters
             solvent="dmso",
             square_planar=True,
         ),
@@ -1107,19 +1214,23 @@ def gfnff_optimization(n_clicks, mol_data):
     )
     mol_optimized = gfnff.optimize(mol)
     if mol_optimized:
-        return mol_to_dict(mol_optimized), notify("Molecule optimized with GFN-FF", "success")
+        return mol_to_dict(mol_optimized), notify(
+            "Molecule optimized with GFN-FF", "success"
+        )
+
 
 @app.callback(
     Output("to-mol-button", "disabled"),
     Output("to-xyz-button", "disabled"),
     Output("to-pdb-button", "disabled"),
     Output("mol-to-png-button", "disabled"),
-    Input("mol", "data")
+    Input("mol", "data"),
 )
 def enable_export_mol(mol_data):
     if mol_data:
         return False, False, False, False
     return True, True, True, True
+
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
@@ -1135,10 +1246,14 @@ def export_mol(n_clicks, mol_data, graph_data):
     return (
         dict(
             content=writer.to_string(mol),
-            filename=f"{graph_data["name"]}.mol",
+            filename=f"{graph_data['name']}_molecule.mol",
         ),
-        notify(f"Exported stk molecule to file {graph_data["name"]}.mol", "success")
+        notify(
+            f"Exported stk molecule to file {graph_data['name']}_molecule.mol",
+            "success",
+        ),
     )
+
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
@@ -1154,10 +1269,14 @@ def export_xyz(n_clicks, mol_data, graph_data):
     return (
         dict(
             content=writer.to_string(mol),
-            filename=f"{graph_data["name"]}.xyz",
+            filename=f"{graph_data['name']}_molecule.xyz",
         ),
-        notify(f"Exported stk molecule to file {graph_data["name"]}.xyz", "success")
+        notify(
+            f"Exported stk molecule to file {graph_data['name']}_molecule.xyz",
+            "success",
+        ),
     )
+
 
 @app.callback(
     Output("download-mol", "data", allow_duplicate=True),
@@ -1173,10 +1292,23 @@ def export_pdb(n_clicks, mol_data, graph_data):
     return (
         dict(
             content=writer.to_string(mol),
-            filename=f"{graph_data["name"]}.pdb",
+            filename=f"{graph_data['name']}_molecule.pdb",
         ),
-        notify(f"Exported stk molecule to file {graph_data["name"]}.pdb", "success")
+        notify(
+            f"Exported stk molecule to file {graph_data['name']}_molecule.pdb",
+            "success",
+        ),
     )
+
+
+app.clientside_callback(
+    ClientsideFunction(namespace="export", function_name="export_graphics"),
+    Output("mol-to-png-button", "id"),
+    Input("mol-to-png-button", "n_clicks"),
+    State("stk-molecule-view", "id"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
 
 if __name__ == "__main__":
     app.run(debug=True)
