@@ -23,6 +23,7 @@ from dash import (
     ClientsideFunction,
 )
 from dash.exceptions import PreventUpdate
+from stk._internal.topology_graphs.macrocycle import vertices
 
 from utils.graph_selection import (
     closest_vertex,
@@ -61,7 +62,13 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
-    building_blocks = [mol_from_dict(bb) for bb in bb_data]
+    if isinstance(bb_data, dict):
+        building_blocks = {
+            mol_from_dict(bb) : vertices
+            for bb, vertices in bb_data
+        }
+    else:
+        building_blocks = [mol_from_dict(bb) for bb in bb_data]
 
     if not graph_data["type"]:
         return (
@@ -71,6 +78,7 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
         )
     if not graph_data["vertices"]:
         return None, notify("Add vertices to the graph", "warning"), no_update
+
     vertex_mapping = vertex_classes(graph_data["type"])
     try:
         vertex_prototypes = [

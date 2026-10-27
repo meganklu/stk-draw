@@ -3,7 +3,7 @@ App
 =========
 
 
-Plotly Dash app set up, layout, and callback imports.
+Plotly Dash app set up, layout, callback imports, and initialization.
 """
 
 from dash import Dash, html, dcc
@@ -14,6 +14,7 @@ from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 from stk_utils.stk_dict import mol_to_dict
+from components.stores import graph_stores, mol_stores, view_stores
 from components.name_row import name_row
 from components.menu_row import menu_row
 from settings.config import initial_tube_radius, initial_sphere_radius
@@ -50,8 +51,10 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-# TODO: remove this initial_cage
-initial_cage = stk.ConstructedMolecule(
+building_blocks = [bb1, bb2]
+
+# TODO: remove this initial_mol
+initial_mol = stk.ConstructedMolecule(
     topology_graph=stk.cage.M3L6(
         building_blocks=(bb1, bb2),
         # optimizer=stk.MCHammer(),
@@ -63,22 +66,9 @@ app.layout = dbc.Container(
     fluid=True,
     style={"height": "100vh"},
     children=[
-        dcc.Store(id="graph", data=initial_graph.to_dict()),
-        dcc.Store(id="selected-vertices", data=None),
-        dcc.Store(id="selected-edge", data=None),
-        dcc.Store(id="drag-origin", data=None),
-        dcc.Store(
-            id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
-        ),
-        dcc.Store(id="tube-radius", data=initial_tube_radius),
-        dcc.Store(id="sphere-radius", data=initial_sphere_radius),
-        dcc.Store(id="mol", data=mol_to_dict(initial_cage)),
-        dcc.Store(
-            id="building-blocks", data=[mol_to_dict(bb1), mol_to_dict(bb2)]
-        ),
-        dcc.Store(id="selected-atoms", data=None),
-        dcc.Store(id="selected-bond", data=None),
-        dcc.Store(id="optimizer", data=None),
+        graph_stores(initial_graph),
+        mol_stores(initial_mol, building_blocks),
+        view_stores(initial_tube_radius, initial_sphere_radius),
         EventListener(
             id="key-listener",
             events=[
@@ -109,7 +99,7 @@ app.layout = dbc.Container(
                         ),
                         dbc.Col(
                             stk_molecule_view(
-                                initial_cage,
+                                initial_mol,
                                 initial_tube_radius * 3,
                                 initial_sphere_radius * 3,
                             ),
