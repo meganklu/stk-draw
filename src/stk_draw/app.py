@@ -24,14 +24,11 @@ import stk
 import json
 import pathlib
 
-# from demo_zr_cluster import initial_graph_dict
-
 # GUI setup
 app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI])
 server = app.server
 
-# TopologyGraph initialization with Zr cluster
-# initial_graph = TopologyGraph.from_dict(initial_graph_dict())
+# TopologyGraph initialization with 3p6 triangle
 json_file = pathlib.Path(__file__).parent / "3p6_triangle.json"
 with json_file.open("r") as f:
     initial_graph = TopologyGraph.from_dict(json.load(f))
