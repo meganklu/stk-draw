@@ -11,7 +11,7 @@ building_block_modal = dbc.Modal(
             children=[
                 dbc.Select(
                     id="bb-select",
-                    options=["Add building block"],
+                    options=[{"label": "Add building block", "value": "", "disabled": True}],
                 ),
                 building_block_view,
             ]
@@ -19,21 +19,21 @@ building_block_modal = dbc.Modal(
         dbc.ModalFooter(
             [
                 dbc.Button(
-                    "Cancel",
-                    id="cancel-building-blocks-modal",
+                    "Reset",
+                    id="reset-building-blocks-button",
                     outline=True,
                     n_clicks=0,
                 ),
                 dbc.Button(
-                    "Save and close",
-                    id="close-building-blocks-modal",
+                    "Save",
+                    id="save-building-blocks-button",
                     class_name="ms-auto",
                     n_clicks=0,
                 ),
             ]
         ),
     ],
-    id="building-block-modal",
+    id="building-blocks-modal",
     size="xl",
     is_open=False,
 )

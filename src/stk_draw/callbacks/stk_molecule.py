@@ -61,13 +61,15 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
-    if isinstance(bb_data, dict):
-        building_blocks = {
-            mol_from_dict(bb["mol"]) : vertices
-            for bb, vertices in bb_data
-        }
-    else:
-        building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
+    # if isinstance(bb_data, dict):
+    #     building_blocks = {
+    #         mol_from_dict(bb["mol"]) : vertices
+    #         for bb, vertices in bb_data
+    #     }
+    # else:
+    #     building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
+    # TODO: handle specified vertices (may need additional class/function)
+    building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
 
     if not graph_data["type"]:
         return (
