@@ -503,39 +503,42 @@ def name_button_text(readonly):
     Output("type-select", "value", allow_duplicate=True),
     Output("vertex-type-select", "options", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
+    Output("upload-file", "contents"),
     Input("upload-file", "contents"),
-    Input("upload-file", "filename"),
+    State("upload-file", "filename"),
     prevent_initial_call=True,
 )
-def open_from_file(contents, filename): # TODO: reset to allow uploading same file multiple times
-    if contents:
-        content_type, content_string = contents.split(",")
-        graph_data_string = base64.b64decode(content_string)
-        try:
-            graph_data = json.loads(graph_data_string)
-            graph = TopologyGraph.from_dict(graph_data)
-            return (
-                graph.to_dict(),
-                graph.name,
-                None,
-                None,
-                notify(f"Opened topology graph from file {filename}", "success"),
-                graph.type,
-                vertex_types(graph.type),
-                ""
-            )
-        except Exception as e:
-            return (
-                no_update,
-                no_update,
-                no_update,
-                no_update,
-                notify(f"Unable to open file {filename}", "danger"),
-                no_update,
-                no_update,
-                no_update
-            )
-    raise PreventUpdate
+def open_from_file(contents, filename):
+    if not contents:
+        raise PreventUpdate
+    content_type, content_string = contents.split(",")
+    graph_data_string = base64.b64decode(content_string)
+    try:
+        graph_data = json.loads(graph_data_string)
+        graph = TopologyGraph.from_dict(graph_data)
+        return (
+            graph.to_dict(),
+            graph.name,
+            None,
+            None,
+            notify(f"Opened topology graph from file {filename}", "success"),
+            graph.type,
+            vertex_types(graph.type),
+            "",
+            None,
+        )
+    except Exception as e:
+        return (
+            no_update,
+            no_update,
+            no_update,
+            no_update,
+            notify(f"Unable to open file {filename}", "danger"),
+            no_update,
+            no_update,
+            no_update,
+            None,
+        )
 
 
 @app.callback(
