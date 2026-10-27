@@ -24,4 +24,5 @@ def name_row(initial_graph):
         ],
         align="center",
         justify="start",
+        class_name="mb-2",
     )

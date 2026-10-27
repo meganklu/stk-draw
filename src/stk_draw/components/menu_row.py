@@ -3,6 +3,7 @@ import dash_bootstrap_components as dbc
 from stk_utils.topology_types import topology_type_options, vertex_types
 from components.file_dropdown import file_dropdown
 from components.view_dropdown import view_dropdown
+from components.building_blocks import building_block_dropdown
 
 interaction_mode_radios = dbc.RadioItems(
     id="interaction-mode-radios",
@@ -58,7 +59,7 @@ def menu_row(initial_graph):
                 width="auto",
             ),
             dbc.Col(
-                view_dropdown(initial_graph),
+                view_dropdown,
                 width="auto",
             ),
             dbc.Col(
@@ -96,11 +97,25 @@ def menu_row(initial_graph):
                 selection_buttons,
                 width="auto",
             ),
-            dbc.Col(
-                optimize_dropdown,
-                width="auto",
-            ),
         ],
         align="end",
         justify="start",
+        class_name="mb-2",
     )
+
+
+stk_row = dbc.Row(
+    children=[
+        dbc.Col(
+            building_block_dropdown,
+            width="auto",
+        ),
+        dbc.Col(
+            optimize_dropdown,
+            width="auto",
+        ),
+    ],
+    align="end",
+    justify="start",
+    class_name="mb-2",
+)

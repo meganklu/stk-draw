@@ -6,17 +6,16 @@ App
 Plotly Dash app set up, layout, callback imports, and initialization.
 """
 
-from dash import Dash, html, dcc
+from dash import Dash, html
 import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 
 from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
-from stk_utils.stk_dict import mol_to_dict
 from components.stores import graph_stores, mol_stores, view_stores
 from components.name_row import name_row
-from components.menu_row import menu_row
+from components.menu_row import menu_row, stk_row
 from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
@@ -51,7 +50,7 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-building_blocks = [bb1, bb2]
+building_blocks = [{"name": "bb1", "mol": bb1}, {"name": "bb2", "mol": bb2}]
 
 # TODO: remove this initial_mol
 initial_mol = stk.ConstructedMolecule(
@@ -80,8 +79,9 @@ app.layout = dbc.Container(
             [
                 name_row(initial_graph),
                 menu_row(initial_graph),
+                stk_row,
             ],
-            style={"height": "12%"},
+            style={"height": "15%"},
         ),
         html.Div(
             children=[
@@ -108,7 +108,7 @@ app.layout = dbc.Container(
                     ],
                 )
             ],
-            style={"height": "88%"},
+            style={"height": "85%"},
         ),
         html.Div(
             id="alerts",
@@ -116,7 +116,7 @@ app.layout = dbc.Container(
             style={
                 "position": "fixed",
                 "bottom": "25px",
-                "left": "25px",
+                "right": "25px",
                 "zIndex": 1,
                 "display": "flex",
                 "flexDirection": "column",

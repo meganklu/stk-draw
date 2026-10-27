@@ -23,7 +23,6 @@ from dash import (
     ClientsideFunction,
 )
 from dash.exceptions import PreventUpdate
-from stk._internal.topology_graphs.macrocycle import vertices
 
 from utils.graph_selection import (
     closest_vertex,
@@ -64,11 +63,11 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
 
     if isinstance(bb_data, dict):
         building_blocks = {
-            mol_from_dict(bb) : vertices
+            mol_from_dict(bb["mol"]) : vertices
             for bb, vertices in bb_data
         }
     else:
-        building_blocks = [mol_from_dict(bb) for bb in bb_data]
+        building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
 
     if not graph_data["type"]:
         return (

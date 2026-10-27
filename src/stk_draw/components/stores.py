@@ -16,13 +16,17 @@ def graph_stores(initial_graph):
         ]
     )
 
-def mol_stores(initial_mol, building_blocks):
+def mol_stores(initial_mol, initial_building_blocks):
     return html.Div(
         id="mol-stores",
         children=[
             dcc.Store(id="mol", data=mol_to_dict(initial_mol)),
             dcc.Store(
-                id="building-blocks", data=[mol_to_dict(bb) for bb in building_blocks]
+                id="building-blocks",
+                data=[
+                    {"name": bb["name"], "mol": mol_to_dict(bb["mol"])}
+                    for bb in initial_building_blocks
+                ]
             ),
             dcc.Store(id="selected-atoms", data=None),
             dcc.Store(id="selected-bond", data=None),

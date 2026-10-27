@@ -401,9 +401,9 @@ def add_vertex(n_clicks, vertex_type, graph_data):
     Input("vertex-type-select", "value"),
 )
 def enable_add_vertex_button(vertex_type):
-    if vertex_type == "":
-        return True
-    return False
+    if vertex_type:
+        return False
+    return True
 
 
 @callback(
