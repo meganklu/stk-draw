@@ -14,9 +14,9 @@ from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 from stk_utils.stk_dict import mol_to_dict
-from menu.name_row import name_row
-from menu.menu_row import menu_row
-from config import initial_tube_radius, initial_sphere_radius
+from components.name_row import name_row
+from components.menu_row import menu_row
+from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
 import callbacks.view  # noqa: F401

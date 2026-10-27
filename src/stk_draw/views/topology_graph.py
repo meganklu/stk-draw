@@ -8,7 +8,7 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from menu.interaction_modes import (
+from settings.interaction_modes import (
     navigate_interaction,
 )
 

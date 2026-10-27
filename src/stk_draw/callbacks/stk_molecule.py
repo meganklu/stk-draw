@@ -40,7 +40,7 @@ from mesh_states.selection import (
     highlight_tube_mesh_state,
 )
 from mesh_states.empty import EMPTY_MESH_STATE
-from menu.alert import notify
+from components.alert import notify
 import stk
 import stko
 import numpy as np

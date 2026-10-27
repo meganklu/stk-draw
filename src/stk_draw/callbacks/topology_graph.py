@@ -40,12 +40,12 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from menu.interaction_modes import (
+from settings.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
-from menu.view_dropdown import vertex_color_selector
-from menu.alert import notify
+from components.view_dropdown import vertex_color_selector
+from components.alert import notify
 import numpy as np
 import json
 import base64
@@ -197,7 +197,6 @@ def edit_name(button_n_clicks, input_n_submit, input_readonly, name):
     prevent_initial_call=True,
 )
 def input_double_click(event):
-    print(event)
     if event:
         return False
 

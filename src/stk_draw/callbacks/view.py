@@ -23,8 +23,8 @@ from dash import (
     ClientsideFunction,
 )
 
-from menu.alert import notify
-from config import initial_tube_radius, initial_sphere_radius
+from components.alert import notify
+from settings.config import initial_tube_radius, initial_sphere_radius
 
 
 # Tube radius
