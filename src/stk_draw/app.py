@@ -15,7 +15,7 @@ from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 from components.stores import graph_stores, mol_stores, view_stores
 from components.name_row import name_row
-from components.menu_row import menu_row, stk_row
+from components.menu import menu_row1, menu_row2
 from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
@@ -26,7 +26,7 @@ import json
 import pathlib
 
 # GUI setup
-app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.YETI])
+app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.LITERA])
 server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
@@ -82,8 +82,8 @@ app.layout = dbc.Container(
         html.Div(
             [
                 name_row(initial_graph),
-                menu_row(initial_graph),
-                stk_row,
+                menu_row1,
+                menu_row2(initial_graph),
             ],
             style={"height": "15%"},
         ),

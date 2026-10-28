@@ -50,23 +50,37 @@ def vertex_type_select(initial_graph):
         id="vertex-type-select", options=vertex_types(initial_graph.type)
     )
 
+menu_bar = dbc.Nav(
+    [
+        file_dropdown,
+        view_dropdown,
+    ]
+)
 
-def menu_row(initial_graph):
+menu_row1 = dbc.Row(
+    children=[
+        dbc.Col(
+            menu_bar,
+            width="auto",
+        ),
+        dbc.Col(
+            interaction_mode_radios,
+            class_name="radio-group",
+            width="auto",
+        ),
+        dbc.Col(
+            selection_buttons,
+            width="auto",
+        ),
+    ],
+    align="end",
+    justify="start",
+    class_name="mb-2",
+)
+
+def menu_row2(initial_graph):
     return dbc.Row(
         children=[
-            dbc.Col(
-                file_dropdown,
-                width="auto",
-            ),
-            dbc.Col(
-                view_dropdown,
-                width="auto",
-            ),
-            dbc.Col(
-                interaction_mode_radios,
-                class_name="radio-group",
-                width="auto",
-            ),
             dbc.Col(
                 type_select(initial_graph),
                 width="auto",
@@ -86,7 +100,7 @@ def menu_row(initial_graph):
             ),
             dbc.Col(
                 dbc.Button(
-                    "Delete",
+                    "Delete selected",
                     id="delete-button",
                     n_clicks=0,
                     disabled=True,
@@ -94,7 +108,11 @@ def menu_row(initial_graph):
                 width="auto",
             ),
             dbc.Col(
-                selection_buttons,
+                building_block_dropdown,
+                width="auto",
+            ),
+            dbc.Col(
+                optimize_dropdown,
                 width="auto",
             ),
         ],
@@ -102,20 +120,3 @@ def menu_row(initial_graph):
         justify="start",
         class_name="mb-2",
     )
-
-
-stk_row = dbc.Row(
-    children=[
-        dbc.Col(
-            building_block_dropdown,
-            width="auto",
-        ),
-        dbc.Col(
-            optimize_dropdown,
-            width="auto",
-        ),
-    ],
-    align="end",
-    justify="start",
-    class_name="mb-2",
-)

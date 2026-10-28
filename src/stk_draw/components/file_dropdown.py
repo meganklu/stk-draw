@@ -48,4 +48,5 @@ file_dropdown = dbc.DropdownMenu(
     ],
     id="file-dropdown",
     label="File",
+    nav=True,
 )

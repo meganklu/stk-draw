@@ -108,4 +108,5 @@ view_dropdown = dbc.DropdownMenu(
     ],
     id="view-dropdown",
     label="View",
+    nav=True,
 )

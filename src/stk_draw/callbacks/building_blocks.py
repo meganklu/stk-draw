@@ -39,11 +39,7 @@ from mesh_states.empty import EMPTY_MESH_STATE
     prevent_initial_call=True,
 )
 def open_bb_modal(n_clicks, bb_data):
-    options = [
-        {"label": bb["name"], "value": bb["name"]}
-        for bb in bb_data
-    ]
-    options.append({"label": "Add building block", "value": "", "disabled": True})
+    options = [bb["name"] for bb in bb_data]
     if bb_data:
         return (
             True,
