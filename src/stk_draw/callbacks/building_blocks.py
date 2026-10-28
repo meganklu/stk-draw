@@ -213,3 +213,37 @@ def save_edit_bb_on_exit(is_open, n_clicks):
     if is_open:
         return no_update
     return n_clicks + 1
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-button", "n_clicks"),
+    Input("bb-name-input", "n_submit"),
+    State("bb-name-input", "readonly"),
+    State("bb-name-input", "value"),
+    prevent_initial_call=True,
+)
+def edit_bb_name(button_n_clicks, input_n_submit, input_readonly, name):
+    if input_readonly:
+        # Clicking button turns on input
+        return False
+    return True
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-input-listener", "event"),
+    prevent_initial_call=True,
+)
+def bb_name_input_double_click(event):
+    if event:
+        return False
+
+@callback(
+    Output("bb-name-button", "children"),
+    Input("bb-name-input", "readonly"),
+)
+def name_button_text(readonly):
+    if readonly:
+        return "Edit name"
+    return "Save name"

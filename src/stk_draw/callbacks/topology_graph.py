@@ -187,7 +187,7 @@ def edit_name(button_n_clicks, input_n_submit, input_readonly, name):
     Input("name-input-listener", "event"),
     prevent_initial_call=True,
 )
-def input_double_click(event):
+def name_input_double_click(event):
     if event:
         return False
 

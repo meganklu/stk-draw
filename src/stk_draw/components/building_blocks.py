@@ -185,6 +185,7 @@ edit_bb_modal = dbc.Modal(
                             id="jsme-editor",
                             width="100%",
                             height="60vh",
+                            smiles="",
                             eventSmiles="",
                         ),
                     ),
