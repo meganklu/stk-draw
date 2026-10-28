@@ -1,4 +1,6 @@
 import dash_bootstrap_components as dbc
+import dash_bio as dashbio
+from dash_extensions import EventListener
 
 from views.building_blocks import building_block_view
 
@@ -36,6 +38,7 @@ building_blocks_modal = dbc.Modal(
                 dbc.Row(
                     style={"height": "60vh"},
                     justify="center",
+                    class_name="mb-2",
                     children=dbc.Col(
                         dbc.Card(
                             dbc.CardBody(
@@ -49,7 +52,38 @@ building_blocks_modal = dbc.Modal(
                             class_name="h-100",
                         ),
                     ),
-                )
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit building block",
+                                id="edit-bb-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit functional groups",
+                                id="edit-fg-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "New conformer",
+                                id="new-conformer-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                    ],
+                    align="end",
+                    justify="start",
+                    class_name="menu-row gy-2",
+                ),
             ]
         ),
         dbc.ModalFooter(
@@ -71,5 +105,111 @@ building_blocks_modal = dbc.Modal(
     ],
     id="building-blocks-modal",
     size="xl",
+    centered=True,
+    is_open=False,
+)
+
+
+edit_bb_modal = dbc.Modal(
+    [
+        dbc.ModalHeader(dbc.ModalTitle("Edit building block")),
+        dbc.ModalBody(
+            id="edit-bb-modal-body",
+            children=[
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=EventListener(
+                                id="bb-name-input-listener",
+                                events=[{"event": "dblclick", "props": ["target.value", "target.id"]}],
+                                children=dbc.Input(
+                                    id="bb-name-input",
+                                    placeholder="bb",
+                                    value="",
+                                    type="text",
+                                    readonly=True,
+                                    n_submit=0,
+                                ),
+                            ),
+                            width="auto",
+                            style={"flex": "5 0 60vw"},
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit name",
+                                id="bb-name-button",
+                                type="submit",
+                            ),
+                            width="auto",
+                        ),
+                    ],
+                    align="end",
+                    justify="start",
+                    class_name="menu-row mb-2 gy-2",
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=EventListener(
+                                id="bb-smiles-input-listener",
+                                events=[{"event": "dblclick", "props": ["target.value", "target.id"]}],
+                                children=dbc.Input(
+                                    id="bb-smiles-input",
+                                    placeholder="SMILES",
+                                    value="",
+                                    type="text",
+                                    readonly=True,
+                                    n_submit=0,
+                                ),
+                            ),
+                            width="auto",
+                            style={"flex": "5 0 60vw"},
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit SMILES",
+                                id="bb-smiles-button",
+                                type="submit",
+                            ),
+                            width="auto",
+                        ),
+                    ],
+                    align="end",
+                    justify="start",
+                    class_name="menu-row mb-2 gy-2",
+                ),
+                dbc.Row(
+                    justify="center",
+                    children=dbc.Col(
+                        dashbio.Jsme(
+                            id="jsme-editor",
+                            width="100%",
+                            height="60vh",
+                            eventSmiles="",
+                        ),
+                    ),
+                )
+            ]
+        ),
+        dbc.ModalFooter(
+            [
+                dbc.Button(
+                    "Reset",
+                    id="reset-edit-bb-button",
+                    outline=True,
+                    n_clicks=0,
+                ),
+                dbc.Button(
+                    "Save",
+                    id="save-edit-bb-button",
+                    class_name="ms-auto",
+                    n_clicks=0,
+                ),
+            ]
+        ),
+    ],
+    id="edit-bb-modal",
+    size="xl",
+    centered=True,
     is_open=False,
 )

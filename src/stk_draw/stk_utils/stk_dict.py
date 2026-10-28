@@ -1,5 +1,6 @@
 import stk
 import atomlite
+from rdkit import Chem
 
 
 def mol_to_dict(mol: stk.Molecule) -> dict:
@@ -56,3 +57,18 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
         )
     else:
         return mol
+
+
+def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
+    """
+    Get an stk BuildingBlock from SMILES.
+    """
+    return stk.BuildingBlock(smiles=smiles)
+
+
+def smiles_from_dict(data: dict) -> str:
+    """
+    Get SMILES from a dictionary.
+    """
+    rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
+    return Chem.MolToSmiles(rdkit_molecule)

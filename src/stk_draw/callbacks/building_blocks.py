@@ -22,7 +22,12 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 
-from stk_utils.stk_dict import mol_to_dict, mol_from_dict
+from stk_utils.stk_dict import (
+    mol_to_dict,
+    mol_from_dict,
+    smiles_to_mol,
+    smiles_from_dict
+)
 from stk_utils.building_blocks import get_bb_data
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
@@ -35,7 +40,7 @@ from mesh_states.empty import EMPTY_MESH_STATE
     Input("edit-bbs-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_bb_modal(n_clicks):
+def open_bbs_modal(n_clicks):
     return True
 
 
@@ -46,7 +51,8 @@ def open_bb_modal(n_clicks):
 )
 def change_bb_options(bb_data):
     if bb_data:
-        return [bb["name"] for bb in bb_data], [bb["name"] for bb in bb_data]
+        options = [bb["name"] for bb in bb_data]
+        return options, options
     return [], []
 
 
@@ -71,14 +77,15 @@ def sync_bb_select(modal_selected, menu_selected):
     Input("sphere-radius", "data"),
     State("building-blocks", "data"),
 )
-def render_bb(bb_name, tube_radius, sphere_radius, bb_data):
-    if bb_name:
-        bb = mol_from_dict(get_bb_data(bb_data, bb_name)["mol"])
+def render_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+    if selected_bb:
+        bb = mol_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
         return (
             bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
             atoms_mesh_state(bb, sphere_radius * 3),
         )
     return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+
 
 @callback(
     Output("building-block-view", "triggerResetCamera"),
@@ -100,3 +107,65 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
     if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
         return "danger"
     return "primary"
+
+
+@callback(
+    Output("edit-bb-button", "disabled"),
+    Output("edit-fg-button", "disabled"),
+    Output("new-conformer-button", "disabled"),
+    Input("selected-bb", "data"),
+)
+def enable_edit_bb_buttons(selected):
+    if selected:
+        return False, False, False
+    return True, True, True
+
+
+@callback(
+    Output("edit-bb-modal", "is_open", allow_duplicate=True),
+    Input("edit-bb-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_edit_bb_modal(n_clicks):
+    return True
+
+
+@callback(
+    Output("bb-name-input", "value"),
+    Input("selected-bb", "data")
+)
+def rename(selected_bb):
+    return selected_bb
+
+
+@callback(
+    Output("selected-smiles", "data", allow_duplicate=True),
+    Output("bb-smiles-input", "value"),
+    Output("jsme-editor", "smiles"),
+    Output("jsme-editor", "eventSmiles"),
+    Input("selected-smiles", "data"),
+    Input("bb-smiles-input", "value"),
+    Input("jsme-editor", "eventSmiles"),
+    prevent_initial_call=True,
+)
+def sync_smiles(selected, input, editor):
+    if ctx.triggered_id == "selected-smiles":
+        smiles = selected
+    elif ctx.triggered_id == "bb-smiles-input":
+        smiles = input
+    else:
+        smiles = editor
+    return smiles, smiles, smiles, smiles
+
+
+@callback(
+    Output("selected-smiles", "data", allow_duplicate=True),
+    Input("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def set_selected_smiles(selected_bb, bb_data):
+    if selected_bb:
+        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
+        return smiles
+    return ""
