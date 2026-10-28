@@ -76,7 +76,7 @@ app.layout = html.Div([
         children=[],
         style={
             "position": "fixed",
-            "bottom": "25px",
+            "top": "25px",
             "right": "25px",
             "zIndex": 1,
             "display": "flex",
@@ -89,21 +89,9 @@ app.layout = html.Div([
         style={"height": "100vh"},
         children=[
             name_row,
+            view_menu,
             dbc.Row(
                 [
-                    dbc.Col(
-                        [
-                            view_menu,
-                            dbc.Card(
-                                dbc.CardBody(
-                                    graph_menu
-                                ),
-                                outline=True,
-                                color="primary",
-                            ),
-                        ],
-                        width=6,
-                    ),
                     dbc.Col(
                         [
                             dbc.Card(
@@ -114,31 +102,24 @@ app.layout = html.Div([
                                 color="primary",
                                 class_name="mb-2"
                             ),
-                            dbc.Card(
-                                dbc.CardBody(
-                                    mol_menu
-                                ),
-                                outline=True,
-                                color="primary",
-                            ),
                         ],
-                        width=6,
                     ),
                 ],
                 class_name="mb-2",
-                align="end",
             ),
             dbc.Row(
                 id="view-container",
                 style={"height": "75vh"},
                 justify="center",
+                class_name="gy-2",
                 children=[
                     dbc.Col(
                         dbc.Card(
                             [
-                                # dbc.CardHeader(
-                                #     graph_menu
-                                # ),
+                                dbc.CardHeader(
+                                    graph_menu,
+                                    class_name="menu-card-header"
+                                ),
                                 dbc.CardBody(
                                     [topology_graph_view],
                                     style={"minHeight": 0},
@@ -148,14 +129,16 @@ app.layout = html.Div([
                             class_name="h-100",
                             outline=True,
                         ),
-                        width=6,
+                        md=6,
+                        xs=12,
                     ),
                     dbc.Col(
                         dbc.Card(
                             [
-                                # dbc.CardHeader(
-                                #     mol_menu
-                                # ),
+                                dbc.CardHeader(
+                                    mol_menu,
+                                    class_name="menu-card-header"
+                                ),
                                 dbc.CardBody(
                                     [stk_molecule_view],
                                     style={"minHeight": 0},
@@ -165,7 +148,8 @@ app.layout = html.Div([
                             class_name="h-100",
                             outline=True,
                         ),
-                        width=6,
+                        md=6,
+                        xs=12,
                     ),
                 ],
             ),

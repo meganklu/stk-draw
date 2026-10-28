@@ -17,6 +17,8 @@ building_blocks_modal = dbc.Modal(
                                 id="bb-select",
                                 options=[],
                             ),
+                            width="auto",
+                            style={"flex": "5 0 60vw"},
                         ),
                         dbc.Col(
                             dbc.Button(
@@ -24,11 +26,12 @@ building_blocks_modal = dbc.Modal(
                                 id="add-bb-button",
                                 n_clicks=0,
                             ),
+                            width="auto",
                         ),
                     ],
                     align="end",
                     justify="start",
-                    class_name="mb-2",
+                    class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
                     style={"height": "60vh"},

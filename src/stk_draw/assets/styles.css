@@ -45,3 +45,28 @@
   background-color: var(--bs-dropdown-link-hover-bg);
   box-shadow: none;
 }
+
+.menu-card-header {
+    background-color: var(--bs-body-bg);
+    border-bottom-color: inherit;
+}
+
+/* grow menu controls (except the title label) to fill each wrapped line */
+.menu-row > .col-auto:not(:first-child) {
+    flex: 1 0 auto;
+}
+
+.menu-row > .col-auto > .form-select,
+.menu-row > .col-auto > .btn,
+.menu-row > .col-auto > .btn-group,
+.menu-row > .col-auto > .dropdown > .btn {
+    width: 100%;
+}
+
+.menu-row .btn-group > .form-check {
+    flex: 1 1 0;
+}
+
+.menu-row .btn-group > .form-check > .btn {
+    width: 100%;
+}

@@ -7,7 +7,8 @@ Callbacks for editing and rendering the topology graph.
 
 Sections:
     - File
-    - Name and type
+    - Name
+    - Type
     - Selection
     - Editing
     - Vertex colors
@@ -148,7 +149,7 @@ clientside_callback(
 )
 
 
-# Name and type
+# Name
 @callback(
     Output("name-input", "value"),
     Input("graph", "data"),
@@ -200,14 +201,21 @@ def name_button_text(readonly):
     return "Save name"
 
 
+# Type
 @callback(
     Output("type-select", "value"),
     Output("vertex-type-select", "options", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("graph", "data"),
+    State("type-select", "value"),
+    State("selected-vertices", "data"),
     prevent_initial_call=True,
 )
-def set_type(graph_data):
+def set_type(graph_data, current_type, selected_vertices):
+    if graph_data["type"] == current_type:
+        if selected_vertices:
+            raise PreventUpdate
+        return no_update, no_update, ""
     return (
         graph_data["type"],
         vertex_types(graph_data["type"]),

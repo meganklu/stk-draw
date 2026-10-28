@@ -92,6 +92,7 @@ graph_menu = dbc.Row(
         dbc.Col(
             vertex_type_select,
             width="auto",
+            style={"flex": "1 0 16rem", "minWidth": 0}, # prevent changing width depending on graph type
         ),
         dbc.Col(
             dbc.Button(
@@ -126,7 +127,7 @@ graph_menu = dbc.Row(
     ],
     align="center",
     justify="start",
-    # class_name="mb-2",
+    class_name="menu-row gy-2",
 )
 
 
@@ -163,7 +164,7 @@ bb_menu = dbc.Row(
     ],
     align="center",
     justify="start",
-    # class_name="mb-2",
+    class_name="menu-row gy-2",
 )
 
 mol_menu = dbc.Row(
@@ -179,5 +180,5 @@ mol_menu = dbc.Row(
     ],
     align="center",
     justify="start",
-    # class_name="mb-2",
+    class_name="menu-row gy-2",
 )
