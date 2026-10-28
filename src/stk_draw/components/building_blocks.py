@@ -129,17 +129,26 @@ edit_bb_modal = dbc.Modal(
                                     type="text",
                                     readonly=True,
                                     n_submit=0,
+                                    n_blur=0,
                                 ),
                             ),
                             width="auto",
                             style={"flex": "5 0 60vw"},
                         ),
                         dbc.Col(
-                            dbc.Button(
-                                "Edit name",
-                                id="bb-name-button",
-                                type="submit",
-                            ),
+                            children=[
+                                dbc.Button(
+                                    "Edit name",
+                                    id="bb-name-button",
+                                    type="submit",
+                                ),
+                                dbc.Button(
+                                    "Save name",
+                                    id="bb-name-save-button",
+                                    type="submit",
+                                    style={"display": "none"},
+                                ),
+                            ],
                             width="auto",
                         ),
                     ],
@@ -160,17 +169,26 @@ edit_bb_modal = dbc.Modal(
                                     type="text",
                                     readonly=True,
                                     n_submit=0,
+                                    n_blur=0,
                                 ),
                             ),
                             width="auto",
                             style={"flex": "5 0 60vw"},
                         ),
                         dbc.Col(
-                            dbc.Button(
-                                "Edit SMILES",
-                                id="bb-smiles-button",
-                                type="submit",
-                            ),
+                            children=[
+                                dbc.Button(
+                                    "Edit SMILES",
+                                    id="bb-smiles-button",
+                                    type="submit",
+                                ),
+                                dbc.Button(
+                                    "Save SMILES",
+                                    id="bb-smiles-save-button",
+                                    type="submit",
+                                    style={"display": "none"},
+                                ),
+                            ],
                             width="auto",
                         ),
                     ],

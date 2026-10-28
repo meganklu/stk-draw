@@ -159,19 +159,29 @@ def rename(graph_data):
 
 
 @callback(
+    Output("name-input", "readonly", allow_duplicate=True),
+    Input("name-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def edit_name(n_clicks):
+    return False
+
+
+@callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "readonly", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
-    Input("name-button", "n_clicks"),
+    Input("name-save-button", "n_clicks"),
     Input("name-input", "n_submit"),
+    Input("name-input", "n_blur"),
     State("name-input", "readonly"),
     State("name-input", "value"),
     prevent_initial_call=True,
 )
-def edit_name(button_n_clicks, input_n_submit, input_readonly, name):
+def save_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly, name):
     if input_readonly:
-        # Clicking button turns on input
-        return no_update, False, no_update
+        # Already saved, e.g. blur from clicking the save button
+        raise PreventUpdate
     # Change graph name
     graph_patch = Patch()
     graph_patch["name"] = name
@@ -192,13 +202,14 @@ def name_input_double_click(event):
         return False
 
 @callback(
-    Output("name-button", "children"),
+    Output("name-button", "style"),
+    Output("name-save-button", "style"),
     Input("name-input", "readonly"),
 )
-def name_button_text(readonly):
+def name_buttons(readonly):
     if readonly:
-        return "Edit name"
-    return "Save name"
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
 
 
 # Type

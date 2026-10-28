@@ -16,10 +16,21 @@ name_row = dbc.Row(
                     size="lg",
                     readonly=True,
                     n_submit=0,
+                    n_blur=0,
                 ),
             ),
         ),
-        dbc.Col(dbc.Button("Edit name", id="name-button", type="submit")),
+        dbc.Col(
+            children=[
+                dbc.Button("Edit name", id="name-button", type="submit"),
+                dbc.Button(
+                    "Save name",
+                    id="name-save-button",
+                    type="submit",
+                    style={"display": "none"},
+                ),
+            ]
+        ),
     ],
     align="center",
     justify="start",

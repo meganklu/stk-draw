@@ -218,15 +218,24 @@ def save_edit_bb_on_exit(is_open, n_clicks):
 @callback(
     Output("bb-name-input", "readonly", allow_duplicate=True),
     Input("bb-name-button", "n_clicks"),
-    Input("bb-name-input", "n_submit"),
-    State("bb-name-input", "readonly"),
-    State("bb-name-input", "value"),
     prevent_initial_call=True,
 )
-def edit_bb_name(button_n_clicks, input_n_submit, input_readonly, name):
+def edit_bb_name(n_clicks):
+    return False
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-save-button", "n_clicks"),
+    Input("bb-name-input", "n_submit"),
+    Input("bb-name-input", "n_blur"),
+    State("bb-name-input", "readonly"),
+    prevent_initial_call=True,
+)
+def save_bb_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
     if input_readonly:
-        # Clicking button turns on input
-        return False
+        # Already saved, e.g. blur from clicking the save button
+        raise PreventUpdate
     return True
 
 
@@ -240,10 +249,55 @@ def bb_name_input_double_click(event):
         return False
 
 @callback(
-    Output("bb-name-button", "children"),
+    Output("bb-name-button", "style"),
+    Output("bb-name-save-button", "style"),
     Input("bb-name-input", "readonly"),
 )
-def name_button_text(readonly):
+def bb_name_buttons(readonly):
     if readonly:
-        return "Edit name"
-    return "Save name"
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def edit_bb_smiles(n_clicks):
+    return False
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-save-button", "n_clicks"),
+    Input("bb-smiles-input", "n_submit"),
+    Input("bb-smiles-input", "n_blur"),
+    State("bb-smiles-input", "readonly"),
+    prevent_initial_call=True,
+)
+def save_bb_smiles(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
+    if input_readonly:
+        # Already saved, e.g. blur from clicking the save button
+        raise PreventUpdate
+    return True
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-input-listener", "event"),
+    prevent_initial_call=True,
+)
+def bb_smiles_input_double_click(event):
+    if event:
+        return False
+
+@callback(
+    Output("bb-smiles-button", "style"),
+    Output("bb-smiles-save-button", "style"),
+    Input("bb-smiles-input", "readonly"),
+)
+def bb_smiles_buttons(readonly):
+    if readonly:
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
