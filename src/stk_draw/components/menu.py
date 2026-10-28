@@ -126,7 +126,7 @@ graph_menu = dbc.Row(
     ],
     align="center",
     justify="start",
-    class_name="mb-2",
+    # class_name="mb-2",
 )
 
 
@@ -179,5 +179,5 @@ mol_menu = dbc.Row(
     ],
     align="center",
     justify="start",
-    class_name="mb-2",
+    # class_name="mb-2",
 )

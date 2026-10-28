@@ -31,7 +31,7 @@ building_blocks_modal = dbc.Modal(
                     class_name="mb-2",
                 ),
                 dbc.Row(
-                    style={"width": "100%", "height": "60vh"},
+                    style={"height": "60vh"},
                     justify="center",
                     children=dbc.Col(
                         dbc.Card(

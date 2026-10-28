@@ -103,8 +103,34 @@ app.layout = html.Div([
                 class_name="mb-2",
             ),
             dbc.Row(
+                [
+                    dbc.Col(
+                        dbc.Card(
+                            dbc.CardBody(
+                                graph_menu
+                            ),
+                            outline=True,
+                            color="primary",
+                        ),
+                        width=6,
+                    ),
+                    dbc.Col(
+                        dbc.Card(
+                            dbc.CardBody(
+                                mol_menu
+                            ),
+                            outline=True,
+                            color="primary",
+                        ),
+                        width=6,
+                    ),
+                ],
+                class_name="mb-2",
+
+            ),
+            dbc.Row(
                 id="view-container",
-                style={"width": "100%", "height": "75vh"},
+                style={"height": "75vh"},
                 justify="center",
                 children=[
                     dbc.Col(
@@ -114,7 +140,7 @@ app.layout = html.Div([
                                 #     graph_menu
                                 # ),
                                 dbc.CardBody(
-                                    [graph_menu, topology_graph_view],
+                                    [topology_graph_view],
                                     style={"minHeight": 0},
                                 ),
                             ],
@@ -131,7 +157,7 @@ app.layout = html.Div([
                                 #     mol_menu
                                 # ),
                                 dbc.CardBody(
-                                    [mol_menu, stk_molecule_view],
+                                    [stk_molecule_view],
                                     style={"minHeight": 0},
                                 ),
                             ],
