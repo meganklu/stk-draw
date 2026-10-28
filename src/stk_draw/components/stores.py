@@ -1,12 +1,11 @@
 from dash import html, dcc
 
-from stk_utils.stk_dict import mol_to_dict # TODO: remove once get rid of initial_mol
 
-def graph_stores(initial_graph):
+def graph_stores(initial_graph_data):
     return html.Div(
         id="graph-stores",
         children=[
-            dcc.Store(id="graph", data=initial_graph.to_dict()),
+            dcc.Store(id="graph", data=initial_graph_data),
             dcc.Store(id="selected-vertices", data=None),
             dcc.Store(id="selected-edge", data=None),
             dcc.Store(id="drag-origin", data=None),
@@ -16,17 +15,14 @@ def graph_stores(initial_graph):
         ]
     )
 
-def mol_stores(initial_mol, initial_building_blocks):
+def mol_stores(initial_bb_data):
     return html.Div(
         id="mol-stores",
         children=[
-            dcc.Store(id="mol", data=mol_to_dict(initial_mol)),
+            dcc.Store(id="mol", data=None),
             dcc.Store(
                 id="building-blocks",
-                data=[
-                    {**bb, "mol": mol_to_dict(bb["mol"])}
-                    for bb in initial_building_blocks
-                ]
+                data=initial_bb_data
             ),
             dcc.Store(id="selected-atoms", data=None),
             dcc.Store(id="selected-bond", data=None),

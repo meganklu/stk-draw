@@ -1,6 +1,6 @@
 import dash_bootstrap_components as dbc
 
-from stk_utils.topology_types import topology_type_options, vertex_types
+from stk_utils.topology_types import topology_type_options
 from components.file_dropdown import file_dropdown
 from components.view_dropdown import view_dropdown
 from components.building_blocks import building_blocks_modal
@@ -37,18 +37,18 @@ optimize_dropdown = dbc.DropdownMenu(
 )
 
 
-def type_select(initial_graph):
-    return dbc.Select(
-        id="type-select",
-        options=topology_type_options(),
-        value=initial_graph.type,
-    )
+type_select = dbc.Select(
+    id="type-select",
+    options=topology_type_options(),
+    value="",
+)
 
 
-def vertex_type_select(initial_graph):
-    return dbc.Select(
-        id="vertex-type-select", options=vertex_types(initial_graph.type)
-    )
+vertex_type_select = dbc.Select(
+    id="vertex-type-select",
+    options=[],
+    value="",
+)
 
 menu_bar = dbc.Nav(
     [
@@ -78,56 +78,55 @@ view_menu_row = dbc.Row(
     class_name="mb-2",
 )
 
-def graph_menu_row(initial_graph):
-    return dbc.Row(
-        children=[
-            dbc.Col(
-                "Topology graph",
-                width="auto",
+graph_menu_row = dbc.Row(
+    children=[
+        dbc.Col(
+            "Topology graph",
+            width="auto",
+        ),
+        dbc.Col(
+            type_select,
+            width="auto",
+        ),
+        dbc.Col(
+            vertex_type_select,
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Add vertex",
+                id="add-vertex-button",
+                n_clicks=0,
+                disabled=True,
             ),
-            dbc.Col(
-                type_select(initial_graph),
-                width="auto",
+            id="add-vertex-button-wrapper",
+            width="auto",
+        ),
+        dbc.Tooltip(
+            "Select a vertex type",
+            id="add-vertex-tooltip",
+            target="add-vertex-button-wrapper",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Delete",
+                id="delete-button",
+                n_clicks=0,
+                disabled=True,
             ),
-            dbc.Col(
-                vertex_type_select(initial_graph),
-                width="auto",
-            ),
-            dbc.Col(
-                dbc.Button(
-                    "Add vertex",
-                    id="add-vertex-button",
-                    n_clicks=0,
-                    disabled=True,
-                ),
-                id="add-vertex-button-wrapper",
-                width="auto",
-            ),
-            dbc.Tooltip(
-                "Select a vertex type",
-                id="add-vertex-tooltip",
-                target="add-vertex-button-wrapper",
-            ),
-            dbc.Col(
-                dbc.Button(
-                    "Delete",
-                    id="delete-button",
-                    n_clicks=0,
-                    disabled=True,
-                ),
-                id="delete-button-wrapper",
-                width="auto",
-            ),
-            dbc.Tooltip(
-                "Select vertices or edges to delete",
-                id="delete-tooltip",
-                target="delete-button-wrapper",
-            ),
-        ],
-        align="center",
-        justify="start",
-        class_name="mb-2",
-    )
+            id="delete-button-wrapper",
+            width="auto",
+        ),
+        dbc.Tooltip(
+            "Select vertices or edges to delete",
+            id="delete-tooltip",
+            target="delete-button-wrapper",
+        ),
+    ],
+    align="center",
+    justify="start",
+    class_name="mb-2",
+)
 
 
 bb_menu_row = dbc.Row(

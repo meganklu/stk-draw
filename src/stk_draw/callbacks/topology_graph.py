@@ -54,12 +54,8 @@ import base64
 # File
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("name-input", "value", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
-    Output("type-select", "value", allow_duplicate=True),
-    Output("vertex-type-select", "options", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Input("new-button", "n_clicks"),
     prevent_initial_call=True,
@@ -68,25 +64,17 @@ def new_graph(n_clicks):
     graph = TopologyGraph("")
     return (
         graph.to_dict(),
-        graph.name,
         None,
         None,
-        "",
-        None,
-        "",
         notify("New topology graph created", "success"),
     )
 
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("name-input", "value", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
-    Output("type-select", "value", allow_duplicate=True),
-    Output("vertex-type-select", "options", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
     Output("upload-file", "contents"),
     Input("upload-file", "contents"),
     State("upload-file", "filename"),
@@ -102,13 +90,9 @@ def open_from_file(contents, filename):
         graph = TopologyGraph.from_dict(graph_data)
         return (
             graph.to_dict(),
-            graph.name,
             None,
             None,
             notify(f"Opened topology graph from file {filename}", "success"),
-            graph.type,
-            vertex_types(graph.type),
-            "",
             None,
         )
     except Exception:
@@ -116,11 +100,7 @@ def open_from_file(contents, filename):
             no_update,
             no_update,
             no_update,
-            no_update,
             notify(f"Unable to open file {filename}", "danger"),
-            no_update,
-            no_update,
-            no_update,
             None,
         )
 
@@ -168,6 +148,14 @@ clientside_callback(
 
 # Name and type
 @callback(
+    Output("name-input", "value"),
+    Input("graph", "data"),
+)
+def rename(graph_data):
+    return graph_data["name"]
+
+
+@callback(
     Output("graph", "data", allow_duplicate=True),
     Output("name-input", "readonly", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
@@ -208,6 +196,21 @@ def name_button_text(readonly):
     if readonly:
         return "Edit name"
     return "Save name"
+
+
+@callback(
+    Output("type-select", "value"),
+    Output("vertex-type-select", "options", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
+    Input("graph", "data"),
+    prevent_initial_call=True,
+)
+def set_type(graph_data):
+    return (
+        graph_data["type"],
+        vertex_types(graph_data["type"]),
+        "",
+    )
 
 
 @callback(

@@ -13,6 +13,7 @@ from dash_extensions import EventListener
 from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
+from stk_utils.stk_dict import mol_to_dict
 from components.stores import graph_stores, mol_stores, view_stores
 from components.name_row import name_row
 from components.menu import view_menu_row, graph_menu_row, bb_menu_row, mol_menu_row
@@ -32,8 +33,9 @@ server = app.server
 # TopologyGraph initialization with 3p6 triangle
 json_file = pathlib.Path(__file__).parent / "3p6_triangle.json"
 with json_file.open("r") as f:
-    initial_graph = TopologyGraph.from_dict(json.load(f))
+    initial_graph_data = json.load(f)
 
+# Building block initialization
 bb1 = stk.BuildingBlock(
     smiles="[Pd+2]",
     functional_groups=(stk.SingleAtom(stk.Pd(0, charge=2)) for i in range(4)),
@@ -51,26 +53,19 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-initial_bbs = [
-    {"name": "bb1", "mol": bb1, "vertices": None},
-    {"name": "bb2", "mol": bb2, "vertices": None}
+initial_bb_data = [
+    {"name": "bb1", "mol": mol_to_dict(bb1), "vertices": None},
+    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": None}
 ]
 
-# TODO: remove this initial_mol
-initial_mol = stk.ConstructedMolecule(
-    topology_graph=stk.cage.M3L6(
-        building_blocks=(bb1, bb2),
-        # optimizer=stk.MCHammer(),
-    ),
-)
 
 # App Layout
 app.layout = dbc.Container(
     fluid=True,
     style={"height": "100vh"},
     children=[
-        graph_stores(initial_graph),
-        mol_stores(initial_mol, initial_bbs),
+        graph_stores(initial_graph_data),
+        mol_stores(initial_bb_data),
         view_stores(initial_tube_radius, initial_sphere_radius),
         EventListener(
             id="key-listener",
@@ -79,9 +74,9 @@ app.layout = dbc.Container(
                 {"event": "keyup", "props": ["type", "key"]},
             ],
         ),
-        name_row(initial_graph),
+        name_row,
         view_menu_row,
-        graph_menu_row(initial_graph),
+        graph_menu_row,
         bb_menu_row,
         mol_menu_row,
         dbc.Row(
