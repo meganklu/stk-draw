@@ -116,6 +116,7 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 
 
 @callback(
+    Output("delete-bb-button", "disabled"),
     Output("edit-bb-button", "disabled"),
     Output("edit-fg-button", "disabled"),
     Output("new-conformer-button", "disabled"),
@@ -123,8 +124,8 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 )
 def enable_edit_bb_buttons(selected):
     if selected:
-        return False, False, False
-    return True, True, True
+        return False, False, False, False
+    return True, True, True, True
 
 
 @callback(
@@ -197,7 +198,7 @@ def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
     prevent_initial_call=True,
 )
 def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
-    if not selected_bb or not name:
+    if not name:
         raise PreventUpdate
     names = [bb["name"] for bb in bb_data]
     if name != selected_bb and name in names:
@@ -338,3 +339,19 @@ def add_new_bb(n_clicks, bb_data):
 )
 def menu_add_new_bb(menu_n_clicks, n_clicks):
     return True, n_clicks + 1
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("delete-bb-button", "n_clicks"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def delete_bb(n_clicks, selected_bb, bb_data):
+    names = [bb["name"] for bb in bb_data]
+    i = names.index(selected_bb)
+    bb_patch = Patch()
+    del bb_patch[i]
+    return bb_patch, ""
