@@ -20,7 +20,7 @@ building_blocks_modal = dbc.Modal(
                                 options=[],
                             ),
                             width="auto",
-                            style={"flex": "5 0 60vw"},
+                            style={"flex": "5 0 30vw"},
                         ),
                         dbc.Col(
                             dbc.Button(
@@ -30,8 +30,16 @@ building_blocks_modal = dbc.Modal(
                             ),
                             width="auto",
                         ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Delete building block",
+                                id="delete-bb-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
                     ],
-                    align="end",
+                    align="center",
                     justify="start",
                     class_name="menu-row mb-2 gy-2",
                 ),

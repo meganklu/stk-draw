@@ -28,7 +28,7 @@ from stk_utils.stk_dict import (
     smiles_to_mol,
     smiles_from_dict
 )
-from stk_utils.building_blocks import get_bb_data
+from stk_utils.building_blocks import get_bb_data, unique_bb_name
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -60,12 +60,16 @@ def change_bb_options(bb_data):
     Output("selected-bb", "data", allow_duplicate=True),
     Output("bb-select", "value"),
     Output("menu-bb-select", "value"),
+    Input("selected-bb", "data"),
     Input("bb-select", "value"),
     Input("menu-bb-select", "value"),
     prevent_initial_call=True,
 )
-def sync_bb_select(modal_selected, menu_selected):
-    selected = modal_selected if ctx.triggered_id == "bb-select" else menu_selected
+def sync_bb_select(selected, modal_selected, menu_selected):
+    if ctx.triggered_id == "bb-select":
+        selected = modal_selected
+    elif ctx.triggered_id == "menu-bb-select":
+        selected = menu_selected
     return selected, selected, selected
 
 
@@ -79,11 +83,13 @@ def sync_bb_select(modal_selected, menu_selected):
 )
 def render_bb(selected_bb, tube_radius, sphere_radius, bb_data):
     if selected_bb:
-        bb = mol_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
-        return (
-            bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
-            atoms_mesh_state(bb, sphere_radius * 3),
-        )
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            return (
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
+                atoms_mesh_state(bb, sphere_radius * 3),
+            )
     return EMPTY_MESH_STATE, EMPTY_MESH_STATE
 
 
@@ -191,7 +197,7 @@ def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
     prevent_initial_call=True,
 )
 def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
-    if not selected_bb or not name or not smiles:
+    if not selected_bb or not name:
         raise PreventUpdate
     names = [bb["name"] for bb in bb_data]
     if name != selected_bb and name in names:
@@ -200,7 +206,7 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
 
     bb_patch = Patch()
     bb_patch[i]["name"] = name
-    bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles))
+    bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
     return bb_patch, name
 
 
@@ -301,3 +307,34 @@ def bb_smiles_buttons(readonly):
     if readonly:
         return {}, {"display": "none"}
     return {"display": "none"}, {}
+
+
+@callback(
+   Output("building-blocks", "data", allow_duplicate=True),
+   Output("selected-bb", "data", allow_duplicate=True),
+   Output("edit-bb-modal", "is_open", allow_duplicate=True),
+   Input("add-bb-button", "n_clicks"),
+   State("building-blocks", "data"),
+   prevent_initial_call=True,
+)
+def add_new_bb(n_clicks, bb_data):
+    name = unique_bb_name(bb_data)
+    new_bb = {
+        "name": name,
+        "mol":  "",
+        "vertices": None
+    }
+    bb_patch = Patch()
+    bb_patch.append(new_bb)
+    return bb_patch, name, True
+
+
+@callback(
+    Output("building-blocks-modal", "is_open", allow_duplicate=True),
+    Output("add-bb-button", "n_clicks"),
+    Input("menu-add-bb-button", "n_clicks"),
+    State("add-bb-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def menu_add_new_bb(menu_n_clicks, n_clicks):
+    return True, n_clicks + 1

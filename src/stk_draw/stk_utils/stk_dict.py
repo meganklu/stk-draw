@@ -70,5 +70,7 @@ def smiles_from_dict(data: dict) -> str:
     """
     Get SMILES from a dictionary.
     """
-    rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
-    return Chem.MolToSmiles(rdkit_molecule)
+    if data and data["atomlite"]:
+        rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
+        return Chem.MolToSmiles(rdkit_molecule)
+    return ""
