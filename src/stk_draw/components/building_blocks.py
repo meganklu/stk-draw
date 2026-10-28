@@ -2,7 +2,7 @@ import dash_bootstrap_components as dbc
 import dash_bio as dashbio
 from dash_extensions import EventListener
 
-from views.building_blocks import building_block_view
+from views.building_blocks import building_block_view, fg_building_block_view
 
 
 building_blocks_modal = dbc.Modal(
@@ -215,7 +215,7 @@ edit_bb_modal = dbc.Modal(
                             eventSmiles="",
                         ),
                     ),
-                )
+                ),
             ]
         ),
         dbc.ModalFooter(
@@ -236,6 +236,56 @@ edit_bb_modal = dbc.Modal(
         ),
     ],
     id="edit-bb-modal",
+    size="xl",
+    centered=True,
+    is_open=False,
+)
+
+
+edit_fg_modal = dbc.Modal(
+    [
+        dbc.ModalHeader(dbc.ModalTitle("Edit functional groups")),
+        dbc.ModalBody(
+            id="edit-fg-modal-body",
+            children=[
+                dbc.Row(
+                    style={"height": "60vh"},
+                    justify="center",
+                    class_name="mb-2",
+                    children=dbc.Col(
+                        dbc.Card(
+                            dbc.CardBody(
+                                [
+                                    fg_building_block_view
+                                ],
+                                style={"minHeight": 0},
+                            ),
+                            id="fg-building-block-card",
+                            outline=True,
+                            class_name="h-100",
+                        ),
+                    ),
+                ),
+            ]
+        ),
+        dbc.ModalFooter(
+            [
+                dbc.Button(
+                    "Reset",
+                    id="reset-edit-fg-button",
+                    outline=True,
+                    n_clicks=0,
+                ),
+                dbc.Button(
+                    "Save",
+                    id="save-edit-fg-button",
+                    class_name="ms-auto",
+                    n_clicks=0,
+                ),
+            ]
+        ),
+    ],
+    id="edit-fg-modal",
     size="xl",
     centered=True,
     is_open=False,

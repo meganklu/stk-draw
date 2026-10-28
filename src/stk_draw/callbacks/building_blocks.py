@@ -355,3 +355,32 @@ def delete_bb(n_clicks, selected_bb, bb_data):
     bb_patch = Patch()
     del bb_patch[i]
     return bb_patch, ""
+
+
+@callback(
+    Output("fg-bb-bonds-mesh", "state"),
+    Output("fg-bb-atoms-mesh", "state"),
+    Input("selected-bb", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+    State("building-blocks", "data"),
+)
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            return (
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
+                atoms_mesh_state(bb, sphere_radius * 3),
+            )
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+
+
+@callback(
+    Output("edit-fg-modal", "is_open", allow_duplicate=True),
+    Input("edit-fg-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_edit_fg_modal(n_clicks):
+    return True
