@@ -14,6 +14,7 @@ Sections:
     - Rendering
 """
 
+
 from dash import (
     callback,
     clientside_callback,
@@ -40,6 +41,7 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
+from mesh_states.empty import EMPTY_MESH_STATE
 from settings.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
@@ -687,3 +689,14 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
 )
 def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, n_clicks):
     return n_clicks + 1
+
+
+@callback(
+     Output("topology-graph-card", "color"),
+     Input("edges-mesh", "state"),
+     Input("vertices-mesh", "state"),
+)
+def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
+    if edges_mesh_state == EMPTY_MESH_STATE and vertices_mesh_state == EMPTY_MESH_STATE:
+        return "danger"
+    return "primary"

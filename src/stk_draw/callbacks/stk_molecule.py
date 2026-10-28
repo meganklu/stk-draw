@@ -379,6 +379,16 @@ def reset_mol_camera_rendered(bonds_mesh_state, atoms_mesh_state, n_clicks):
     return n_clicks + 1
 
 
+@callback(
+     Output("stk-molecule-card", "color"),
+     Input("bonds-mesh", "state"),
+     Input("atoms-mesh", "state"),
+)
+def set_mol_card_color(bonds_mesh_state, atoms_mesh_state):
+    if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
+        return "danger"
+    return "primary"
+
 # Export
 @callback(
     Output("to-mol-button", "disabled"),

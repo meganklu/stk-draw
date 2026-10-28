@@ -41,6 +41,8 @@ building_blocks_modal = dbc.Modal(
                                 ],
                                 style={"minHeight": 0},
                             ),
+                            id="building-block-card",
+                            outline=True,
                             class_name="h-100",
                         ),
                     ),

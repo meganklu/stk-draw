@@ -89,3 +89,14 @@ def render_bb(bb_name, tube_radius, sphere_radius, bb_data):
 )
 def reset_bb_camera(bonds_state, atoms_state, n_resets):
     return n_resets + 1
+
+
+@callback(
+     Output("building-block-card", "color"),
+     Input("bb-bonds-mesh", "state"),
+     Input("bb-atoms-mesh", "state"),
+)
+def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
+    if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
+        return "danger"
+    return "primary"
