@@ -31,6 +31,7 @@ from utils.graph_selection import (
 from stk_utils.stk_dict import mol_to_dict, mol_from_dict
 from stk_utils.topology_types import vertex_classes
 from stk_utils.custom_topology import CustomTopology
+from stk_utils.building_blocks import bbs_from_data
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -61,15 +62,10 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
-    # if isinstance(bb_data, dict):
-    #     building_blocks = {
-    #         mol_from_dict(bb["mol"]) : vertices
-    #         for bb, vertices in bb_data
-    #     }
-    # else:
-    #     building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
-    # TODO: handle specified vertices (may need additional class/function)
-    building_blocks = [mol_from_dict(bb["mol"]) for bb in bb_data]
+    try:
+        building_blocks = bbs_from_data(bb_data)
+    except ValueError as e:
+        return None, notify(str(e), "danger"), no_update
 
     if not graph_data["type"]:
         return (

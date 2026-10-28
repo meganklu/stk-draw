@@ -51,7 +51,10 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-building_blocks = [{"name": "bb1", "mol": bb1}, {"name": "bb2", "mol": bb2}]
+building_blocks = [
+    {"name": "bb1", "mol": bb1, "vertices": None},
+    {"name": "bb2", "mol": bb2, "vertices": None}
+]
 
 # TODO: remove this initial_mol
 initial_mol = stk.ConstructedMolecule(

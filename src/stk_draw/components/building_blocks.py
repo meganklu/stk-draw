@@ -1,3 +1,4 @@
+from dash import html
 import dash_bootstrap_components as dbc
 
 from views.building_blocks import building_block_view
@@ -13,7 +14,10 @@ building_block_modal = dbc.Modal(
                     id="bb-select",
                     options=[{"label": "Add building block", "value": "", "disabled": True}],
                 ),
-                building_block_view,
+                html.Div(
+                    style={"width": "100%", "height": "60vh"},
+                    children=building_block_view,
+                )
             ]
         ),
         dbc.ModalFooter(

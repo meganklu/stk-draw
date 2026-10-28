@@ -24,7 +24,7 @@ def mol_stores(initial_mol, initial_building_blocks):
             dcc.Store(
                 id="building-blocks",
                 data=[
-                    {"name": bb["name"], "mol": mol_to_dict(bb["mol"])}
+                    {**bb, "mol": mol_to_dict(bb["mol"])}
                     for bb in initial_building_blocks
                 ]
             ),
