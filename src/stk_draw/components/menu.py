@@ -64,11 +64,6 @@ view_menu_row = dbc.Row(
             width="auto",
         ),
         dbc.Col(
-            interaction_mode_radios,
-            class_name="radio-group",
-            width="auto",
-        ),
-        dbc.Col(
             selection_buttons,
             width="auto",
         ),
@@ -82,6 +77,11 @@ graph_menu_row = dbc.Row(
     children=[
         dbc.Col(
             "Topology graph",
+            width="auto",
+        ),
+        dbc.Col(
+            interaction_mode_radios,
+            class_name="radio-group",
             width="auto",
         ),
         dbc.Col(

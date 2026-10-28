@@ -685,9 +685,12 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
      Input("edges-mesh", "state"),
      Input("vertices-mesh", "state"),
      State("reset-graph-camera-button", "n_clicks"),
+     State("drag-info", "data"),
      prevent_initial_call=True,
 )
-def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, n_clicks):
+def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, n_clicks, drag):
+    if drag and drag["dragging"]:
+        return no_update
     return n_clicks + 1
 
 
