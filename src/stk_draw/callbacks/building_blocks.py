@@ -384,3 +384,49 @@ def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data):
 )
 def open_edit_fg_modal(n_clicks):
     return True
+
+
+@callback(
+     Output("bb-menu-card", "color"),
+     Input("building-blocks", "data"),
+)
+def set_mol_card_color(bb_data):
+    if bb_data:
+        return "primary"
+    return "danger"
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("reset-building-blocks-button", "n_clicks"),
+    State("mol-building-blocks", "data"),
+    State("selected-bb", "data"),
+    prevent_initial_call=True,
+)
+def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb):
+    names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
+    if selected_bb not in names:
+        selected_bb = ""  # selected building block no longer exists
+    return mol_bb_data, selected_bb
+
+
+@callback(
+    Output("mol-building-blocks", "data"),
+    Input("save-building-blocks-button", "n_clicks"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def save_bbs(n_clicks, bb_data):
+    return bb_data
+
+
+@callback(
+    Output("save-building-blocks-button", "n_clicks"),
+    Input("building-blocks-modal", "is_open"),
+    State("save-building-blocks-button", "n_clicks"),
+)
+def save_bbs_on_exit(is_open, n_clicks):
+    if is_open:
+        return no_update
+    return n_clicks + 1

@@ -98,6 +98,7 @@ app.layout = html.Div([
                                 dbc.CardBody(
                                     bb_menu
                                 ),
+                                id="bb-menu-card",
                                 outline=True,
                                 color="primary",
                                 class_name="mb-2"
