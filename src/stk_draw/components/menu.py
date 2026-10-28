@@ -1,3 +1,4 @@
+from dash import html
 import dash_bootstrap_components as dbc
 
 from stk_utils.topology_types import topology_type_options
@@ -57,7 +58,7 @@ menu_bar = dbc.Nav(
     ]
 )
 
-view_menu_row = dbc.Row(
+view_menu = dbc.Row(
     children=[
         dbc.Col(
             menu_bar,
@@ -73,7 +74,7 @@ view_menu_row = dbc.Row(
     class_name="mb-2",
 )
 
-graph_menu_row = dbc.Row(
+graph_menu = dbc.Row(
     children=[
         dbc.Col(
             "Topology graph",
@@ -129,7 +130,7 @@ graph_menu_row = dbc.Row(
 )
 
 
-bb_menu_row = dbc.Row(
+bb_menu = dbc.Row(
     children=[
         dbc.Col(
             "Building blocks",
@@ -162,10 +163,10 @@ bb_menu_row = dbc.Row(
     ],
     align="center",
     justify="start",
-    class_name="mb-2",
+    # class_name="mb-2",
 )
 
-mol_menu_row = dbc.Row(
+mol_menu = dbc.Row(
     children=[
         dbc.Col(
             "Molecule",

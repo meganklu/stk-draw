@@ -15,7 +15,7 @@ from views.stk_molecule import stk_molecule_view
 from stk_utils.stk_dict import mol_to_dict
 from components.stores import graph_stores, mol_stores, view_stores, bb_stores
 from components.name_row import name_row
-from components.menu import view_menu_row, graph_menu_row, bb_menu_row, mol_menu_row
+from components.menu import view_menu, graph_menu, bb_menu, mol_menu
 from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
@@ -59,72 +59,93 @@ initial_bb_data = [
 
 
 # App Layout
-app.layout = dbc.Container(
-    fluid=True,
-    style={"height": "100vh"},
-    children=[
-        graph_stores(initial_graph_data),
-        mol_stores(initial_bb_data),
-        bb_stores(initial_bb_data),
-        view_stores(initial_tube_radius, initial_sphere_radius),
-        EventListener(
-            id="key-listener",
-            events=[
-                {"event": "keydown", "props": ["type", "key"]},
-                {"event": "keyup", "props": ["type", "key"]},
-            ],
-        ),
-        name_row,
-        view_menu_row,
-        graph_menu_row,
-        bb_menu_row,
-        mol_menu_row,
-        dbc.Row(
-            id="view-container",
-            style={"width": "100%", "height": "75vh"},
-            justify="center",
-            children=[
+app.layout = html.Div([
+    graph_stores(initial_graph_data),
+    mol_stores(initial_bb_data),
+    bb_stores(initial_bb_data),
+    view_stores(initial_tube_radius, initial_sphere_radius),
+    EventListener(
+        id="key-listener",
+        events=[
+            {"event": "keydown", "props": ["type", "key"]},
+            {"event": "keyup", "props": ["type", "key"]},
+        ],
+    ),
+    html.Div(
+        id="alerts",
+        children=[],
+        style={
+            "position": "fixed",
+            "bottom": "25px",
+            "right": "25px",
+            "zIndex": 1,
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": "8px",
+        },
+    ),
+    dbc.Container(
+        fluid=True,
+        style={"height": "100vh"},
+        children=[
+            name_row,
+            view_menu,
+            dbc.Row(
                 dbc.Col(
                     dbc.Card(
                         dbc.CardBody(
-                            topology_graph_view,
-                            style={"minHeight": 0},
+                            bb_menu
                         ),
-                        id="topology-graph-card",
-                        class_name="h-100",
                         outline=True,
-                    ),
-                    width=6,
+                        color="primary",
+                    )
                 ),
-                dbc.Col(
-                    dbc.Card(
-                        dbc.CardBody(
-                            stk_molecule_view,
-                            style={"minHeight": 0},
+                class_name="mb-2",
+            ),
+            dbc.Row(
+                id="view-container",
+                style={"width": "100%", "height": "75vh"},
+                justify="center",
+                children=[
+                    dbc.Col(
+                        dbc.Card(
+                            [
+                                # dbc.CardHeader(
+                                #     graph_menu
+                                # ),
+                                dbc.CardBody(
+                                    [graph_menu, topology_graph_view],
+                                    style={"minHeight": 0},
+                                ),
+                            ],
+                            id="topology-graph-card",
+                            class_name="h-100",
+                            outline=True,
                         ),
-                        id="stk-molecule-card",
-                        class_name="h-100",
-                        outline=True,
+                        width=6,
                     ),
-                    width=6,
-                ),
-            ],
-        ),
-        html.Div(
-            id="alerts",
-            children=[],
-            style={
-                "position": "fixed",
-                "bottom": "25px",
-                "right": "25px",
-                "zIndex": 1,
-                "display": "flex",
-                "flexDirection": "column",
-                "gap": "8px",
-            },
-        ),
-    ],
-)
+                    dbc.Col(
+                        dbc.Card(
+                            [
+                                # dbc.CardHeader(
+                                #     mol_menu
+                                # ),
+                                dbc.CardBody(
+                                    [mol_menu, stk_molecule_view],
+                                    style={"minHeight": 0},
+                                ),
+                            ],
+                            id="stk-molecule-card",
+                            class_name="h-100",
+                            outline=True,
+                        ),
+                        width=6,
+                    ),
+                ],
+            ),
+        ],
+    )
+])
 
 if __name__ == "__main__":
     app.run(debug=True)
