@@ -10,11 +10,10 @@ from dash import Dash, html
 import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 
-from topology_graph.topology_graph import TopologyGraph
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 from stk_utils.stk_dict import mol_to_dict
-from components.stores import graph_stores, mol_stores, view_stores
+from components.stores import graph_stores, mol_stores, view_stores, bb_stores
 from components.name_row import name_row
 from components.menu import view_menu_row, graph_menu_row, bb_menu_row, mol_menu_row
 from settings.config import initial_tube_radius, initial_sphere_radius
@@ -66,6 +65,7 @@ app.layout = dbc.Container(
     children=[
         graph_stores(initial_graph_data),
         mol_stores(initial_bb_data),
+        bb_stores(initial_bb_data),
         view_stores(initial_tube_radius, initial_sphere_radius),
         EventListener(
             id="key-listener",

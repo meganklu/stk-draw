@@ -53,7 +53,7 @@ import numpy as np
     Output("alerts", "children", allow_duplicate=True),
     Output("optimizer", "data", allow_duplicate=True),
     Input("graph", "data"),
-    Input("building-blocks", "data"),
+    Input("mol-building-blocks", "data"),
     Input("optimizer", "data"),
     State("drag-info", "data"),
     prevent_initial_call=True,

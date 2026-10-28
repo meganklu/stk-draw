@@ -12,6 +12,7 @@ Sections: TODO
 from dash import (
     callback,
     clientside_callback,
+    ctx,
     Input,
     Output,
     State,
@@ -50,25 +51,22 @@ def change_bb_options(bb_data):
 
 
 @callback(
+    Output("selected-bb", "data"),
     Output("bb-select", "value"),
-    Input("menu-bb-select", "value"),
-)
-def menu_to_modal_selection(selected):
-    return selected
-
-
-@callback(
     Output("menu-bb-select", "value"),
     Input("bb-select", "value"),
+    Input("menu-bb-select", "value"),
+    prevent_initial_call=True,
 )
-def modal_to_menu_selection(selected):
-    return selected
+def sync_bb_select(modal_selected, menu_selected):
+    selected = modal_selected if ctx.triggered_id == "bb-select" else menu_selected
+    return selected, selected, selected
 
 
 @callback(
     Output("bb-bonds-mesh", "state"),
     Output("bb-atoms-mesh", "state"),
-    Input("bb-select", "value"),
+    Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     State("building-blocks", "data"),

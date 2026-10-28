@@ -21,7 +21,7 @@ def mol_stores(initial_bb_data):
         children=[
             dcc.Store(id="mol", data=None),
             dcc.Store(
-                id="building-blocks",
+                id="mol-building-blocks",
                 data=initial_bb_data
             ),
             dcc.Store(id="selected-atoms", data=None),
@@ -30,11 +30,26 @@ def mol_stores(initial_bb_data):
         ]
     )
 
+
 def view_stores(initial_tube_radius, initial_sphere_radius):
     return html.Div(
         id="view-stores",
         children=[
             dcc.Store(id="tube-radius", data=initial_tube_radius),
             dcc.Store(id="sphere-radius", data=initial_sphere_radius),
+        ]
+    )
+
+
+def bb_stores(initial_bb_data):
+    return html.Div(
+        id="bb-stores",
+        children=[
+            dcc.Store(
+                id="building-blocks",
+                data=initial_bb_data
+            ),
+            dcc.Store(id="selected-bb", data=""),
+            dcc.Store(id="selected-bb-atoms", data=None),
         ]
     )
