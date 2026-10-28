@@ -79,59 +79,37 @@ app.layout = dbc.Container(
                 {"event": "keyup", "props": ["type", "key"]},
             ],
         ),
-        html.Div(
-            [
-                name_row(initial_graph),
-                view_menu_row,
-                graph_menu_row(initial_graph),
-                bb_menu_row,
-                mol_menu_row,
-            ],
-            style={"height": "15%"},
-        ),
-        html.Div(
+        name_row(initial_graph),
+        view_menu_row,
+        graph_menu_row(initial_graph),
+        bb_menu_row,
+        mol_menu_row,
+        dbc.Row(
+            id="view-container",
+            style={"width": "100%", "height": "75vh"},
+            justify="center",
             children=[
-                dbc.Row(
-                    id="view-container",
-                    style={"width": "100%", "height": "100%"},
-                    justify="center",
-                    children=[
-                        dbc.Col(
-                            dbc.Card(
-                                dbc.CardBody(
-                                    [
-                                        topology_graph_view(
-                                            initial_graph,
-                                            initial_tube_radius,
-                                            initial_sphere_radius,
-                                        ),
-                                    ],
-                                    style={"minHeight": 0},
-                                ),
-                                class_name="h-100",
-                            ),
-                            width=6,
+                dbc.Col(
+                    dbc.Card(
+                        dbc.CardBody(
+                            topology_graph_view,
+                            style={"minHeight": 0},
                         ),
-                        dbc.Col(
-                            dbc.Card(
-                                dbc.CardBody(
-                                    [
-                                        stk_molecule_view(
-                                            initial_mol,
-                                            initial_tube_radius * 3,
-                                            initial_sphere_radius * 3,
-                                        ),
-                                    ],
-                                    style={"minHeight": 0},
-                                ),
-                                class_name="h-100",
-                            ),
-                            width=6,
+                        class_name="h-100",
+                    ),
+                    width=6,
+                ),
+                dbc.Col(
+                    dbc.Card(
+                        dbc.CardBody(
+                            stk_molecule_view,
+                            style={"minHeight": 0},
                         ),
-                    ],
-                )
+                        class_name="h-100",
+                    ),
+                    width=6,
+                ),
             ],
-            style={"height": "85%"},
         ),
         html.Div(
             id="alerts",

@@ -132,8 +132,8 @@ def reset_mol_camera(n_clicks):
 
 
 @callback(
-    Output("reset-graph-camera-button", "n_clicks"),
-    Output("reset-mol-camera-button", "n_clicks"),
+    Output("reset-graph-camera-button", "n_clicks", allow_duplicate=True),
+    Output("reset-mol-camera-button", "n_clicks", allow_duplicate=True),
     Input("reset-cameras-button", "n_clicks"),
     State("reset-graph-camera-button", "n_clicks"),
     State("reset-mol-camera-button", "n_clicks"),

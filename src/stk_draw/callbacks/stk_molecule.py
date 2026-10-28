@@ -368,6 +368,17 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
     )
 
 
+@callback(
+     Output("reset-mol-camera-button", "n_clicks", allow_duplicate=True),
+     Input("bonds-mesh", "state"),
+     Input("atoms-mesh", "state"),
+     State("reset-mol-camera-button", "n_clicks"),
+     prevent_initial_call=True,
+)
+def reset_mol_camera_rendered(bonds_mesh_state, atoms_mesh_state, n_clicks):
+    return n_clicks + 1
+
+
 # Export
 @callback(
     Output("to-mol-button", "disabled"),
