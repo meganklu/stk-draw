@@ -15,7 +15,7 @@ from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 from components.stores import graph_stores, mol_stores, view_stores
 from components.name_row import name_row
-from components.menu import menu_row1, menu_row2
+from components.menu import view_menu_row, graph_menu_row, bb_menu_row, mol_menu_row
 from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
@@ -51,7 +51,7 @@ bb2 = stk.BuildingBlock(
     ],
 )
 
-building_blocks = [
+initial_bbs = [
     {"name": "bb1", "mol": bb1, "vertices": None},
     {"name": "bb2", "mol": bb2, "vertices": None}
 ]
@@ -70,7 +70,7 @@ app.layout = dbc.Container(
     style={"height": "100vh"},
     children=[
         graph_stores(initial_graph),
-        mol_stores(initial_mol, building_blocks),
+        mol_stores(initial_mol, initial_bbs),
         view_stores(initial_tube_radius, initial_sphere_radius),
         EventListener(
             id="key-listener",
@@ -82,8 +82,10 @@ app.layout = dbc.Container(
         html.Div(
             [
                 name_row(initial_graph),
-                menu_row1,
-                menu_row2(initial_graph),
+                view_menu_row,
+                graph_menu_row(initial_graph),
+                bb_menu_row,
+                mol_menu_row,
             ],
             style={"height": "15%"},
         ),
@@ -100,6 +102,7 @@ app.layout = dbc.Container(
                                 initial_sphere_radius,
                             ),
                             width=6,
+                            class_name="view-container",
                         ),
                         dbc.Col(
                             stk_molecule_view(
@@ -108,6 +111,7 @@ app.layout = dbc.Container(
                                 initial_sphere_radius * 3,
                             ),
                             width=6,
+                            class_name="view-container",
                         ),
                     ],
                 )

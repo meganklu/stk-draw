@@ -407,6 +407,16 @@ def enable_add_vertex_button(vertex_type):
 
 
 @callback(
+    Output("add-vertex-tooltip", "style"),
+    Input("add-vertex-button", "disabled"),
+)
+def enable_add_vertex_tooltip(disabled):
+    if disabled:
+        return {}
+    return {"display": "none"}
+
+
+@callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edge", "data", allow_duplicate=True),
@@ -467,6 +477,15 @@ def enable_delete(selected_vertices, selected_edge):
         return False
     return True
 
+
+@callback(
+    Output("delete-tooltip", "style"),
+    Input("delete-button", "disabled"),
+)
+def enable_delete_tooltip(disabled):
+    if disabled:
+        return {}
+    return {"display": "none"}
 
 @callback(
     Output("topology-graph-view", "interactorSettings"),

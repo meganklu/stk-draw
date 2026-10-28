@@ -45,3 +45,7 @@
   background-color: var(--bs-dropdown-link-hover-bg);
   box-shadow: none;
 }
+
+/*.view-container {
+    border: 2px solid var(--bs-primary);
+}*/

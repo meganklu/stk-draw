@@ -6,10 +6,9 @@ Building Blocks Callbacks
 Callbacks for editing and rendering the building blocks.
 
 Sections: TODO
-    - Open and close modal
 """
 
-# Open and close modal
+
 from dash import (
     callback,
     clientside_callback,
@@ -32,21 +31,39 @@ from mesh_states.empty import EMPTY_MESH_STATE
 
 @callback(
     Output("building-blocks-modal", "is_open", allow_duplicate=True),
-    Output("bb-select", "options"),
-    Output("bb-select", "value"),
-    Input("open-bb-window-button", "n_clicks"),
-    State("building-blocks", "data"),
+    Input("edit-bbs-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_bb_modal(n_clicks, bb_data):
-    options = [bb["name"] for bb in bb_data]
+def open_bb_modal(n_clicks):
+    return True
+
+
+@callback(
+    Output("bb-select", "options"),
+    Output("menu-bb-select", "options"),
+    Input("building-blocks", "data"),
+)
+def change_bb_options(bb_data):
     if bb_data:
-        return (
-            True,
-            options,
-            bb_data[0]["name"],
-        )
-    return True, no_update, no_update
+        return [bb["name"] for bb in bb_data], [bb["name"] for bb in bb_data]
+    return [], []
+
+
+@callback(
+    Output("bb-select", "value"),
+    Input("menu-bb-select", "value"),
+)
+def menu_to_modal_selection(selected):
+    return selected
+
+
+@callback(
+    Output("menu-bb-select", "value"),
+    Input("bb-select", "value"),
+)
+def modal_to_menu_selection(selected):
+    return selected
+
 
 @callback(
     Output("bb-bonds-mesh", "state"),

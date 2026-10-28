@@ -2,7 +2,8 @@ import dash_bootstrap_components as dbc
 
 from views.building_blocks import building_block_view
 
-building_block_modal = dbc.Modal(
+
+building_blocks_modal = dbc.Modal(
     [
         dbc.ModalHeader(dbc.ModalTitle("Building blocks")),
         # Updated with the current building blocks each time it opens
@@ -55,14 +56,4 @@ building_block_modal = dbc.Modal(
     id="building-blocks-modal",
     size="xl",
     is_open=False,
-)
-
-building_block_dropdown = dbc.DropdownMenu(
-    [
-        dbc.DropdownMenuItem("Open building blocks window", id="open-bb-window-button"),
-        dbc.DropdownMenuItem("Add new building block", id="open-to-add-bb-button"),
-        building_block_modal,
-    ],
-    id="building-block-dropdown",
-    label="Building blocks"
 )

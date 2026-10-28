@@ -3,7 +3,7 @@ import dash_bootstrap_components as dbc
 from stk_utils.topology_types import topology_type_options, vertex_types
 from components.file_dropdown import file_dropdown
 from components.view_dropdown import view_dropdown
-from components.building_blocks import building_block_dropdown
+from components.building_blocks import building_blocks_modal
 
 interaction_mode_radios = dbc.RadioItems(
     id="interaction-mode-radios",
@@ -57,7 +57,7 @@ menu_bar = dbc.Nav(
     ]
 )
 
-menu_row1 = dbc.Row(
+view_menu_row = dbc.Row(
     children=[
         dbc.Col(
             menu_bar,
@@ -73,14 +73,18 @@ menu_row1 = dbc.Row(
             width="auto",
         ),
     ],
-    align="end",
+    align="center",
     justify="start",
     class_name="mb-2",
 )
 
-def menu_row2(initial_graph):
+def graph_menu_row(initial_graph):
     return dbc.Row(
         children=[
+            dbc.Col(
+                "Topology graph",
+                width="auto",
+            ),
             dbc.Col(
                 type_select(initial_graph),
                 width="auto",
@@ -96,27 +100,84 @@ def menu_row2(initial_graph):
                     n_clicks=0,
                     disabled=True,
                 ),
+                id="add-vertex-button-wrapper",
                 width="auto",
+            ),
+            dbc.Tooltip(
+                "Select a vertex type",
+                id="add-vertex-tooltip",
+                target="add-vertex-button-wrapper",
             ),
             dbc.Col(
                 dbc.Button(
-                    "Delete selected",
+                    "Delete",
                     id="delete-button",
                     n_clicks=0,
                     disabled=True,
                 ),
+                id="delete-button-wrapper",
                 width="auto",
             ),
-            dbc.Col(
-                building_block_dropdown,
-                width="auto",
-            ),
-            dbc.Col(
-                optimize_dropdown,
-                width="auto",
+            dbc.Tooltip(
+                "Select vertices or edges to delete",
+                id="delete-tooltip",
+                target="delete-button-wrapper",
             ),
         ],
-        align="end",
+        align="center",
         justify="start",
         class_name="mb-2",
     )
+
+
+bb_menu_row = dbc.Row(
+    children=[
+        dbc.Col(
+            "Building blocks",
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Select(
+                id="menu-bb-select",
+                options=[],
+            ),
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Edit building blocks",
+                id="edit-bbs-button",
+                n_clicks=0,
+            ),
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Button(
+                "Add new building block",
+                id="menu-add-bb-button",
+                n_clicks=0,
+            ),
+            width="auto",
+        ),
+        building_blocks_modal,
+    ],
+    align="center",
+    justify="start",
+    class_name="mb-2",
+)
+
+mol_menu_row = dbc.Row(
+    children=[
+        dbc.Col(
+            "Molecule",
+            width="auto",
+        ),
+        dbc.Col(
+            optimize_dropdown,
+            width="auto",
+        ),
+    ],
+    align="center",
+    justify="start",
+    class_name="mb-2",
+)
