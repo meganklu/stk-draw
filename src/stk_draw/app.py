@@ -89,44 +89,44 @@ app.layout = html.Div([
         style={"height": "100vh"},
         children=[
             name_row,
-            view_menu,
-            dbc.Row(
-                dbc.Col(
-                    dbc.Card(
-                        dbc.CardBody(
-                            bb_menu
-                        ),
-                        outline=True,
-                        color="primary",
-                    )
-                ),
-                class_name="mb-2",
-            ),
             dbc.Row(
                 [
                     dbc.Col(
-                        dbc.Card(
-                            dbc.CardBody(
-                                graph_menu
+                        [
+                            view_menu,
+                            dbc.Card(
+                                dbc.CardBody(
+                                    graph_menu
+                                ),
+                                outline=True,
+                                color="primary",
                             ),
-                            outline=True,
-                            color="primary",
-                        ),
+                        ],
                         width=6,
                     ),
                     dbc.Col(
-                        dbc.Card(
-                            dbc.CardBody(
-                                mol_menu
+                        [
+                            dbc.Card(
+                                dbc.CardBody(
+                                    bb_menu
+                                ),
+                                outline=True,
+                                color="primary",
+                                class_name="mb-2"
                             ),
-                            outline=True,
-                            color="primary",
-                        ),
+                            dbc.Card(
+                                dbc.CardBody(
+                                    mol_menu
+                                ),
+                                outline=True,
+                                color="primary",
+                            ),
+                        ],
                         width=6,
                     ),
                 ],
                 class_name="mb-2",
-
+                align="end",
             ),
             dbc.Row(
                 id="view-container",
