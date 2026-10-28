@@ -57,7 +57,7 @@ def change_bb_options(bb_data):
 
 
 @callback(
-    Output("selected-bb", "data"),
+    Output("selected-bb", "data", allow_duplicate=True),
     Output("bb-select", "value"),
     Output("menu-bb-select", "value"),
     Input("bb-select", "value"),
@@ -131,41 +131,85 @@ def open_edit_bb_modal(n_clicks):
 
 
 @callback(
-    Output("bb-name-input", "value"),
-    Input("selected-bb", "data")
+    Output("bb-name-input", "value", allow_duplicate=True),
+    Input("selected-bb", "data"),
+    prevent_initial_call=True,
 )
 def rename(selected_bb):
     return selected_bb
 
 
 @callback(
-    Output("selected-smiles", "data", allow_duplicate=True),
-    Output("bb-smiles-input", "value"),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
     Output("jsme-editor", "smiles"),
     Output("jsme-editor", "eventSmiles"),
-    Input("selected-smiles", "data"),
     Input("bb-smiles-input", "value"),
     Input("jsme-editor", "eventSmiles"),
     prevent_initial_call=True,
 )
-def sync_smiles(selected, input, editor):
-    if ctx.triggered_id == "selected-smiles":
-        smiles = selected
-    elif ctx.triggered_id == "bb-smiles-input":
-        smiles = input
-    else:
-        smiles = editor
-    return smiles, smiles, smiles, smiles
+def sync_smiles(input, editor):
+    smiles = input if ctx.triggered_id == "bb-smiles-input" else editor
+    return smiles, smiles, smiles
 
 
 @callback(
-    Output("selected-smiles", "data", allow_duplicate=True),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
     Input("selected-bb", "data"),
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def set_selected_smiles(selected_bb, bb_data):
+def set_smiles(selected_bb, bb_data):
     if selected_bb:
         smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
         return smiles
     return ""
+
+
+@callback(
+    Output("bb-name-input", "value", allow_duplicate=True),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Input("reset-edit-bb-button", "n_clicks"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
+    if selected_bb:
+        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
+        return selected_bb, smiles
+    return selected_bb, ""
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("save-edit-bb-button", "n_clicks"),
+    State("bb-name-input", "value"),
+    State("bb-smiles-input", "value"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
+    if not selected_bb or not name or not smiles:
+        raise PreventUpdate
+    names = [bb["name"] for bb in bb_data]
+    if name != selected_bb and name in names:
+        raise PreventUpdate  # names must be unique
+    i = names.index(selected_bb)
+
+    bb_patch = Patch()
+    bb_patch[i]["name"] = name
+    bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles))
+    return bb_patch, name
+
+
+@callback(
+    Output("save-edit-bb-button", "n_clicks"),
+    Input("edit-bb-modal", "is_open"),
+    State("save-edit-bb-button", "n_clicks"),
+)
+def save_edit_bb_on_exit(is_open, n_clicks):
+    if is_open:
+        return no_update
+    return n_clicks + 1
