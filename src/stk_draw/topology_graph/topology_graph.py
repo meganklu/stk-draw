@@ -88,7 +88,10 @@ class TopologyGraph:
         Returns:
             A dictionary mapping :class:`Vertex` type to color.
         """
-        return {vertex_type: list(color) for vertex_type, color in self._vertex_type_colors.items()}
+        return {
+            vertex_type: list(color)
+            for vertex_type, color in self._vertex_type_colors.items()
+        }
 
     def get_vertex(self, vertex_id: int) -> Vertex:
         """
@@ -140,7 +143,9 @@ class TopologyGraph:
         color = self._vertex_type_colors.get(vertex_type)
         return None if color is None else list(color)
 
-    def set_vertex_type_color(self, vertex_type: str, color: abc.Sequence[int]) -> None:
+    def set_vertex_type_color(
+        self, vertex_type: str, color: abc.Sequence[int]
+    ) -> None:
         """
         Set the color for a vertex type (changes every vertex of that type).
         """
@@ -308,7 +313,7 @@ class TopologyGraph:
             np.array(colors, dtype=np.uint8).reshape(-1, 3),
         )
 
-    def get_edge_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def get_edge_info(self) -> tuple[np.ndarray, np.ndarray]:
         """
         Get edge information in a tuple of arrays.
 
@@ -324,7 +329,7 @@ class TopologyGraph:
                 if vertex1_id == edge.vertex1_id:
                     vertex_ids.append(edge.vertex_ids)
                     connections.append(edge.num_connections)
-        return np.array(vertex_ids).reshape(-1, 2), np.array(connections)
+        return (np.array(vertex_ids).reshape(-1, 2), np.array(connections))
 
     def get_pyvista_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
@@ -367,13 +372,21 @@ class TopologyGraph:
         Returns:
             A dictionary mapping old vertex id -> new vertex id.
         """
+
         def degree(vertex_id: int) -> int:
             return sum(
                 edge.num_connections
                 for edge in self._adjacency_list[vertex_id].values()
             )
 
-        order = sorted(self._vertices, key=lambda vertex_id: (-degree(vertex_id), self._vertices[vertex_id].type, vertex_id))
+        order = sorted(
+            self._vertices,
+            key=lambda vertex_id: (
+                -degree(vertex_id),
+                self._vertices[vertex_id].type,
+                vertex_id,
+            ),
+        )
         return {old_id: new_id for new_id, old_id in enumerate(order)}
 
     def to_dict(self) -> dict:
@@ -396,9 +409,13 @@ class TopologyGraph:
             for vertex2_id, edge in list.items():
                 if vertex1_id != edge.vertex1_id:
                     continue
-                new_vertex1_id, new_vertex2_id = sorted((id_map[vertex1_id], id_map[vertex2_id]))
+                new_vertex1_id, new_vertex2_id = sorted(
+                    (id_map[vertex1_id], id_map[vertex2_id])
+                )
                 # New edge to prevent corrupting the graph when looping through
-                remapped = Edge(new_vertex1_id, new_vertex2_id, edge.num_connections)
+                remapped = Edge(
+                    new_vertex1_id, new_vertex2_id, edge.num_connections
+                )
                 edges.append(remapped.to_dict())
 
         return {

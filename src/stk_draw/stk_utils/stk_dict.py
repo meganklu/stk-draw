@@ -1,5 +1,7 @@
 import stk
 import atomlite
+from rdkit import Chem
+
 
 def mol_to_dict(mol: stk.Molecule) -> dict:
     """
@@ -12,19 +14,20 @@ def mol_to_dict(mol: stk.Molecule) -> dict:
         if functional_groups_list:
             functional_groups = []
         for functional_group in functional_groups_list:
-            functional_groups.append({
-                "atoms": list(functional_group.get_atom_ids()),
-                "bonders": list(functional_group.get_bonder_ids()),
-                "deleters": list(functional_group.get_deleter_ids()),
-                "placers": list(functional_group.get_placer_ids())
-            })
+            functional_groups.append(
+                {
+                    "atoms": list(functional_group.get_atom_ids()),
+                    "bonders": list(functional_group.get_bonder_ids()),
+                    "deleters": list(functional_group.get_deleter_ids()),
+                    "placers": list(functional_group.get_placer_ids()),
+                }
+            )
         placer_ids = list(mol.get_placer_ids())
     return {
         "atomlite": mol.to_atomlite(),
         "functional_groups": functional_groups,
-        "placer_ids": placer_ids
+        "placer_ids": placer_ids,
     }
-
 
 
 def mol_from_dict(data: dict) -> stk.BuildingBlock:
@@ -33,8 +36,7 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
     """
     rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
     mol = stk.BuildingBlock.init_from_rdkit_mol(
-        molecule=rdkit_molecule,
-        placer_ids=data["placer_ids"]
+        molecule=rdkit_molecule, placer_ids=data["placer_ids"]
     )
     atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
     if data["functional_groups"]:
@@ -44,10 +46,31 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
                 stk.GenericFunctionalGroup(
                     atoms=[atoms[id] for id in functional_group["atoms"]],
                     bonders=[atoms[id] for id in functional_group["bonders"]],
-                    deleters=[atoms[id] for id in functional_group["deleters"]],
-                    placers=[atoms[id] for id in functional_group["placers"]]
+                    deleters=[
+                        atoms[id] for id in functional_group["deleters"]
+                    ],
+                    placers=[atoms[id] for id in functional_group["placers"]],
                 )
             )
-        return stk.BuildingBlock.init_from_molecule(molecule=mol, functional_groups=functional_groups)
+        return stk.BuildingBlock.init_from_molecule(
+            molecule=mol, functional_groups=functional_groups
+        )
     else:
         return mol
+
+
+def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
+    """
+    Get an stk BuildingBlock from SMILES.
+    """
+    return stk.BuildingBlock(smiles=smiles)
+
+
+def smiles_from_dict(data: dict) -> str:
+    """
+    Get SMILES from a dictionary.
+    """
+    if data and data["atomlite"]:
+        rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
+        return Chem.MolToSmiles(rdkit_molecule)
+    return ""

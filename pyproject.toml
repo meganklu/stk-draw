@@ -22,6 +22,7 @@ dependencies = [
     "stk-lite>=2026.10.13.2",
     "stko-lite",
     "gfnff",
+    "dash-bio>=1.0.2",
 ]
 
 [project.optional-dependencies]

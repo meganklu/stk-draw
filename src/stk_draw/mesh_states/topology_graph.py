@@ -9,7 +9,8 @@ Functions to generate mesh states for the topology graph.
 from dash_vtk.utils import to_mesh_state
 
 import pyvista as pv
-import numpy as np
+
+from mesh_states.empty import EMPTY_MESH_STATE
 
 
 def build_lines(graph):
@@ -21,7 +22,8 @@ def build_lines(graph):
         vertex_positions,
         lines=edges,
     )
-    lines.point_data["colors"] = vertex_colors
+    if len(vertex_colors) > 0:
+        lines.point_data["colors"] = vertex_colors
     return lines
 
 
@@ -29,7 +31,10 @@ def edges_mesh_state(graph, tube_radius):
     """
     Create mesh state for tubes around the edges.
     """
-    edges = build_lines(graph).tube(radius=tube_radius, n_sides=24)
+    lines = build_lines(graph)
+    if lines.n_lines == 0:
+        return EMPTY_MESH_STATE
+    edges = lines.tube(radius=tube_radius, n_sides=24)
     return to_mesh_state(edges)
 
 
@@ -37,7 +42,10 @@ def vertices_mesh_state(graph, sphere_radius):
     """
     Create mesh state for spheres at the vertices.
     """
-    vertices = build_lines(graph).glyph(
+    lines = build_lines(graph)
+    if lines.n_points == 0:
+        return EMPTY_MESH_STATE
+    vertices = lines.glyph(
         geom=pv.Sphere(
             radius=sphere_radius, theta_resolution=24, phi_resolution=24
         ),

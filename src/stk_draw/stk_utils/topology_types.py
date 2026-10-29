@@ -1,6 +1,7 @@
 """
 Topology graph types available in stk and the vertex types for each.
 """
+
 import inspect
 
 import stk
@@ -13,8 +14,16 @@ TOPOLOGY_TYPES = {
         stk.metal_complex,
         stk.metal_complex.MetalComplex,
     ),
-    "host_guest": ("Host-guest complex", stk.host_guest, stk.host_guest.Complex),
-    "polymer": ("Polymer", stk.polymer, stk.polymer.Linear), #TODO: add helix polymer
+    "host_guest": (
+        "Host-guest complex",
+        stk.host_guest,
+        stk.host_guest.Complex,
+    ),
+    "polymer": (
+        "Polymer",
+        stk.polymer,
+        stk.polymer.Linear,
+    ),  # TODO: add helix polymer
     "cof": ("COF", stk.cof, stk.cof.Cof),
     "macrocycle": ("Macrocycle", stk.macrocycle, stk.macrocycle.Macrocycle),
     "rotaxane": ("Rotaxane", stk.rotaxane, stk.rotaxane.NRotaxane),
@@ -22,6 +31,7 @@ TOPOLOGY_TYPES = {
 }
 
 DEFAULT_TOPOLOGY_TYPE = "cage"
+
 
 def topology_type_options() -> list[dict]:
     """

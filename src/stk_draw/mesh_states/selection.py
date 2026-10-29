@@ -11,6 +11,7 @@ from dash_vtk.utils import to_mesh_state
 import pyvista as pv
 import numpy as np
 
+
 def highlight_spheres_mesh_state(centers, sphere_radius):
     """
     Create mesh state for highlight spheres around selected vertices/atoms.

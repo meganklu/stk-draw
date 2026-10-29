@@ -1,0 +1,225 @@
+"""
+View Callbacks
+==============
+
+
+Callbacks shared by both views: sizes, cameras, selection, and alerts.
+
+Sections:
+    - Tube radius
+    - Sphere radius
+    - Cameras
+    - Selection
+    - Alerts
+"""
+
+from dash import (
+    callback,
+    clientside_callback,
+    Input,
+    Output,
+    State,
+    no_update,
+    ClientsideFunction,
+)
+
+from components.alert import notify
+from settings.config import initial_tube_radius, initial_sphere_radius
+
+
+# Tube radius
+@callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("increase-tube-radius-button", "n_clicks"),
+    State("tube-radius", "data"),
+    prevent_initial_call=True,
+)
+def increase_tube_radius(n_clicks, tube_radius):
+    return tube_radius + 0.01
+
+
+@callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("decrease-tube-radius-button", "n_clicks"),
+    State("tube-radius", "data"),
+    prevent_initial_call=True,
+)
+def decrease_tube_radius(n_clicks, tube_radius):
+    if tube_radius > 0.01:
+        return tube_radius - 0.01
+    return no_update
+
+
+@callback(
+    Output("tube-radius", "data", allow_duplicate=True),
+    Input("reset-tube-radius-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_tube_radius(n_clicks):
+    return initial_tube_radius
+
+
+@callback(
+    Output("decrease-tube-radius-button", "disabled"),
+    Input("tube-radius", "data"),
+)
+def enable_decrease_tube_radius(tube_radius):
+    if tube_radius <= 0.01:
+        return True
+    return False
+
+
+# Sphere radius
+@callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("increase-sphere-radius-button", "n_clicks"),
+    State("sphere-radius", "data"),
+    prevent_initial_call=True,
+)
+def increase_sphere_radius(n_clicks, sphere_radius):
+    return sphere_radius + 0.01
+
+
+@callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("decrease-sphere-radius-button", "n_clicks"),
+    State("sphere-radius", "data"),
+    prevent_initial_call=True,
+)
+def decrease_sphere_radius(n_clicks, sphere_radius):
+    if sphere_radius > 0.01:
+        return sphere_radius - 0.01
+    return no_update
+
+
+@callback(
+    Output("sphere-radius", "data", allow_duplicate=True),
+    Input("reset-sphere-radius-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_sphere_radius(n_clicks):
+    return initial_sphere_radius
+
+
+@callback(
+    Output("decrease-sphere-radius-button", "disabled"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+)
+def enable_decrease_sphere_radius(tube_radius, sphere_radius):
+    if sphere_radius <= tube_radius * 1.25:
+        return True
+    return False
+
+
+# Cameras
+@callback(
+    Output("topology-graph-view", "triggerResetCamera"),
+    Input("reset-graph-camera-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_graph_camera(n_clicks):
+    return n_clicks
+
+
+@callback(
+    Output("stk-molecule-view", "triggerResetCamera"),
+    Input("reset-mol-camera-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_mol_camera(n_clicks):
+    return n_clicks
+
+
+@callback(
+    Output("reset-graph-camera-button", "n_clicks", allow_duplicate=True),
+    Output("reset-mol-camera-button", "n_clicks", allow_duplicate=True),
+    Input("reset-cameras-button", "n_clicks"),
+    State("reset-graph-camera-button", "n_clicks"),
+    State("reset-mol-camera-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
+    return graph_n_clicks + 1, mol_n_clicks + 1
+
+
+# Selection
+@callback(
+    Output("select-multiple", "children", allow_duplicate=True),
+    Input("select-multiple", "n_clicks"),
+    State("select-multiple", "children"),
+    prevent_initial_call=True,
+)
+def toggle_select_multiple(n_clicks, state):
+    if state == "Enable select multiple":
+        return "Disable select multiple"
+    return "Enable select multiple"
+
+
+@callback(
+    Output("select-multiple", "children", allow_duplicate=True),
+    Input("key-listener", "n_events"),
+    State("key-listener", "event"),
+    prevent_initial_call=True,
+)
+def toggle_select_multiple_shift(n_events, event):
+    if not event or event.get("key") != "Shift":
+        return no_update
+
+    event_type = event.get("type")
+    if event_type == "keydown":
+        return "Disable select multiple"
+    return "Enable select multiple"
+
+
+@callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bond", "data", allow_duplicate=True),
+    Input("deselect-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def deselect(n_clicks):
+    return None, None, None, None
+
+
+@callback(
+    Output("deselect-button", "disabled"),
+    Input("selected-vertices", "data"),
+    Input("selected-edge", "data"),
+    Input("selected-atoms", "data"),
+    Input("selected-bond", "data"),
+)
+def enable_deselect_button(
+    selected_vertices, selected_edge, selected_atoms, selected_bond
+):
+    if selected_vertices or selected_edge or selected_atoms or selected_bond:
+        return False
+    return True
+
+
+# Alerts
+clientside_callback(
+    ClientsideFunction(namespace="alert", function_name="schedule_close"),
+    Output("alerts", "id"),
+    Input("alerts", "children"),
+    prevent_initial_call=True,
+)
+
+
+@callback(
+    Output("alerts", "children", allow_duplicate=True),
+    Input("download-graphics", "data"),
+    prevent_initial_call=True,
+)
+def export_graphics_message(export_data):
+    if "_molecule.png" in export_data["filename"]:
+        return notify(
+            f"Exported stk molecule to file {export_data['filename']}",
+            "success",
+        )
+    return notify(
+        f"Exported topology graph to file {export_data['filename']}",
+        "success",
+    )

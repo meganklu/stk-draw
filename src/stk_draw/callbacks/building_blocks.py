@@ -1,0 +1,432 @@
+"""
+Building Blocks Callbacks
+========================
+
+
+Callbacks for editing and rendering the building blocks.
+
+Sections: TODO
+"""
+
+
+from dash import (
+    callback,
+    clientside_callback,
+    ctx,
+    Input,
+    Output,
+    State,
+    no_update,
+    ClientsideFunction,
+    Patch,
+)
+from dash.exceptions import PreventUpdate
+
+from stk_utils.stk_dict import (
+    mol_to_dict,
+    mol_from_dict,
+    smiles_to_mol,
+    smiles_from_dict
+)
+from stk_utils.building_blocks import get_bb_data, unique_bb_name
+from mesh_states.stk_molecule import (
+    atoms_mesh_state,
+    bonds_mesh_state,
+)
+from mesh_states.empty import EMPTY_MESH_STATE
+
+@callback(
+    Output("building-blocks-modal", "is_open", allow_duplicate=True),
+    Input("edit-bbs-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_bbs_modal(n_clicks):
+    return True
+
+
+@callback(
+    Output("bb-select", "options"),
+    Output("menu-bb-select", "options"),
+    Input("building-blocks", "data"),
+)
+def change_bb_options(bb_data):
+    if bb_data:
+        options = [bb["name"] for bb in bb_data]
+        return options, options
+    return [], []
+
+
+@callback(
+    Output("selected-bb", "data", allow_duplicate=True),
+    Output("bb-select", "value"),
+    Output("menu-bb-select", "value"),
+    Input("selected-bb", "data"),
+    Input("bb-select", "value"),
+    Input("menu-bb-select", "value"),
+    prevent_initial_call=True,
+)
+def sync_bb_select(selected, modal_selected, menu_selected):
+    if ctx.triggered_id == "bb-select":
+        selected = modal_selected
+    elif ctx.triggered_id == "menu-bb-select":
+        selected = menu_selected
+    return selected, selected, selected
+
+
+@callback(
+    Output("bb-bonds-mesh", "state"),
+    Output("bb-atoms-mesh", "state"),
+    Input("selected-bb", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+    State("building-blocks", "data"),
+)
+def render_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            return (
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
+                atoms_mesh_state(bb, sphere_radius * 3),
+            )
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+
+
+@callback(
+    Output("building-block-view", "triggerResetCamera"),
+    Input("bb-bonds-mesh", "state"),
+    Input("bb-atoms-mesh", "state"),
+    State("building-block-view", "triggerResetCamera"),
+    prevent_initial_call=True,
+)
+def reset_bb_camera(bonds_state, atoms_state, n_resets):
+    return n_resets + 1
+
+
+@callback(
+     Output("building-block-card", "color"),
+     Input("bb-bonds-mesh", "state"),
+     Input("bb-atoms-mesh", "state"),
+)
+def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
+    if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
+        return "danger"
+    return "primary"
+
+
+@callback(
+    Output("delete-bb-button", "disabled"),
+    Output("edit-bb-button", "disabled"),
+    Output("edit-fg-button", "disabled"),
+    Output("new-conformer-button", "disabled"),
+    Input("selected-bb", "data"),
+)
+def enable_edit_bb_buttons(selected):
+    if selected:
+        return False, False, False, False
+    return True, True, True, True
+
+
+@callback(
+    Output("edit-bb-modal", "is_open", allow_duplicate=True),
+    Input("edit-bb-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_edit_bb_modal(n_clicks):
+    return True
+
+
+@callback(
+    Output("bb-name-input", "value", allow_duplicate=True),
+    Input("selected-bb", "data"),
+    prevent_initial_call=True,
+)
+def rename(selected_bb):
+    return selected_bb
+
+
+@callback(
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Output("jsme-editor", "smiles"),
+    Output("jsme-editor", "eventSmiles"),
+    Input("bb-smiles-input", "value"),
+    Input("jsme-editor", "eventSmiles"),
+    prevent_initial_call=True,
+)
+def sync_smiles(input, editor):
+    smiles = input if ctx.triggered_id == "bb-smiles-input" else editor
+    return smiles, smiles, smiles
+
+
+@callback(
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Input("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def set_smiles(selected_bb, bb_data):
+    if selected_bb:
+        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
+        return smiles
+    return ""
+
+
+@callback(
+    Output("bb-name-input", "value", allow_duplicate=True),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Input("reset-edit-bb-button", "n_clicks"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
+    if selected_bb:
+        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
+        return selected_bb, smiles
+    return selected_bb, ""
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("save-edit-bb-button", "n_clicks"),
+    State("bb-name-input", "value"),
+    State("bb-smiles-input", "value"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
+    if not name:
+        raise PreventUpdate
+    names = [bb["name"] for bb in bb_data]
+    if name != selected_bb and name in names:
+        raise PreventUpdate  # names must be unique
+    i = names.index(selected_bb)
+
+    bb_patch = Patch()
+    bb_patch[i]["name"] = name
+    bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
+    return bb_patch, name
+
+
+@callback(
+    Output("save-edit-bb-button", "n_clicks"),
+    Input("edit-bb-modal", "is_open"),
+    State("save-edit-bb-button", "n_clicks"),
+)
+def save_edit_bb_on_exit(is_open, n_clicks):
+    if is_open:
+        return no_update
+    return n_clicks + 1
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def edit_bb_name(n_clicks):
+    return False
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-save-button", "n_clicks"),
+    Input("bb-name-input", "n_submit"),
+    Input("bb-name-input", "n_blur"),
+    State("bb-name-input", "readonly"),
+    prevent_initial_call=True,
+)
+def save_bb_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
+    if input_readonly:
+        # Already saved, e.g. blur from clicking the save button
+        raise PreventUpdate
+    return True
+
+
+@callback(
+    Output("bb-name-input", "readonly", allow_duplicate=True),
+    Input("bb-name-input-listener", "event"),
+    prevent_initial_call=True,
+)
+def bb_name_input_double_click(event):
+    if event:
+        return False
+
+@callback(
+    Output("bb-name-button", "style"),
+    Output("bb-name-save-button", "style"),
+    Input("bb-name-input", "readonly"),
+)
+def bb_name_buttons(readonly):
+    if readonly:
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def edit_bb_smiles(n_clicks):
+    return False
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-save-button", "n_clicks"),
+    Input("bb-smiles-input", "n_submit"),
+    Input("bb-smiles-input", "n_blur"),
+    State("bb-smiles-input", "readonly"),
+    prevent_initial_call=True,
+)
+def save_bb_smiles(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
+    if input_readonly:
+        # Already saved, e.g. blur from clicking the save button
+        raise PreventUpdate
+    return True
+
+
+@callback(
+    Output("bb-smiles-input", "readonly", allow_duplicate=True),
+    Input("bb-smiles-input-listener", "event"),
+    prevent_initial_call=True,
+)
+def bb_smiles_input_double_click(event):
+    if event:
+        return False
+
+@callback(
+    Output("bb-smiles-button", "style"),
+    Output("bb-smiles-save-button", "style"),
+    Input("bb-smiles-input", "readonly"),
+)
+def bb_smiles_buttons(readonly):
+    if readonly:
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
+
+
+@callback(
+   Output("building-blocks", "data", allow_duplicate=True),
+   Output("selected-bb", "data", allow_duplicate=True),
+   Output("edit-bb-modal", "is_open", allow_duplicate=True),
+   Input("add-bb-button", "n_clicks"),
+   State("building-blocks", "data"),
+   prevent_initial_call=True,
+)
+def add_new_bb(n_clicks, bb_data):
+    name = unique_bb_name(bb_data)
+    new_bb = {
+        "name": name,
+        "mol":  "",
+        "vertices": None
+    }
+    bb_patch = Patch()
+    bb_patch.append(new_bb)
+    return bb_patch, name, True
+
+
+@callback(
+    Output("building-blocks-modal", "is_open", allow_duplicate=True),
+    Output("add-bb-button", "n_clicks"),
+    Input("menu-add-bb-button", "n_clicks"),
+    State("add-bb-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def menu_add_new_bb(menu_n_clicks, n_clicks):
+    return True, n_clicks + 1
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("delete-bb-button", "n_clicks"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def delete_bb(n_clicks, selected_bb, bb_data):
+    names = [bb["name"] for bb in bb_data]
+    i = names.index(selected_bb)
+    bb_patch = Patch()
+    del bb_patch[i]
+    return bb_patch, ""
+
+
+@callback(
+    Output("fg-bb-bonds-mesh", "state"),
+    Output("fg-bb-atoms-mesh", "state"),
+    Input("selected-bb", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+    State("building-blocks", "data"),
+)
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            return (
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
+                atoms_mesh_state(bb, sphere_radius * 3),
+            )
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+
+
+@callback(
+    Output("edit-fg-modal", "is_open", allow_duplicate=True),
+    Input("edit-fg-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_edit_fg_modal(n_clicks):
+    return True
+
+
+@callback(
+     Output("bb-menu-card", "color"),
+     Input("building-blocks", "data"),
+)
+def set_mol_card_color(bb_data):
+    if bb_data:
+        return "primary"
+    return "danger"
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Input("reset-building-blocks-button", "n_clicks"),
+    State("mol-building-blocks", "data"),
+    State("selected-bb", "data"),
+    prevent_initial_call=True,
+)
+def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb):
+    names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
+    if selected_bb not in names:
+        selected_bb = ""  # selected building block no longer exists
+    return mol_bb_data, selected_bb
+
+
+@callback(
+    Output("mol-building-blocks", "data"),
+    Input("save-building-blocks-button", "n_clicks"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def save_bbs(n_clicks, bb_data):
+    return bb_data
+
+
+@callback(
+    Output("save-building-blocks-button", "n_clicks"),
+    Input("building-blocks-modal", "is_open"),
+    State("save-building-blocks-button", "n_clicks"),
+)
+def save_bbs_on_exit(is_open, n_clicks):
+    if is_open:
+        return no_update
+    return n_clicks + 1

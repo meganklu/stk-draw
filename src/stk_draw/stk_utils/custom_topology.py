@@ -2,6 +2,7 @@ from collections import abc
 import numpy as np
 import stk
 
+
 class CustomTopology:
     """Container for a custom topology graph."""
 
@@ -23,7 +24,10 @@ class CustomTopology:
     ) -> None:
         """Initialize."""
 
-        type_dict = {"cage": stk.cage.Cage, "complex": stk.metal_complex.MetalComplex}
+        type_dict = {
+            "cage": stk.cage.Cage,
+            "complex": stk.metal_complex.MetalComplex,
+        }
 
         class InternalTopology(type_dict[topology_type]):
             _vertex_prototypes = vertex_prototypes  # type: ignore[assignment]
@@ -42,4 +46,3 @@ class CustomTopology:
     def construct(self) -> stk.ConstructionResult:
         """Construct topology."""
         return self._topology_graph.construct()
-
