@@ -41,7 +41,7 @@ building_blocks_modal = dbc.Modal(
                         ),
                     ],
                     align="center",
-                    justify="start",
+                    justify="center",
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
@@ -90,7 +90,7 @@ building_blocks_modal = dbc.Modal(
                         ),
                     ],
                     align="end",
-                    justify="start",
+                    justify="center",
                     class_name="menu-row gy-2",
                 ),
             ]
@@ -162,7 +162,7 @@ edit_bb_modal = dbc.Modal(
                         ),
                     ],
                     align="end",
-                    justify="start",
+                    justify="center",
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
@@ -202,7 +202,7 @@ edit_bb_modal = dbc.Modal(
                         ),
                     ],
                     align="end",
-                    justify="start",
+                    justify="center",
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
@@ -308,7 +308,7 @@ edit_fg_modal = dbc.Modal(
                         ),
                     ],
                     align="center",
-                    justify="start",
+                    justify="center",
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(

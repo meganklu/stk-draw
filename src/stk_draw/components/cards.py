@@ -5,41 +5,31 @@ from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 
 bb_menu_card = dbc.Card(
-    dbc.Row(
-        [
-            dbc.Col(
-                dbc.CardBody(
-                    bb_menu
-                ),
-                md=8,
-                xs=12,
-                align="center",
+    [
+        dbc.CardHeader(
+            bb_menu,
+            class_name="menu-card-header",
+        ),
+        dbc.CardBody(
+            dbc.CardImg(
+                id="bb-image",
+                src="",
+                class_name="img-fluid",
             ),
-            dbc.Col(
-                dbc.CardImg(
-                    id="bb-image",
-                    src="/assets/placeholder286x180.png",
-                    class_name="img-fluid rounded",
-                ),
-                md=4,
-                xs=12,
-                align="center",
-                class_name="bb-img-col",
-            ),
-        ],
-        class_name="g-0",
-    ),
+            class_name="d-flex align-items-center justify-content-center",
+            style={"minHeight": 0},
+        )
+    ],
     id="bb-menu-card",
+    class_name="horizontal-card no-image",
     outline=True,
-    color="primary",
-    class_name="mb-2 gy-2"
 )
 
 topology_graph_card = dbc.Card(
     [
         dbc.CardHeader(
             graph_menu,
-            class_name="menu-card-header"
+            class_name="menu-card-header",
         ),
         dbc.CardBody(
             [topology_graph_view],

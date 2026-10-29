@@ -46,39 +46,70 @@
   box-shadow: none;
 }
 
-/* style card header for graph and molecule cards */
+/* style card headers */
 .menu-card-header {
     background-color: var(--bs-body-bg);
     border-bottom-color: inherit;
 }
 
-/* divide menu and image in building blocks card, matching the card outline */
-#bb-menu-card > .row {
-    border-color: inherit;
+/* style horizontal card */
+.card-img {
+    border-radius: 0;
 }
-
-#bb-menu-card .bb-img-col {
-    border-top: var(--bs-card-border-width) solid;
-    border-color: inherit;
-}
-
+/* medium grid tier (var(--bs-breakpoint-md): 768px) */
 @media (min-width: 768px) {
-    #bb-menu-card .bb-img-col {
-        border-top: 0;
-        border-left: var(--bs-card-border-width) solid;
-        border-color: inherit;
+    .horizontal-card {
+        flex-direction: row;
+    }
+    .horizontal-card > .menu-card-header {
+        border-bottom: 0;
+        border-right: var(--bs-card-border-width) solid;
+        border-right-color: inherit;
+        border-radius: var(--bs-card-inner-border-radius) 0 0 var(--bs-card-inner-border-radius);
+        margin-right: 0;
+        align-content: center;
+        flex: 3 0 60vw;
+    }
+    .horizontal-card > .card-body > .card-img {
+        width: 75%;
     }
 }
 
-/* grow menu controls (except the title label) to fill each wrapped line */
-.menu-row > .col-auto:not(:first-child) {
-    flex: 1 0 auto;
+/* without an image, the header is the whole card: drop the body and the dividing line */
+.horizontal-card.no-image > .card-body {
+    display: none !important; /* override d-flex */
+}
+.horizontal-card.no-image > .menu-card-header {
+    border: 0;
+    border-radius: var(--bs-card-inner-border-radius);
 }
 
-.menu-row > .col-auto > .form-select,
-.menu-row > .col-auto > .btn,
-.menu-row > .col-auto > .btn-group,
-.menu-row > .col-auto > .dropdown > .btn {
+/* grow menu controls (except the title label) to fill each wrapped line,
+   sharing space equally so controls of the same type are the same size */
+.menu-row .col-auto:not(.menu-label) {
+    flex: 1 1 0;
+}
+
+/* button groups get one share per button */
+.menu-row .radio-group {
+    flex-grow: 2;
+}
+
+/* selects use a fixed basis so their options don't change their width */
+.menu-row .col-auto:has(> .form-select) {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+/* keep button labels on one line; the control wraps to the next line instead */
+.menu-row .btn {
+    white-space: nowrap;
+}
+
+.menu-row .form-select,
+.menu-row .btn,
+.menu-row .btn-group,
+.menu-row .dropdown {
     width: 100%;
 }
 

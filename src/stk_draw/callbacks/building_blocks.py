@@ -620,6 +620,7 @@ def deselect_fg_atoms(selected):
 
 @callback(
     Output("bb-image", "src"),
+    Output("bb-menu-card", "class_name"),
     Input("selected-bb", "data"),
     Input("building-blocks", "data"),
 )
@@ -629,8 +630,9 @@ def draw_bb(selected_bb, bb_data):
         if bb_mol_data:
             bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
             AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
-            image = Draw.MolToImage(bb_rdkit, size=(600, 300), fitImage=True)
+            image = Draw.MolToImage(bb_rdkit, size=(500, 300), fitImage=True)
             buffer = io.BytesIO()
             image.save(buffer, format="PNG")
-            return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
-    return ""
+            src = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+            return src, "horizontal-card"
+    return "", "horizontal-card no-image"

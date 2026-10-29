@@ -80,6 +80,7 @@ graph_menu = dbc.Row(
     children=[
         dbc.Col(
             "Topology graph",
+            class_name="menu-label",
             width="auto",
         ),
         dbc.Col(
@@ -94,7 +95,6 @@ graph_menu = dbc.Row(
         dbc.Col(
             vertex_type_select,
             width="auto",
-            style={"flex": "1 0 16rem", "minWidth": 0}, # prevent changing width depending on graph type
         ),
         dbc.Col(
             dbc.Button(
@@ -128,54 +128,67 @@ graph_menu = dbc.Row(
         ),
     ],
     align="center",
-    justify="start",
+    justify="center",
     class_name="menu-row gy-2",
 )
 
 
-bb_menu = dbc.Row(
-    children=[
-        dbc.Col(
-            "Building blocks",
-            width="auto",
+bb_menu = html.Div(
+    [
+        dbc.Row(
+            children=[
+                dbc.Col(
+                    "Building blocks",
+                    class_name="menu-label",
+                    width="auto",
+                ),
+                dbc.Col(
+                    dbc.Select(
+                        id="menu-bb-select",
+                        options=[],
+                        placeholder="Select building block",
+                    ),
+                    width="auto",
+                ),
+            ],
+            align="center",
+            justify="center",
+            class_name="menu-row gy-2 mb-2",
         ),
-        dbc.Col(
-            dbc.Select(
-                id="menu-bb-select",
-                options=[],
-                placeholder="Select building block",
-            ),
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Button(
-                "Edit building blocks",
-                id="edit-bbs-button",
-                n_clicks=0,
-            ),
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Button(
-                "Add new building block",
-                id="menu-add-bb-button",
-                n_clicks=0,
-            ),
-            width="auto",
+        dbc.Row(
+            children=[
+                dbc.Col(
+                    dbc.Button(
+                        "Edit building blocks",
+                        id="edit-bbs-button",
+                        n_clicks=0,
+                    ),
+                    width="auto",
+                ),
+                dbc.Col(
+                    dbc.Button(
+                        "Add new building block",
+                        id="menu-add-bb-button",
+                        n_clicks=0,
+                    ),
+                    width="auto",
+                ),
+            ],
+            align="center",
+            justify="center",
+            class_name="menu-row gy-2",
         ),
         building_blocks_modal,
         edit_bb_modal,
         edit_fg_modal,
-    ],
-    align="center",
-    justify="start",
-    class_name="menu-row gy-2",
+    ]
 )
 
 mol_menu = dbc.Row(
     children=[
         dbc.Col(
             "Molecule",
+            class_name="menu-label",
             width="auto",
         ),
         dbc.Col(
