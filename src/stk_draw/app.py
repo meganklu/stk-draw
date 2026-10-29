@@ -77,6 +77,8 @@ app.layout = html.Div([
             "position": "fixed",
             "top": "25px",
             "right": "25px",
+            "max-width": "500px",
+            "margin-left": "25px",
             "zIndex": 1,
             "display": "flex",
             "flexDirection": "column",
