@@ -379,14 +379,14 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
 
 
 @callback(
-     Output("reset-mol-camera-button", "n_clicks", allow_duplicate=True),
+     Output("stk-molecule-view", "triggerResetCamera"),
      Input("bonds-mesh", "state"),
      Input("atoms-mesh", "state"),
-     State("reset-mol-camera-button", "n_clicks"),
+     State("stk-molecule-view", "triggerResetCamera"),
      prevent_initial_call=True,
 )
-def reset_mol_camera_rendered(bonds_mesh_state, atoms_mesh_state, n_clicks):
-    return n_clicks + 1
+def reset_mol_camera_rendered(bonds_mesh_state, atoms_mesh_state, trigger):
+    return trigger + 1
 
 
 @callback(

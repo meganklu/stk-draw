@@ -5,6 +5,19 @@
     let syncing = false;
     // Last seen state of each camera, to turn zooms and pans into changes
     const lastState = new Map();
+    // The graph and molecule views while synced
+    let linked = null;
+    // Id of the synced view the user last moved, matched when sync turns on
+    let lastMovedId = null;
+
+    function trackMoves(e) {
+        const view = e.target.closest && e.target.closest("#topology-graph-view, #stk-molecule-view");
+        if (view) {
+            lastMovedId = view.id;
+        }
+    }
+    document.addEventListener("pointerdown", trackMoves, true);
+    document.addEventListener("wheel", trackMoves, { capture: true, passive: true });
 
     function getState(camera) {
         return {
@@ -91,6 +104,31 @@
         lastState.set(targetCamera, getState(targetCamera));
     }
 
+    // Don't sync camera changes made by resetting a view's camera, and track
+    // the reset state so later zooms and pans are measured from it. Wraps the
+    // react-vtk-js View's resetCamera (used by triggerResetCamera, mount and
+    // the R key) since vtk.js objects like the renderer are frozen
+    function ignoreResets(view) {
+        if (view.stkDrawResetWrapped) {
+            return;
+        }
+        view.stkDrawResetWrapped = true;
+        const resetCamera = view.resetCamera;
+        view.resetCamera = (...args) => {
+            const wasSyncing = syncing;
+            syncing = true;
+            try {
+                return resetCamera(...args);
+            } finally {
+                syncing = wasSyncing;
+                const camera = view.renderer.getActiveCamera();
+                if (lastState.has(camera)) {
+                    lastState.set(camera, getState(camera));
+                }
+            }
+        };
+    }
+
     function link(source, target) {
         return source.renderer.getActiveCamera().onModified(() => {
             if (syncing) {
@@ -114,6 +152,7 @@
             subscriptions.forEach((s) => s.unsubscribe());
             subscriptions = [];
             lastState.clear();
+            linked = null;
 
             if (!enabled) {
                 return window.dash_clientside.no_update;
@@ -125,16 +164,47 @@
                 return window.dash_clientside.no_update;
             }
 
-            // Molecule matches the graph's camera, proportionally to each
-            // scene, when sync is turned on
+            // The other view matches the last moved view's camera (the graph's
+            // if neither has been moved), proportionally to each scene
+            const [source, target] = lastMovedId === molViewId
+                ? [molView, graphView]
+                : [graphView, molView];
             syncing = true;
             try {
-                copyCamera(graphView, molView, true);
+                copyCamera(source, target, true);
             } finally {
                 syncing = false;
             }
 
+            ignoreResets(graphView);
+            ignoreResets(molView);
             subscriptions = [link(graphView, molView), link(molView, graphView)];
+            linked = { graphView, molView };
+            return window.dash_clientside.no_update;
+        },
+
+        // Reset button: reset the view's camera, and while synced match the
+        // other view to it. Resets after a rebuild go through
+        // triggerResetCamera instead, so they don't move the other view
+        reset_camera: function (n_clicks, viewId) {
+            const view = window.stk_draw.getVtkView(viewId);
+            if (!view) {
+                return window.dash_clientside.no_update;
+            }
+            view.resetCamera();
+
+            const other = !linked ? null
+                : view === linked.graphView ? linked.molView
+                : view === linked.molView ? linked.graphView
+                : null;
+            if (other) {
+                syncing = true;
+                try {
+                    copyCamera(view, other, true);
+                } finally {
+                    syncing = false;
+                }
+            }
             return window.dash_clientside.no_update;
         },
     };

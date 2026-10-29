@@ -716,17 +716,17 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
 
 
 @callback(
-     Output("reset-graph-camera-button", "n_clicks", allow_duplicate=True),
+     Output("topology-graph-view", "triggerResetCamera"),
      Input("edges-mesh", "state"),
      Input("vertices-mesh", "state"),
-     State("reset-graph-camera-button", "n_clicks"),
+     State("topology-graph-view", "triggerResetCamera"),
      State("drag-info", "data"),
      prevent_initial_call=True,
 )
-def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, n_clicks, drag):
+def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, trigger, drag):
     if drag and drag["dragging"]:
         return no_update
-    return n_clicks + 1
+    return trigger + 1
 
 
 @callback(

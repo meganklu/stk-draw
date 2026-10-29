@@ -113,22 +113,24 @@ def enable_decrease_sphere_radius(tube_radius, sphere_radius):
 
 
 # Cameras
-@callback(
-    Output("topology-graph-view", "triggerResetCamera"),
+# Reset buttons reset in the browser so synced views follow; resets after a
+# rebuild use triggerResetCamera and don't move the other view
+clientside_callback(
+    ClientsideFunction(namespace="camera", function_name="reset_camera"),
+    Output("reset-graph-camera-button", "id"),
     Input("reset-graph-camera-button", "n_clicks"),
+    State("topology-graph-view", "id"),
     prevent_initial_call=True,
 )
-def reset_graph_camera(n_clicks):
-    return n_clicks
 
 
-@callback(
-    Output("stk-molecule-view", "triggerResetCamera"),
+clientside_callback(
+    ClientsideFunction(namespace="camera", function_name="reset_camera"),
+    Output("reset-mol-camera-button", "id"),
     Input("reset-mol-camera-button", "n_clicks"),
+    State("stk-molecule-view", "id"),
     prevent_initial_call=True,
 )
-def reset_mol_camera(n_clicks):
-    return n_clicks
 
 
 @callback(
