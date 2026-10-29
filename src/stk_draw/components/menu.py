@@ -8,10 +8,10 @@ from components.building_blocks import building_blocks_modal, edit_bb_modal, edi
 
 interaction_mode_radios = dbc.RadioItems(
     id="interaction-mode-radios",
-    className="btn-group",
-    inputClassName="btn-check",
-    labelClassName="btn btn-outline-primary",
-    labelCheckedClassName="active",
+    class_name="btn-group",
+    input_class_name="btn-check",
+    label_class_name="btn btn-outline-primary",
+    label_checked_class_name="active",
     options=[
         {"label": "Navigate", "value": 1},
         {"label": "Manipulate", "value": 2},
@@ -68,6 +68,14 @@ view_menu = dbc.Row(
         ),
         dbc.Col(
             selection_buttons,
+            width="auto",
+        ),
+        dbc.Col(
+            dbc.Switch(
+                id="sync-views-switch",
+                label="Sync views",
+                value=False,
+            ),
             width="auto",
         ),
     ],

@@ -143,6 +143,27 @@ def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
     return graph_n_clicks + 1, mol_n_clicks + 1
 
 
+@callback(
+    Output("sync-views-switch", "disabled"),
+    Input("topology-graph-card", "color"),
+    Input("stk-molecule-card", "color"),
+)
+def enable_sync_views_switch(graph_card_color, mol_card_color):
+    if graph_card_color == "primary" and mol_card_color == "primary":
+        return False
+    return True
+
+
+clientside_callback(
+    ClientsideFunction(namespace="camera", function_name="sync_cameras"),
+    Output("sync-views-switch", "id"),
+    Input("sync-views-switch", "value"),
+    State("topology-graph-view", "id"),
+    State("stk-molecule-view", "id"),
+    prevent_initial_call=True,
+)
+
+
 # Selection
 @callback(
     Output("select-multiple", "children", allow_duplicate=True),
