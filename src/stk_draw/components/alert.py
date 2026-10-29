@@ -4,7 +4,7 @@ import dash_bootstrap_components as dbc
 from dash import Patch
 
 
-def notify(message: str, color: str = "info", duration: int | float = 5000):
+def notify(message: str, color: str = "info", duration: int | float = 6000):
     alerts = Patch()
     alerts.append(
         dbc.Alert(

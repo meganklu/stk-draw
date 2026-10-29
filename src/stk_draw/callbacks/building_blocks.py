@@ -135,6 +135,20 @@ def enable_edit_bb_buttons(selected):
 
 
 @callback(
+    Output("delete-bb-tooltip", "style"),
+    Output("edit-bb-tooltip", "style"),
+    Output("edit-fgs-tooltip", "style"),
+    Output("new-conformer-tooltip", "style"),
+    Input("delete-bb-button", "disabled"),
+    Input("edit-bb-button", "disabled"),
+    Input("edit-fgs-button", "disabled"),
+    Input("new-conformer-button", "disabled"),
+)
+def enable_edit_bb_tooltips(*disabled):
+    return [{} if d else {"display": "none"} for d in disabled]
+
+
+@callback(
     Output("edit-bb-modal", "is_open", allow_duplicate=True),
     Input("edit-bb-button", "n_clicks"),
     prevent_initial_call=True,
@@ -506,6 +520,18 @@ def enable_edit_fg_buttons(selected):
     if selected:
         return False, False, False
     return True, True, True
+
+
+@callback(
+    Output("select-fg-tooltip", "style"),
+    Output("edit-fg-tooltip", "style"),
+    Output("delete-fg-tooltip", "style"),
+    Input("select-fg-dropdown", "disabled"),
+    Input("edit-fg-button", "disabled"),
+    Input("delete-fg-button", "disabled"),
+)
+def enable_edit_fg_tooltips(*disabled):
+    return [{} if d else {"display": "none"} for d in disabled]
 
 
 @callback(

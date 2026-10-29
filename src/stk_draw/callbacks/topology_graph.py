@@ -410,11 +410,13 @@ def add_vertex(n_clicks, vertex_type, graph_data):
         [next_position, next_position, next_position], vertex_type
     )
     x, y, z = vertex.position
+    id_map = graph.canonical_id_map()
+    mapped_selected = id_map[vertex.id]
     return (
         graph.to_dict(),
-        [vertex.id],
+        [mapped_selected],
         notify(
-            f"Added vertex {vertex.id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            f"Added vertex {mapped_selected}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
             "success",
         ),
     )
@@ -428,16 +430,6 @@ def enable_add_vertex_button(vertex_type):
     if vertex_type:
         return False
     return True
-
-
-@callback(
-    Output("add-vertex-tooltip", "style"),
-    Input("add-vertex-button", "disabled"),
-)
-def enable_add_vertex_tooltip(disabled):
-    if disabled:
-        return {}
-    return {"display": "none"}
 
 
 @callback(
@@ -503,13 +495,14 @@ def enable_delete(selected_vertices, selected_edge):
 
 
 @callback(
+    Output("add-vertex-tooltip", "style"),
     Output("delete-tooltip", "style"),
+    Input("add-vertex-button", "disabled"),
     Input("delete-button", "disabled"),
 )
-def enable_delete_tooltip(disabled):
-    if disabled:
-        return {}
-    return {"display": "none"}
+def enable_graph_tooltips(*disabled):
+    return [{} if d else {"display": "none"} for d in disabled]
+
 
 @callback(
     Output("topology-graph-view", "interactorSettings"),

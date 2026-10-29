@@ -37,7 +37,13 @@ building_blocks_modal = dbc.Modal(
                                 id="delete-bb-button",
                                 n_clicks=0,
                             ),
+                            id="delete-bb-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select building block to delete",
+                            id="delete-bb-tooltip",
+                            target="delete-bb-button-wrapper",
                         ),
                     ],
                     align="center",
@@ -52,7 +58,13 @@ building_blocks_modal = dbc.Modal(
                                 id="edit-bb-button",
                                 n_clicks=0,
                             ),
+                            id="edit-bb-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select building block to edit",
+                            id="edit-bb-tooltip",
+                            target="edit-bb-button-wrapper",
                         ),
                         dbc.Col(
                             dbc.Button(
@@ -60,7 +72,13 @@ building_blocks_modal = dbc.Modal(
                                 id="edit-fgs-button",
                                 n_clicks=0,
                             ),
+                            id="edit-fgs-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select building block to edit functional groups",
+                            id="edit-fgs-tooltip",
+                            target="edit-fgs-button-wrapper",
                         ),
                         dbc.Col(
                             dbc.Button(
@@ -68,7 +86,13 @@ building_blocks_modal = dbc.Modal(
                                 id="new-conformer-button",
                                 n_clicks=0,
                             ),
+                            id="new-conformer-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select building block to generate new conformer",
+                            id="new-conformer-tooltip",
+                            target="new-conformer-button-wrapper",
                         ),
                     ],
                     align="end",
@@ -291,7 +315,13 @@ edit_fg_modal = dbc.Modal(
                                 id="delete-fg-button",
                                 n_clicks=0,
                             ),
+                            id="delete-fg-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select functional group to delete",
+                            id="delete-fg-tooltip",
+                            target="delete-fg-button-wrapper",
                         ),
                     ],
                     align="center",
@@ -303,7 +333,13 @@ edit_fg_modal = dbc.Modal(
 
                         dbc.Col(
                             select_fg_dropdown,
+                            id="select-fg-dropdown-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select functional group to select atoms",
+                            id="select-fg-tooltip",
+                            target="select-fg-dropdown-wrapper",
                         ),
                         dbc.Col(
                             dbc.Button(
@@ -311,7 +347,13 @@ edit_fg_modal = dbc.Modal(
                                 id="edit-fg-button",
                                 n_clicks=0,
                             ),
+                            id="edit-fg-button-wrapper",
                             width="auto",
+                        ),
+                        dbc.Tooltip(
+                            "Select a functional group to edit",
+                            id="edit-fg-tooltip",
+                            target="edit-fg-button-wrapper",
                         ),
                     ],
                     align="center",

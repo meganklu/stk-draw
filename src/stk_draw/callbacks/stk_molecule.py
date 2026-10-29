@@ -171,6 +171,16 @@ def enable_optimize(mol_data):
 
 
 @callback(
+    Output("optimize-tooltip", "style"),
+    Input("optimize-dropdown", "disabled"),
+)
+def enable_optimize_tooltip(disabled):
+    if disabled:
+        return {}
+    return {"display": "none"}
+
+
+@callback(
     Output("optimizer", "data", allow_duplicate=True),
     Input("collapser-button", "n_clicks"),
     prevent_initial_call=True,

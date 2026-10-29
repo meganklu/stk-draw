@@ -107,7 +107,7 @@ graph_menu = dbc.Row(
             width="auto",
         ),
         dbc.Tooltip(
-            "Select a vertex type",
+            "Select vertex type",
             id="add-vertex-tooltip",
             target="add-vertex-button-wrapper",
         ),
@@ -193,7 +193,13 @@ mol_menu = dbc.Row(
         ),
         dbc.Col(
             optimize_dropdown,
+            id="optimize-dropdown-wrapper",
             width="auto",
+        ),
+        dbc.Tooltip(
+            "Build molecule to optimize",
+            id="optimize-tooltip",
+            target="optimize-dropdown-wrapper",
         ),
     ],
     align="center",
