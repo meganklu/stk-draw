@@ -74,3 +74,11 @@ def smiles_from_dict(data: dict) -> str:
         rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
         return Chem.MolToSmiles(rdkit_molecule)
     return ""
+
+
+def rdkit_mol_from_dict(data: dict) -> Chem.Mol | None:
+    """
+    Get rdkit molecule from a dictonary.
+    """
+    if data and data["atomlite"]:
+        return atomlite.json_to_rdkit(data["atomlite"])

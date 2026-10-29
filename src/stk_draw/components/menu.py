@@ -42,6 +42,7 @@ type_select = dbc.Select(
     id="type-select",
     options=topology_type_options(),
     value="",
+    placeholder="Select topology graph type",
 )
 
 
@@ -49,6 +50,7 @@ vertex_type_select = dbc.Select(
     id="vertex-type-select",
     options=[],
     value="",
+    placeholder="Select vertex type",
 )
 
 menu_bar = dbc.Nav(
@@ -141,6 +143,7 @@ bb_menu = dbc.Row(
             dbc.Select(
                 id="menu-bb-select",
                 options=[],
+                placeholder="Select building block",
             ),
             width="auto",
         ),

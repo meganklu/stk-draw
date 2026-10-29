@@ -10,12 +10,11 @@ from dash import Dash, html
 import dash_bootstrap_components as dbc
 from dash_extensions import EventListener
 
-from views.topology_graph import topology_graph_view
-from views.stk_molecule import stk_molecule_view
 from stk_utils.stk_dict import mol_to_dict
 from components.stores import graph_stores, mol_stores, view_stores, bb_stores
 from components.name_row import name_row
-from components.menu import view_menu, graph_menu, bb_menu, mol_menu
+from components.menu import view_menu
+from components.cards import bb_menu_card, topology_graph_card, stk_molecule_card
 from settings.config import initial_tube_radius, initial_sphere_radius
 import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
@@ -93,17 +92,7 @@ app.layout = html.Div([
             dbc.Row(
                 [
                     dbc.Col(
-                        [
-                            dbc.Card(
-                                dbc.CardBody(
-                                    bb_menu
-                                ),
-                                id="bb-menu-card",
-                                outline=True,
-                                color="primary",
-                                class_name="mb-2"
-                            ),
-                        ],
+                        bb_menu_card
                     ),
                 ],
                 class_name="mb-2",
@@ -115,40 +104,12 @@ app.layout = html.Div([
                 class_name="gy-2",
                 children=[
                     dbc.Col(
-                        dbc.Card(
-                            [
-                                dbc.CardHeader(
-                                    graph_menu,
-                                    class_name="menu-card-header"
-                                ),
-                                dbc.CardBody(
-                                    [topology_graph_view],
-                                    style={"minHeight": 0},
-                                ),
-                            ],
-                            id="topology-graph-card",
-                            class_name="h-100",
-                            outline=True,
-                        ),
+                        topology_graph_card,
                         md=6,
                         xs=12,
                     ),
                     dbc.Col(
-                        dbc.Card(
-                            [
-                                dbc.CardHeader(
-                                    mol_menu,
-                                    class_name="menu-card-header"
-                                ),
-                                dbc.CardBody(
-                                    [stk_molecule_view],
-                                    style={"minHeight": 0},
-                                ),
-                            ],
-                            id="stk-molecule-card",
-                            class_name="h-100",
-                            outline=True,
-                        ),
+                        stk_molecule_card,
                         md=6,
                         xs=12,
                     ),

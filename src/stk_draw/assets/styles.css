@@ -46,9 +46,28 @@
   box-shadow: none;
 }
 
+/* style card header for graph and molecule cards */
 .menu-card-header {
     background-color: var(--bs-body-bg);
     border-bottom-color: inherit;
+}
+
+/* divide menu and image in building blocks card, matching the card outline */
+#bb-menu-card > .row {
+    border-color: inherit;
+}
+
+#bb-menu-card .bb-img-col {
+    border-top: var(--bs-card-border-width) solid;
+    border-color: inherit;
+}
+
+@media (min-width: 768px) {
+    #bb-menu-card .bb-img-col {
+        border-top: 0;
+        border-left: var(--bs-card-border-width) solid;
+        border-color: inherit;
+    }
 }
 
 /* grow menu controls (except the title label) to fill each wrapped line */

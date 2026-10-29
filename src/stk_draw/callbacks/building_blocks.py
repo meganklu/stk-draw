@@ -22,12 +22,16 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 import ast
+import base64
+import io
+from rdkit.Chem import AllChem, Draw
 
 from stk_utils.stk_dict import (
     mol_to_dict,
     mol_from_dict,
     smiles_to_mol,
-    smiles_from_dict
+    smiles_from_dict,
+    rdkit_mol_from_dict,
 )
 from stk_utils.building_blocks import get_bb_data, unique_bb_name
 from mesh_states.stk_molecule import (
@@ -612,3 +616,21 @@ def select_fg_placers(n_clicks, selected):
 )
 def deselect_fg_atoms(selected):
     return None
+
+
+@callback(
+    Output("bb-image", "src"),
+    Input("selected-bb", "data"),
+    Input("building-blocks", "data"),
+)
+def draw_bb(selected_bb, bb_data):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
+            AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
+            image = Draw.MolToImage(bb_rdkit, size=(600, 300), fitImage=True)
+            buffer = io.BytesIO()
+            image.save(buffer, format="PNG")
+            return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+    return ""

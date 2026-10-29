@@ -18,6 +18,7 @@ building_blocks_modal = dbc.Modal(
                             dbc.Select(
                                 id="bb-select",
                                 options=[],
+                                placeholder="Select building block",
                             ),
                             width="auto",
                             style={"flex": "5 0 30vw"},
@@ -266,6 +267,7 @@ edit_fg_modal = dbc.Modal(
                             dbc.Select(
                                 id="fg-select",
                                 options=[],
+                                placeholder="Select functional group",
                             ),
                             width=12,
                         ),
