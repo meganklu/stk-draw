@@ -45,24 +45,6 @@ building_blocks_modal = dbc.Modal(
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
-                    style={"height": "60vh"},
-                    justify="center",
-                    class_name="mb-2",
-                    children=dbc.Col(
-                        dbc.Card(
-                            dbc.CardBody(
-                                [
-                                    building_block_view
-                                ],
-                                style={"minHeight": 0},
-                            ),
-                            id="building-block-card",
-                            outline=True,
-                            class_name="h-100",
-                        ),
-                    ),
-                ),
-                dbc.Row(
                     children=[
                         dbc.Col(
                             dbc.Button(
@@ -91,7 +73,24 @@ building_blocks_modal = dbc.Modal(
                     ],
                     align="end",
                     justify="center",
-                    class_name="menu-row gy-2",
+                    class_name="menu-row mb-2 gy-2",
+                ),
+                dbc.Row(
+                    style={"height": "60vh"},
+                    justify="center",
+                    children=dbc.Col(
+                        dbc.Card(
+                            dbc.CardBody(
+                                [
+                                    building_block_view
+                                ],
+                                style={"minHeight": 0},
+                            ),
+                            id="building-block-card",
+                            outline=True,
+                            class_name="h-100",
+                        ),
+                    ),
                 ),
             ]
         ),
@@ -275,31 +274,13 @@ edit_fg_modal = dbc.Modal(
                                 options=[],
                                 placeholder="Select functional group",
                             ),
-                            width=12,
+                            width="auto",
+                            style={"flex": "5 0 30vw"},
                         ),
-                    ],
-                    align="center",
-                    justify="start",
-                    class_name="mb-2",
-                ),
-                dbc.Row(
-                    children=[
                         dbc.Col(
                             dbc.Button(
                                 "Add new functional group",
                                 id="add-fg-button",
-                                n_clicks=0,
-                            ),
-                            width="auto",
-                        ),
-                        dbc.Col(
-                            select_fg_dropdown,
-                            width="auto",
-                        ),
-                        dbc.Col(
-                            dbc.Button(
-                                "Edit functional group",
-                                id="edit-fg-button",
                                 n_clicks=0,
                             ),
                             width="auto",
@@ -318,9 +299,28 @@ edit_fg_modal = dbc.Modal(
                     class_name="menu-row mb-2 gy-2",
                 ),
                 dbc.Row(
+                    children=[
+
+                        dbc.Col(
+                            select_fg_dropdown,
+                            width="auto",
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Edit functional group",
+                                id="edit-fg-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                    ],
+                    align="center",
+                    justify="center",
+                    class_name="menu-row mb-2 gy-2",
+                ),
+                dbc.Row(
                     style={"height": "60vh"},
                     justify="center",
-                    class_name="mb-2",
                     children=dbc.Col(
                         dbc.Card(
                             dbc.CardBody(
