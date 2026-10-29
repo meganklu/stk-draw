@@ -74,7 +74,7 @@ building_blocks_modal = dbc.Modal(
                         dbc.Col(
                             dbc.Button(
                                 "Edit functional groups",
-                                id="edit-fg-button",
+                                id="edit-fgs-button",
                                 n_clicks=0,
                             ),
                             width="auto",
@@ -277,13 +277,21 @@ edit_fg_modal = dbc.Modal(
                 dbc.Row(
                     children=[
                         dbc.Col(
+                            dbc.Button(
+                                "Add new functional group",
+                                id="add-fg-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                        dbc.Col(
                             select_fg_dropdown,
                             width="auto",
                         ),
                         dbc.Col(
                             dbc.Button(
-                                "Add new functional group",
-                                id="add-fg-button",
+                                "Edit functional group",
+                                id="edit-fg-button",
                                 n_clicks=0,
                             ),
                             width="auto",
@@ -343,3 +351,4 @@ edit_fg_modal = dbc.Modal(
     centered=True,
     is_open=False,
 )
+# TODO: make edit-fg-modal layout consistent with building-blocks-modal

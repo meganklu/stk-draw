@@ -120,7 +120,7 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 @callback(
     Output("delete-bb-button", "disabled"),
     Output("edit-bb-button", "disabled"),
-    Output("edit-fg-button", "disabled"),
+    Output("edit-fgs-button", "disabled"),
     Output("new-conformer-button", "disabled"),
     Input("selected-bb", "data"),
 )
@@ -416,7 +416,7 @@ def reset_fg_bb_camera(bonds_state, atoms_state, n_resets):
 
 @callback(
     Output("edit-fg-modal", "is_open", allow_duplicate=True),
-    Input("edit-fg-button", "n_clicks"),
+    Input("edit-fgs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_edit_fg_modal(n_clicks):
@@ -494,13 +494,14 @@ def change_fg_options(fgs):
 
 @callback(
     Output("select-fg-dropdown", "disabled"),
+    Output("edit-fg-button", "disabled"),
     Output("delete-fg-button", "disabled"),
     Input("fg-select", "value"),
 )
 def enable_edit_fg_buttons(selected):
     if selected:
-        return False, False
-    return True, True
+        return False, False, False
+    return True, True, True
 
 @callback(
     Output("selected-bb-fgs", "data", allow_duplicate=True),

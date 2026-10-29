@@ -300,7 +300,7 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
             None,
             [atom1_id, atom2_id],
             notify(
-                f"Edge between atoms {atom1_id} ({element1}) and vertex {atom2_id} ({element2}) with order {order}",
+                f"Bond between atom {atom1_id} ({element1}) and atom {atom2_id} ({element2}) with order {order}",
                 "info",
             ),
         )
