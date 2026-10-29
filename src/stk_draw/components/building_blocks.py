@@ -242,12 +242,65 @@ edit_bb_modal = dbc.Modal(
 )
 
 
+select_fg_dropdown = dbc.DropdownMenu(
+    [
+        dbc.DropdownMenuItem("Select atoms", id="select-fg-atoms-button"),
+        dbc.DropdownMenuItem("Select bonders", id="select-fg-bonders-button"),
+        dbc.DropdownMenuItem("Select deleters", id="select-fg-deleters-button"),
+        dbc.DropdownMenuItem("Select placers", id="select-fg-placers-button"),
+    ],
+    id="select-fg-dropdown",
+    label="Select functional group atoms",
+)
+
+
 edit_fg_modal = dbc.Modal(
     [
         dbc.ModalHeader(dbc.ModalTitle("Edit functional groups")),
         dbc.ModalBody(
             id="edit-fg-modal-body",
             children=[
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            dbc.Select(
+                                id="fg-select",
+                                options=[],
+                            ),
+                            width=12,
+                        ),
+                    ],
+                    align="center",
+                    justify="start",
+                    class_name="mb-2",
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            select_fg_dropdown,
+                            width="auto",
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Add new functional group",
+                                id="add-fg-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                        dbc.Col(
+                            dbc.Button(
+                                "Delete functional group",
+                                id="delete-fg-button",
+                                n_clicks=0,
+                            ),
+                            width="auto",
+                        ),
+                    ],
+                    align="center",
+                    justify="start",
+                    class_name="menu-row mb-2 gy-2",
+                ),
                 dbc.Row(
                     style={"height": "60vh"},
                     justify="center",
