@@ -31,6 +31,7 @@
             let dragging = false;
             let view = null;
             let depth = 0;
+            let grab = null;
             let dragId = null;
             let frame = null;
             let last = [0, 0, 0];
@@ -47,7 +48,8 @@
                         dragId: dragId,
                         dx: total[0],
                         dy: total[1],
-                        dz: total[2]
+                        dz: total[2],
+                        grab: grab
                     }
                 });
                 sent = total.slice();
@@ -87,12 +89,15 @@
                     return;
                 }
 
-                // Depth of the selected vertex
+                // Depth of the grabbed vertex (already selected one or drag to select)
                 const [x, y] = toDisplay(view, e).map(Math.round);
-                const hit = view.pick(x, y, x, y)
-                    .find((h) => h.representationId === "highlight-vertex-rep");
+                const hits = view.pick(x, y, x, y);
+                const hit = hits.find((h) => h.representationId === "highlight-vertex-rep")
+                    || hits.find((h) => h.representationId === "vertices-rep");
                 if (!hit) return;
 
+                // An unselected vertex is selected by the server at the start of the drag
+                grab = hit.representationId === "vertices-rep" ? hit.worldPosition : null;
                 depth = hit.displayPosition[2];
                 dragId = Date.now();
                 total = [0, 0, 0];
@@ -132,7 +137,10 @@
                     cancelAnimationFrame(frame);
                     frame = null;
                 }
-                send(false);
+                // A press without movement is a click, handled by select_graph
+                if (moved) {
+                    send(false);
+                }
                 suppressClick = moved;
             }, true);
 

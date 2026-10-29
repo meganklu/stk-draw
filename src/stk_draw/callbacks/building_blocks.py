@@ -503,6 +503,7 @@ def enable_edit_fg_buttons(selected):
         return False, False, False
     return True, True, True
 
+
 @callback(
     Output("selected-bb-fgs", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),

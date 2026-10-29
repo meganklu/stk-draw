@@ -543,12 +543,26 @@ clientside_callback(
     prevent_initial_call=True,
 )
 def move_vertex(drag, origin, graph_data, selected_vertices):
-    if selected_vertices is None or drag.get("dragId") is None:
+    if drag.get("dragId") is None:
         raise PreventUpdate
 
     graph = TopologyGraph.from_dict(graph_data)
+    selected_on_drag = None
 
     if origin is None or origin["dragId"] != drag["dragId"]:
+        if drag.get("grab") is not None:
+            # Dragging an unselected vertex selects only that vertex
+            vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
+            vertex_id = int(
+                closest_vertex(
+                    np.array(drag["grab"]), vertex_ids, vertex_positions
+                )
+            )
+            selected_vertices = [vertex_id]
+            selected_on_drag = graph.get_vertex(vertex_id)
+        elif selected_vertices is None:
+            raise PreventUpdate
+
         # Record where the vertices started after first message of a new drag
         origin = {
             "dragId": drag["dragId"],
@@ -578,7 +592,16 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 
     if drag["dragging"]:
         # Only notify once the drag ends
+        if selected_on_drag is not None:
+            return (
+                graph_patch,
+                origin,
+                selected_vertices,
+                no_update,
+                selected_on_drag.type,
+            )
         return (graph_patch, origin, no_update, no_update, no_update)
+
     return (
         graph_patch,
         origin,
