@@ -23,7 +23,7 @@ from dash import (
 from dash.exceptions import PreventUpdate
 import ast
 import base64
-import io
+import time
 from rdkit.Chem import AllChem, Draw
 
 from stk_utils.stk_dict import (
@@ -39,7 +39,7 @@ from mesh_states.stk_molecule import (
     bonds_mesh_state,
 )
 from mesh_states.selection import highlight_spheres_mesh_state
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 
 @callback(
     Output("building-blocks-modal", "is_open", allow_duplicate=True),
@@ -88,11 +88,10 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     Input("sphere-radius", "data"),
     Input("color-mode-switch", "value"),
     State("building-blocks", "data"),
-    State("building-block-view", "triggerResetCamera"),
 )
-def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_data, n_resets):
+def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_data):
     # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
@@ -102,7 +101,7 @@ def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_dat
                 atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
                 reset,
             )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
 
 
 @callback(
@@ -111,7 +110,7 @@ def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_dat
      Input("bb-atoms-mesh", "state"),
 )
 def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
-    if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
+    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
         return "danger"
     return "primary"
 
@@ -256,7 +255,7 @@ def edit_bb_name(n_clicks):
 )
 def save_bb_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
     if input_readonly:
-        # Already saved, e.g. blur from clicking the save button
+        # Already saved (e.g., blur from clicking the save button)
         raise PreventUpdate
     return True
 
@@ -300,7 +299,7 @@ def edit_bb_smiles(n_clicks):
 )
 def save_bb_smiles(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
     if input_readonly:
-        # Already saved, e.g. blur from clicking the save button
+        # Already saved (e.g., blur from clicking the save button)
         raise PreventUpdate
     return True
 
@@ -381,11 +380,10 @@ def delete_bb(n_clicks, selected_bb, bb_data):
     Input("sphere-radius", "data"),
     Input("building-blocks", "data"),
     Input("color-mode-switch", "value"),
-    State("fg-building-block-view", "triggerResetCamera"),
 )
-def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, n_resets):
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch):
     # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
@@ -395,7 +393,7 @@ def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_sw
                 atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
                 reset,
             )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
 
 
 @callback(

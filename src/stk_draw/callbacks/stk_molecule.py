@@ -41,11 +41,12 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from components.alert import notify
 import stk
 import stko
 import numpy as np
+import time
 
 
 # Construction
@@ -328,11 +329,10 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("color-mode-switch", "value"),
-    State("stk-molecule-view", "triggerResetCamera"),
 )
-def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, n_resets):
+def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch):
     # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
@@ -340,7 +340,7 @@ def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, n_resets
             atoms_mesh_state(mol, sphere_radius * 3, color_mode_switch),
             reset,
         )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
 
 
 @callback(
@@ -391,7 +391,7 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
      Input("atoms-mesh", "state"),
 )
 def set_mol_card_color(bonds_mesh_state, atoms_mesh_state):
-    if bonds_mesh_state == EMPTY_MESH_STATE and atoms_mesh_state == EMPTY_MESH_STATE:
+    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
         return "danger"
     return "primary"
 

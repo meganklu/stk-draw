@@ -42,7 +42,7 @@ from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tube_mesh_state,
 )
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 from settings.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
@@ -52,6 +52,7 @@ from components.alert import notify
 import numpy as np
 import json
 import base64
+import time
 
 
 # File
@@ -179,7 +180,7 @@ def edit_name(n_clicks):
 )
 def save_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly, name):
     if input_readonly:
-        # Already saved, e.g. blur from clicking the save button
+        # Already saved (e.g., blur from clicking the save button)
         raise PreventUpdate
     # Change graph name
     graph_patch = Patch()
@@ -222,6 +223,8 @@ def name_buttons(readonly):
     prevent_initial_call=True,
 )
 def set_type(graph_data, current_type, selected_vertices):
+    if not graph_data["type"]:
+        return "", [], ""
     if graph_data["type"] == current_type:
         if selected_vertices:
             raise PreventUpdate
@@ -717,14 +720,13 @@ def render_selected_edge(selected_edge, tube_radius, graph_data):
      Output("topology-graph-view", "triggerResetCamera"),
      Input("edges-mesh", "state"),
      Input("vertices-mesh", "state"),
-     State("topology-graph-view", "triggerResetCamera"),
      State("drag-info", "data"),
      prevent_initial_call=True,
 )
-def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, trigger, drag):
+def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, drag):
     if drag and drag["dragging"]:
         return no_update
-    return trigger + 1
+    return time.time()
 
 
 @callback(
@@ -733,6 +735,6 @@ def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, trigger, 
      Input("vertices-mesh", "state"),
 )
 def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
-    if edges_mesh_state == EMPTY_MESH_STATE and vertices_mesh_state == EMPTY_MESH_STATE:
+    if edges_mesh_state == EMPTY_MESH_STATE and vertices_mesh_state == EMPTY_COLORED_MESH_STATE:
         return "danger"
     return "primary"
