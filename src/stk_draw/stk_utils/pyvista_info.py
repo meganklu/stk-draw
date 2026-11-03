@@ -72,8 +72,8 @@ def _offset_direction(
     Unit vector perpendicular to bond atom1-atom2 along which the parallel lines are spread.
 
     Uses a neighboring atom so the lines lie in the local molecular plane
-    (e.g. the plane of a benzene ring).
-    Falls back to an arbitrary perpendicular for linear or isolated fragments (e.g. CO2, N2).
+    (e.g., the plane of a benzene ring).
+    Falls back to an arbitrary perpendicular for linear or isolated fragments (e.g., CO2, N2).
     """
     # Unit vector from atom1 to atom2
     axis = positions[atom2] - positions[atom1]

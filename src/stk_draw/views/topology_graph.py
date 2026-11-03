@@ -3,7 +3,7 @@ import dash_vtk
 from settings.interaction_modes import (
     navigate_interaction,
 )
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 
 topology_graph_view = dash_vtk.View(
@@ -28,7 +28,7 @@ topology_graph_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="vertices-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),

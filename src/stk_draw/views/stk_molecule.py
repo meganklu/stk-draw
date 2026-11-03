@@ -1,6 +1,6 @@
 import dash_vtk
 from settings.interaction_modes import navigate_interaction
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 stk_molecule_view = dash_vtk.View(
     id="stk-molecule-view",
@@ -15,7 +15,7 @@ stk_molecule_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="bonds-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),
@@ -25,7 +25,7 @@ stk_molecule_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="atoms-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),

@@ -10,7 +10,7 @@ from dash_vtk.utils import to_mesh_state
 
 import pyvista as pv
 
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 
 def build_lines(graph):
@@ -44,7 +44,7 @@ def vertices_mesh_state(graph, sphere_radius):
     """
     lines = build_lines(graph)
     if lines.n_points == 0:
-        return EMPTY_MESH_STATE
+        return EMPTY_COLORED_MESH_STATE
     vertices = lines.glyph(
         geom=pv.Sphere(
             radius=sphere_radius, theta_resolution=24, phi_resolution=24

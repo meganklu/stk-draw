@@ -1,6 +1,6 @@
 import dash_vtk
 from settings.interaction_modes import navigate_interaction
-from mesh_states.empty import EMPTY_MESH_STATE
+from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 
 building_block_view = dash_vtk.View(
@@ -16,7 +16,7 @@ building_block_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="bb-bonds-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),
@@ -26,7 +26,7 @@ building_block_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="bb-atoms-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),
@@ -47,7 +47,7 @@ fg_building_block_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="fg-bb-bonds-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),
@@ -57,7 +57,7 @@ fg_building_block_view = dash_vtk.View(
             children=[
                 dash_vtk.Mesh(
                     id="fg-bb-atoms-mesh",
-                    state=EMPTY_MESH_STATE
+                    state=EMPTY_COLORED_MESH_STATE
                 )
             ],
         ),
