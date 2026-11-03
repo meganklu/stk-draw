@@ -19,7 +19,6 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-import ast
 import time
 
 from stk_utils.stk_dict import mol_from_dict
@@ -109,7 +108,7 @@ def set_selected_bb_fgs(bb_data, selected_bb):
 )
 def change_fg_options(fgs):
     if fgs:
-        return [str(fg) for fg in fgs]
+        return [{"label": str(fg), "value": str(i)} for i, fg in enumerate(fgs)]
     return []
 
 
@@ -146,7 +145,7 @@ def enable_edit_fg_tooltips(*disabled):
 )
 def delete_fg(n_clicks, selected):
     fg_patch = Patch()
-    fg_patch.remove(ast.literal_eval(selected)) # TODO: check if this is removing only the first instance that matches
+    del fg_patch[int(selected)]
     return fg_patch, ""
 
 
@@ -202,40 +201,44 @@ def save_edit_fg_on_exit(is_open, n_clicks):
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("select-fg-atoms-button", "n_clicks"),
     State("fg-select", "value"),
+    State("selected-bb-fgs", "data"),
     prevent_initial_call=True,
 )
-def select_fg_atoms(n_clicks, selected):
-    return ast.literal_eval(selected)["atoms"]
+def select_fg_atoms(n_clicks, selected, fgs):
+    return fgs[int(selected)]["atoms"]
 
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("select-fg-bonders-button", "n_clicks"),
     State("fg-select", "value"),
+    State("selected-bb-fgs", "data"),
     prevent_initial_call=True,
 )
-def select_fg_bonders(n_clicks, selected):
-    return ast.literal_eval(selected)["bonders"]
+def select_fg_bonders(n_clicks, selected, fgs):
+    return fgs[int(selected)]["bonders"]
 
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("select-fg-deleters-button", "n_clicks"),
     State("fg-select", "value"),
+    State("selected-bb-fgs", "data"),
     prevent_initial_call=True,
 )
-def select_fg_deleters(n_clicks, selected):
-    return ast.literal_eval(selected)["deleters"]
+def select_fg_deleters(n_clicks, selected, fgs):
+    return fgs[int(selected)]["deleters"]
 
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("select-fg-placers-button", "n_clicks"),
     State("fg-select", "value"),
+    State("selected-bb-fgs", "data"),
     prevent_initial_call=True,
 )
-def select_fg_placers(n_clicks, selected):
-    return ast.literal_eval(selected)["placers"]
+def select_fg_placers(n_clicks, selected, fgs):
+    return fgs[int(selected)]["placers"]
 
 
 @callback(
