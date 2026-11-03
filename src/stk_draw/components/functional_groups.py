@@ -1,6 +1,201 @@
+from dash import dcc
 import dash_bootstrap_components as dbc
+from dash_extensions import EventListener
 
 from views.functional_groups import functional_group_view
+from stk_utils.functional_group_factories import fg_factory_options
+
+
+add_fg_factory_modal = dbc.Modal(
+    [
+        dbc.ModalHeader(dbc.ModalTitle("Add functional group factory")),
+        dbc.ModalBody(
+            id="add-fg-factory-modal-body",
+            children=[
+                dbc.Row(
+                    dbc.Col(
+                        dcc.Dropdown(
+                            id="fg-factory-select",
+                            options=fg_factory_options(),
+                            value=None,
+                            placeholder="Select functional group factory",
+                            multi=False,
+                            clearable=True,
+                            searchable=True,
+                            closeOnSelect=True,
+                        ),
+                    ),
+                    class_name="mb-2"
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=[
+                                EventListener(
+                                    id="fg-string-input-listener",
+                                    events=[{"event": "dblclick", "props": ["target.value", "target.id"]}],
+                                    children=dbc.Input(
+                                        id="fg-string-input",
+                                        placeholder="SMARTS string",
+                                        value="",
+                                        type="text",
+                                        readonly=True,
+                                        n_submit=0,
+                                        n_blur=0,
+                                    ),
+                                ),
+                            ],
+                            width="auto",
+                            style={"flex": "5 0 10vw"},
+                        ),
+                        dbc.Col(
+                            children=[
+                                dbc.Button(
+                                    "Edit SMARTS string",
+                                    id="fg-string-button",
+                                    type="submit",
+                                    class_name="w-100 text-nowrap",
+                                ),
+                                dbc.Button(
+                                    "Save SMARTS string",
+                                    id="fg-string-save-button",
+                                    type="submit",
+                                    class_name="w-100 text-nowrap",
+                                    style={"display": "none"},
+                                ),
+                            ],
+                            width="auto",
+                            id="fg-string-button-col",
+                        ),
+                    ],
+                    id="fg-string-row",
+                    align="center",
+                    justify="center",
+                    class_name="menu-row mb-2 gy-2",
+                    style={"display": "none"},
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=[
+                                "Bonders"
+                            ],
+                            width=2,
+                        ),
+                        dbc.Col(
+                            children=[
+                                dcc.Dropdown(
+                                    id="bonders-dropdown",
+                                    options=[],
+                                    value=[],
+                                    multi=True,
+                                    clearable=True,
+                                    searchable=False,
+                                    placeholder="Select bonders",
+                                    closeOnSelect=False,
+                                    debounce=True,
+                                ),
+                            ],
+                            width=10,
+                        ),
+                    ],
+                    id="fg-bonders-row",
+                    align="center",
+                    justify="center",
+                    class_name="mb-2",
+                    style={"display": "none"},
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=[
+                                "Deleters"
+                            ],
+                            width=2,
+                        ),
+                        dbc.Col(
+                            children=[
+                                dcc.Dropdown(
+                                    id="deleters-dropdown",
+                                    options=[],
+                                    value=[],
+                                    multi=True,
+                                    clearable=True,
+                                    searchable=False,
+                                    placeholder="Select deleters",
+                                    closeOnSelect=False,
+                                    debounce=True,
+                                ),
+                            ],
+                            width=10,
+                        ),
+                    ],
+                    id="fg-deleters-row",
+                    align="center",
+                    justify="center",
+                    class_name="mb-2",
+                    style={"display": "none"},
+                ),
+                dbc.Row(
+                    children=[
+                        dbc.Col(
+                            children=[
+                                "Placers"
+                            ],
+                            width=2,
+                        ),
+                        dbc.Col(
+                            children=[
+                                dcc.Dropdown(
+                                    id="placers-dropdown",
+                                    options=[],
+                                    value=[],
+                                    multi=True,
+                                    clearable=True,
+                                    searchable=False,
+                                    placeholder="Select placers",
+                                    closeOnSelect=False,
+                                    debounce=True,
+                                ),
+                            ],
+                            width=10,
+                        ),
+                    ],
+                    id="fg-placers-row",
+                    align="center",
+                    justify="center",
+                    style={"display": "none"},
+                ),
+            ],
+        ),
+        dbc.ModalFooter(
+            [
+                dbc.Button(
+                    "Add",
+                    id="add-fg-factory-save-button",
+                    class_name="ms-auto",
+                    n_clicks=0,
+                ),
+            ]
+        ),
+    ],
+    id="add-fg-factory-modal",
+    centered=True,
+    is_open=False,
+    scrollable=True,
+)
+
+
+add_fg_dropdown = dbc.DropdownMenu(
+    [
+        dbc.DropdownMenuItem("Add functional group factory", id="add-fg-factory-button"),
+        dbc.DropdownMenuItem("Add SMARTS functional group factory", id="add-smarts-fg-factory-button"),
+        add_fg_factory_modal,
+    ],
+    id="add-fg-dropdown",
+    label="Add new functional group",
+)
+
 
 select_fg_dropdown = dbc.DropdownMenu(
     [
@@ -25,20 +220,20 @@ edit_fg_modal = dbc.Modal(
                 dbc.Row(
                     children=[
                         dbc.Col(
-                            dbc.Select(
+                            dcc.Dropdown(
                                 id="fg-select",
                                 options=[],
                                 placeholder="Select functional group",
+                                multi=False,
+                                clearable=True,
+                                searchable=False,
+                                closeOnSelect=True,
                             ),
                             width="auto",
                             style={"flex": "5 0 30vw"},
                         ),
                         dbc.Col(
-                            dbc.Button(
-                                "Add new functional group",
-                                id="add-fg-button",
-                                n_clicks=0,
-                            ),
+                            add_fg_dropdown,
                             width="auto",
                         ),
                         dbc.Col(
@@ -132,5 +327,6 @@ edit_fg_modal = dbc.Modal(
     size="xl",
     centered=True,
     is_open=False,
+    scrollable=True,
 )
 # TODO: make edit-fg-modal layout consistent with building-blocks-modal

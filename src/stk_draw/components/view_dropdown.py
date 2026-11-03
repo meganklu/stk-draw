@@ -47,6 +47,7 @@ vertex_colors_modal = dbc.Modal(
     ],
     id="vertex-colors-modal",
     is_open=False,
+    scrollable=True,
 )
 
 appearance_dropdown = dbc.DropdownMenu(

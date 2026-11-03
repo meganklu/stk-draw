@@ -368,7 +368,7 @@ def delete_bb(n_clicks, selected_bb, bb_data):
     i = names.index(selected_bb)
     bb_patch = Patch()
     del bb_patch[i]
-    return bb_patch, ""
+    return bb_patch, None
 
 
 @callback(
@@ -392,7 +392,7 @@ def set_mol_card_color(bb_data):
 def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb):
     names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
     if selected_bb not in names:
-        selected_bb = ""  # selected building block no longer exists
+        selected_bb = None  # selected building block no longer exists
     return mol_bb_data, selected_bb
 
 

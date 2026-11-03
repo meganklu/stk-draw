@@ -1,3 +1,4 @@
+from dash import dcc
 import dash_bootstrap_components as dbc
 import dash_bio as dashbio
 from dash_extensions import EventListener
@@ -15,10 +16,15 @@ building_blocks_modal = dbc.Modal(
                 dbc.Row(
                     children=[
                         dbc.Col(
-                            dbc.Select(
+                            dcc.Dropdown(
                                 id="bb-select",
                                 options=[],
+                                value=None,
                                 placeholder="Select building block",
+                                multi=False,
+                                clearable=True,
+                                searchable=False,
+                                closeOnSelect=True,
                             ),
                             width="auto",
                             style={"flex": "5 0 30vw"},
@@ -139,6 +145,7 @@ building_blocks_modal = dbc.Modal(
     size="xl",
     centered=True,
     is_open=False,
+    scrollable=True,
 )
 
 
@@ -269,4 +276,5 @@ edit_bb_modal = dbc.Modal(
     size="xl",
     centered=True,
     is_open=False,
+    scrollable=True,
 )

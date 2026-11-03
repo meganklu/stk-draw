@@ -1,4 +1,4 @@
-from dash import html
+from dash import dcc, html
 import dash_bootstrap_components as dbc
 
 from stk_utils.topology_types import topology_type_options
@@ -39,19 +39,26 @@ optimize_dropdown = dbc.DropdownMenu(
 )
 
 
-type_select = dbc.Select(
+type_select = dcc.Dropdown(
     id="type-select",
     options=topology_type_options(),
-    value="",
     placeholder="Select topology graph type",
+    multi=False,
+    clearable=False,
+    searchable=True,
+    closeOnSelect=True,
 )
 
 
-vertex_type_select = dbc.Select(
+vertex_type_select = dcc.Dropdown(
     id="vertex-type-select",
     options=[],
-    value="",
+    value=None,
     placeholder="Select vertex type",
+    multi=False,
+    clearable=True,
+    searchable=True,
+    closeOnSelect=True,
 )
 
 menu_bar = dbc.Nav(
@@ -152,10 +159,15 @@ bb_menu = html.Div(
                     width="auto",
                 ),
                 dbc.Col(
-                    dbc.Select(
+                    dcc.Dropdown(
                         id="menu-bb-select",
                         options=[],
+                        value=None,
                         placeholder="Select building block",
+                        multi=False,
+                        clearable=True,
+                        searchable=False,
+                        closeOnSelect=True,
                     ),
                     width="auto",
                 ),

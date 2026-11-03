@@ -224,15 +224,15 @@ def name_buttons(readonly):
 )
 def set_type(graph_data, current_type, selected_vertices):
     if not graph_data["type"]:
-        return "", [], ""
+        return None, [], None
     if graph_data["type"] == current_type:
         if selected_vertices:
             raise PreventUpdate
-        return no_update, no_update, ""
+        return no_update, no_update, None
     return (
         graph_data["type"],
         vertex_types(graph_data["type"]),
-        "",
+        None,
     )
 
 
@@ -252,7 +252,7 @@ def change_type(type):
     return (
         graph_patch,
         vertex_types(type),
-        "",
+        None,
         notify(f"Graph type changed to {type}", "success"),
     )
 
@@ -336,14 +336,14 @@ def select_graph(
         if vertex_id in selected_vertices:
             # Deselect
             selected_vertices.remove(vertex_id)
-            return (no_update, selected_vertices or None, None, no_update, "")
+            return (no_update, selected_vertices or None, None, no_update, None)
 
         if select_multiple == "Disable select multiple":
             selected_vertices.append(vertex_id)
             if selected_type == vertex.type:
                 type = selected_type
             else:
-                type = ""
+                type = None
             return (
                 no_update,
                 selected_vertices,
@@ -367,7 +367,7 @@ def select_graph(
                 f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
                 "success",
             ),
-            "",
+            None,
         )
 
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
@@ -377,7 +377,7 @@ def select_graph(
         )
         if selected_edge == [vertex1_id, vertex2_id]:
             # Deselect
-            return no_update, None, None, no_update, ""
+            return no_update, None, None, no_update, None
         num_connections = graph.get_edge(
             vertex1_id, vertex2_id
         ).num_connections
@@ -389,7 +389,7 @@ def select_graph(
                 f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
                 "info",
             ),
-            "",
+            None,
         )
 
     raise PreventUpdate
@@ -468,7 +468,7 @@ def delete(
                 None,
                 no_update,
                 notify(f"Removed vertices {selected_vertices}", "success"),
-                "",
+                None,
             )
         if selected_edge:
             graph.remove_edge(selected_edge[0], selected_edge[1])
@@ -480,7 +480,7 @@ def delete(
                     f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
                     "success",
                 ),
-                "",
+                None,
             )
     raise PreventUpdate
 
@@ -601,7 +601,7 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
         origin,
         None,
         notify("\n".join(message), "success"),
-        "",
+        None,
     )
 
 

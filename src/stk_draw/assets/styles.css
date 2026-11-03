@@ -1,3 +1,53 @@
+/* style Dash 4 dcc components with the Litera Bootstrap theme */
+html:root {
+  --Dash-Spacing: calc(var(--bs-border-radius) / 1.5);
+  /* Litera hardcodes its input border colour instead of --bs-border-color */
+  --Dash-Stroke-Strong: rgba(0, 0, 0, 0.1);
+  --Dash-Stroke-Weak: var(--bs-border-color-translucent);
+  --Dash-Fill-Interactive-Strong: var(--bs-primary);
+  --Dash-Fill-Interactive-Weak: var(--bs-primary-bg-subtle);
+  --Dash-Fill-Inverse-Strong: var(--bs-body-bg);
+  --Dash-Fill-Primary-Hover: var(--bs-tertiary-bg);
+  --Dash-Fill-Primary-Active: var(--bs-secondary-bg);
+  --Dash-Fill-Disabled: var(--bs-border-color-translucent);
+  --Dash-Text-Primary: var(--bs-body-color);
+  --Dash-Text-Strong: var(--bs-emphasis-color);
+  --Dash-Text-Weak: var(--bs-secondary-color);
+  --Dash-Text-Disabled: var(--bs-tertiary-color);
+}
+
+/* match the Bootstrap .form-select size, shape and placeholder for dcc.Dropdown */
+.dash-dropdown,
+.dash-dropdown-content {
+  border-radius: var(--bs-border-radius);
+}
+
+.dash-dropdown {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.dash-dropdown .dash-dropdown-trigger {
+  padding: 0.5rem 1.1rem;
+}
+
+.dash-dropdown .dash-dropdown-placeholder {
+  color: var(--bs-secondary-color);
+}
+
+/* match the Bootstrap .form-select focus ring */
+.dash-dropdown:focus,
+.dash-dropdown[aria-expanded="true"] {
+  border-color: #a2c1f6;
+  outline: 0;
+  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+}
+
+.dash-dropdown-search-container:focus-within {
+  border-color: #a2c1f6;
+  outline: 0;
+  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+}
+
 /* restyle radio items to button group */
 .radio-group .form-check {
   padding-left: 0;
@@ -95,8 +145,8 @@
     flex-grow: 2;
 }
 
-/* selects use a fixed basis so their options don't change their width */
-.menu-row .col-auto:has(> .form-select) {
+/* dropdowns use a fixed basis so their options don't change their width */
+.menu-row .col-auto:has(.dash-dropdown) {
     flex: 1 1 16rem;
     min-width: 0;
 }
@@ -106,7 +156,7 @@
     white-space: nowrap;
 }
 
-.menu-row .form-select,
+.menu-row .dash-dropdown,
 .menu-row .btn,
 .menu-row .btn-group,
 .menu-row .dropdown {

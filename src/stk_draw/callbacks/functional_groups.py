@@ -20,9 +20,11 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 import time
+import stk
 
-from stk_utils.stk_dict import mol_from_dict
+from stk_utils.stk_dict import mol_from_dict, mol_to_dict
 from stk_utils.building_blocks import get_bb_data
+from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices, get_fg_factory_class
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -146,7 +148,7 @@ def enable_edit_fg_tooltips(*disabled):
 def delete_fg(n_clicks, selected):
     fg_patch = Patch()
     del fg_patch[int(selected)]
-    return fg_patch, ""
+    return fg_patch, None
 
 
 @callback(
@@ -161,8 +163,8 @@ def reset_edit_fg_modal(n_clicks, selected_bb, bb_data):
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
-            return bb_mol_data["functional_groups"], ""
-    return [], ""
+            return bb_mol_data["functional_groups"], None
+    return [], None
 
 
 @callback(
@@ -257,3 +259,201 @@ def select_fg_placers(n_clicks):
 )
 def deselect_fg_atoms(selected):
     return None
+
+
+@callback(
+    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Input("add-fg-factory-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_add_fg_factory_modal(n_clicks):
+    return True
+
+
+@callback(
+    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Output("fg-factory-select", "value"),
+    Input("add-smarts-fg-factory-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_add_smarts_fg_factory_modal(n_clicks):
+    return True, "SMARTS functional group factory"
+
+
+@callback(
+    Output("fg-string-input", "readonly", allow_duplicate=True),
+    Input("fg-string-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def edit_fg_string(n_clicks):
+    return False
+
+
+@callback(
+    Output("fg-string-input", "readonly", allow_duplicate=True),
+    Input("fg-string-save-button", "n_clicks"),
+    Input("fg-string-input", "n_submit"),
+    Input("fg-string-input", "n_blur"),
+    State("fg-string-input", "readonly"),
+    prevent_initial_call=True,
+)
+def save_fg_string(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
+    if input_readonly:
+        # Already saved (e.g., blur from clicking the save button)
+        raise PreventUpdate
+    return True
+
+
+@callback(
+    Output("fg-string-input", "readonly", allow_duplicate=True),
+    Input("fg-string-input-listener", "event"),
+    prevent_initial_call=True,
+)
+def fg_string_input_double_click(event):
+    if event:
+        return False
+
+
+@callback(
+    Output("fg-string-button", "style"),
+    Output("fg-string-save-button", "style"),
+    Input("fg-string-input", "readonly"),
+)
+def fg_string_buttons(readonly):
+    if readonly:
+        return {}, {"display": "none"}
+    return {"display": "none"}, {}
+
+
+@callback(
+    Output("fg-string-input-listener", "events"),
+    Output("fg-string-button-col", "style"),
+    Input("fg-factory-select", "value"),
+)
+def enable_fg_string_edit(fg_factory):
+    if fg_factory == "SMARTS functional group factory":
+        return (
+            [{"event": "dblclick", "props": ["target.value", "target.id"]}],
+            {},
+        )
+    return [], {"display": "none"}
+
+
+@callback(
+    Output("fg-string-row", "style"),
+    Output("fg-bonders-row", "style"),
+    Output("fg-deleters-row", "style"),
+    Output("fg-placers-row", "style"),
+    Input("fg-factory-select", "value"),
+)
+def show_factory_options(fg_factory):
+    if fg_factory == "Ring amine factory":
+        return (
+            {},
+            {"display": "none"},
+            {"display": "none"},
+            {"display": "none"},
+        )
+    elif fg_factory:
+        return {}, {}, {}, {}
+    return (
+        {"display": "none"},
+        {"display": "none"},
+        {"display": "none"},
+        {"display": "none"},
+    )
+
+
+@callback(
+    Output("fg-string-input", "value"),
+    Input("fg-factory-select", "value"),
+)
+def set_factory_string(fg_factory):
+    return get_fg_factory_string(fg_factory)
+
+
+@callback(
+    Output("bonders-dropdown", "value"),
+    Output("deleters-dropdown", "value"),
+    Output("placers-dropdown", "value"),
+    Input("bonders-dropdown", "options"),
+    Input("deleters-dropdown", "options"),
+    Input("placers-dropdown", "options"),
+    Input("fg-factory-select", "value"),
+)
+def set_factory_defaults(bonders_options, deleters_options, placers_options, fg_factory):
+    return get_fg_factory_defaults(fg_factory)
+
+
+@callback(
+    Output("bonders-dropdown", "options"),
+    Output("deleters-dropdown", "options"),
+    Output("placers-dropdown", "options"),
+    Input("fg-string-input", "value"),
+    Input("fg-string-input", "readonly"),
+)
+def set_factory_atom_options(fg_string, read_only):
+    if read_only:
+        options = get_atom_indices(fg_string)
+        return options, options, options
+    raise PreventUpdate
+
+
+@callback(
+    Output("add-fg-factory-save-button", "disabled"),
+    Input("fg-factory-select", "value"),
+    Input("fg-string-input", "value"),
+    Input("bonders-dropdown", "value"),
+)
+def enable_add_fg_button(fg_factory, fg_string, bonders):
+    if fg_factory == "Ring amine factory":
+        return False
+    if fg_string and bonders:
+        return False
+    return True
+
+
+@callback(
+    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("fg-select", "value", allow_duplicate=True),
+    Input("add-fg-factory-save-button", "n_clicks"),
+    State("building-blocks", "data"),
+    State("selected-bb", "data"),
+    State("selected-bb-fgs", "data"),
+    State("fg-factory-select", "value"),
+    State("fg-string-input", "value"),
+    State("bonders-dropdown", "value"),
+    State("deleters-dropdown", "value"),
+    State("placers-dropdown", "value"),
+    prevent_initial_call=True,
+)
+def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, bonders, deleters, placers):
+    bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+    bb_mol_data["functional_groups"] = fgs
+    bb_mol = mol_from_dict(bb_mol_data)
+
+    fg_factory_class = get_fg_factory_class(fg_factory)
+
+    if fg_factory == "Ring amine factory":
+        new_mol = stk.BuildingBlock.init_from_molecule(
+            molecule=bb_mol,
+            functional_groups=fg_factory_class()
+        )
+
+    if not deleters:
+        deleters = []
+
+    if fg_factory == "SMARTS functional group factory":
+        new_mol = stk.BuildingBlock.init_from_molecule(
+            molecule=bb_mol,
+            functional_groups=fg_factory_class(fg_string, bonders, deleters, placers)
+        )
+    else:
+        new_mol = stk.BuildingBlock.init_from_molecule(
+            molecule=bb_mol,
+            functional_groups=fg_factory_class(bonders, deleters, placers)
+        )
+
+    new_fgs = mol_to_dict(new_mol)["functional_groups"]
+    return False, new_fgs, None
