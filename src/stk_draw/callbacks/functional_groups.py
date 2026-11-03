@@ -19,9 +19,13 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
+import base64
 import time
 import stk
+from rdkit import Chem
+from rdkit.Chem import AllChem, Draw
 
+from settings.atom_colors import get_rdkit_atom_palette
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict
 from stk_utils.building_blocks import get_bb_data
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
@@ -401,16 +405,19 @@ def set_factory_atom_options(fg_string, read_only):
 
 @callback(
     Output("add-fg-factory-save-button", "disabled"),
+    Output("add-fg-factory-save-tooltip", "children"),
     Input("fg-factory-select", "value"),
     Input("fg-string-input", "value"),
     Input("bonders-dropdown", "value"),
 )
 def enable_add_fg_button(fg_factory, fg_string, bonders):
     if fg_factory == "Ring amine factory":
-        return False
+        return False, no_update
     if fg_string and bonders:
-        return False
-    return True
+        return False, no_update
+    if fg_string:
+        return True, "Select bonders to add functional group factory"
+    return True, "Input SMARTS string and select bonders to add functional group factory"
 
 
 @callback(
@@ -448,3 +455,47 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
 
     new_fgs = mol_to_dict(new_mol)["functional_groups"]
     return False, new_fgs, None
+
+
+@callback(
+    Output("add-fg-factory-save-tooltip", "style"),
+    Input("add-fg-factory-save-button", "disabled"),
+)
+def enable_optimize_tooltip(disabled):
+    if disabled:
+        return {}
+    return {"display": "none"}
+
+
+@callback(
+     Output("fg-factory-image-card", "color"),
+     Input("fg-factory-image", "src"),
+)
+def set_mol_card_color(src):
+    if src:
+        return "primary"
+    return "danger"
+
+
+@callback(
+    Output("fg-factory-image", "src"),
+    Input("fg-string-input", "value"),
+    Input("color-mode-switch", "value"),
+)
+def draw_bb(fg_string, color_mode_switch):
+    if fg_string:
+        fg_rdkit = Chem.MolFromSmarts(fg_string)
+        if fg_rdkit:
+            AllChem.Compute2DCoords(fg_rdkit, clearConfs=True)
+            drawer = Draw.MolDraw2DCairo(300, 300)
+            opts = drawer.drawOptions()
+            if not color_mode_switch:
+                Draw.SetDarkMode(opts)
+            # After SetDarkMode, which replaces the palette
+            opts.setAtomPalette(get_rdkit_atom_palette(color_mode_switch))
+            opts.clearBackground = False  # transparent background
+            drawer.DrawMolecule(fg_rdkit)
+            drawer.FinishDrawing()
+            src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
+            return src
+    return ""

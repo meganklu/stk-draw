@@ -23,7 +23,6 @@ FUNCTIONAL_GROUP_FACTORIES = {
     ),
     "Bromo factory": ("[*][Br]", (0,), (1,), None),
     "Carboxylic acid factory": (
-        stk.CarboxylicAcidFactory,
         "[*][C](=[O])[O][H]",
         (1,),
         (3, 4),
