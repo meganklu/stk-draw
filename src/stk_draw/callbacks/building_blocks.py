@@ -165,11 +165,17 @@ def rename(selected_bb):
     Output("jsme-editor", "smiles"),
     Output("jsme-editor", "eventSmiles"),
     Input("bb-smiles-input", "value"),
+    Input("bb-smiles-input", "readonly"),
     Input("jsme-editor", "eventSmiles"),
     prevent_initial_call=True,
 )
-def sync_smiles(input, editor):
-    smiles = input if ctx.triggered_id == "bb-smiles-input" else editor
+def sync_smiles(input, read_only, editor):
+    if ctx.triggered_id == "bb-smiles-input" and read_only:
+        smiles = input
+    elif ctx.triggered_id == "jsme-editor":
+        smiles = editor
+    else:
+        smiles = no_update
     return smiles, smiles, smiles
 
 
@@ -262,10 +268,11 @@ def save_bb_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
 
 @callback(
     Output("bb-name-input", "readonly", allow_duplicate=True),
-    Input("bb-name-input-listener", "event"),
+    Input("bb-name-input-listener", "n_events"),
+    State("bb-name-input-listener", "event"),
     prevent_initial_call=True,
 )
-def bb_name_input_double_click(event):
+def bb_name_input_double_click(n_events, event):
     if event:
         return False
 
@@ -306,10 +313,11 @@ def save_bb_smiles(button_n_clicks, input_n_submit, input_n_blur, input_readonly
 
 @callback(
     Output("bb-smiles-input", "readonly", allow_duplicate=True),
-    Input("bb-smiles-input-listener", "event"),
+    Input("bb-smiles-input-listener", "n_events"),
+    State("bb-smiles-input-listener", "event"),
     prevent_initial_call=True,
 )
-def bb_smiles_input_double_click(event):
+def bb_smiles_input_double_click(n_events, event):
     if event:
         return False
 

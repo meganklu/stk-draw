@@ -194,10 +194,11 @@ def save_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly, nam
 
 @callback(
     Output("name-input", "readonly", allow_duplicate=True),
-    Input("name-input-listener", "event"),
+    Input("name-input-listener", "n_events"),
+    State("name-input-listener", "event"),
     prevent_initial_call=True,
 )
-def name_input_double_click(event):
+def name_input_double_click(n_events, event):
     if event:
         return False
 

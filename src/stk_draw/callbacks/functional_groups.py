@@ -310,10 +310,11 @@ def save_fg_string(button_n_clicks, input_n_submit, input_n_blur, input_readonly
 
 @callback(
     Output("fg-string-input", "readonly", allow_duplicate=True),
-    Input("fg-string-input-listener", "event"),
+    Input("fg-string-input-listener", "n_events"),
+    State("fg-string-input-listener", "event"),
     prevent_initial_call=True,
 )
-def fg_string_input_double_click(event):
+def fg_string_input_double_click(n_events, event):
     if event:
         return False
 
@@ -452,9 +453,11 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
             molecule=bb_mol,
             functional_groups=stk.SmartsFunctionalGroupFactory(fg_string, bonders, deleters, placers)
         )
-
+    all_fgs = []
+    all_fgs.append(fgs)
     new_fgs = mol_to_dict(new_mol)["functional_groups"]
-    return False, new_fgs, None
+    all_fgs.append(new_fgs)
+    return False, all_fgs, None
 
 
 @callback(
