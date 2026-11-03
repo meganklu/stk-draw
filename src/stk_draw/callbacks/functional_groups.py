@@ -113,6 +113,10 @@ def set_selected_bb_fgs(bb_data, selected_bb):
     Input("selected-bb-fgs", "data"),
 )
 def change_fg_options(fgs):
+    return fg_options(fgs)
+
+
+def fg_options(fgs):
     if fgs:
         return [{"label": str(fg), "value": str(i)} for i, fg in enumerate(fgs)]
     return []
@@ -276,7 +280,7 @@ def open_add_fg_factory_modal(n_clicks):
 
 @callback(
     Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
-    Output("fg-factory-select", "value"),
+    Output("fg-factory-select", "value", allow_duplicate=True),
     Input("add-smarts-fg-factory-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -424,7 +428,9 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 @callback(
     Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
     Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("fg-select", "options", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
+    Output("fg-factory-select", "value", allow_duplicate=True),
     Input("add-fg-factory-save-button", "n_clicks"),
     State("building-blocks", "data"),
     State("selected-bb", "data"),
@@ -438,7 +444,6 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 )
 def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, bonders, deleters, placers):
     bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
-    bb_mol_data["functional_groups"] = fgs
     bb_mol = mol_from_dict(bb_mol_data)
 
     if fg_factory == "Ring amine factory":
@@ -453,11 +458,12 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
             molecule=bb_mol,
             functional_groups=stk.SmartsFunctionalGroupFactory(fg_string, bonders, deleters, placers)
         )
-    all_fgs = []
-    all_fgs.append(fgs)
+    fgs = fgs or []
     new_fgs = mol_to_dict(new_mol)["functional_groups"]
-    all_fgs.append(new_fgs)
-    return False, all_fgs, None
+    all_fgs = fgs + new_fgs
+    # Select the first of the new fgs (or clear the selection)
+    selected_fg = str(len(fgs)) if new_fgs else None
+    return False, all_fgs, fg_options(all_fgs), selected_fg, None
 
 
 @callback(
