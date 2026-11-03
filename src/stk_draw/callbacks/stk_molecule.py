@@ -475,7 +475,6 @@ def export_mol_message(export_data):
 
 clientside_callback(
     ClientsideFunction(namespace="export", function_name="export_graphics"),
-    Output("mol-to-png-button", "id"),
     Input("mol-to-png-button", "n_clicks"),
     State("stk-molecule-view", "id"),
     State("graph", "data"),

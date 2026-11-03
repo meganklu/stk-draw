@@ -649,16 +649,21 @@ def deselect_fg_atoms(selected):
     Output("bb-menu-card", "class_name"),
     Input("selected-bb", "data"),
     Input("building-blocks", "data"),
+    Input("color-mode-switch", "value"),
 )
-def draw_bb(selected_bb, bb_data):
+def draw_bb(selected_bb, bb_data, color_mode_switch):
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
             bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
             AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
-            image = Draw.MolToImage(bb_rdkit, size=(500, 300), fitImage=True)
-            buffer = io.BytesIO()
-            image.save(buffer, format="PNG")
-            src = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+            drawer = Draw.MolDraw2DCairo(500, 300)
+            opts = drawer.drawOptions()
+            if not color_mode_switch:
+                Draw.SetDarkMode(opts)
+            opts.clearBackground = False  # transparent background
+            drawer.DrawMolecule(bb_rdkit)
+            drawer.FinishDrawing()
+            src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
             return src, "horizontal-card"
     return "", "horizontal-card no-image"

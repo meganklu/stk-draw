@@ -12,6 +12,11 @@
     }
 
     window.dash_clientside.color = {
+        change_color_mode: function (switchOn) {
+            document.documentElement.setAttribute("data-bs-theme", switchOn ? "light" : "dark");
+            return window.dash_clientside.no_update
+        },
+
         change_vertex_colors: function (n_clicks, graphData) {
             if (!graphData) {
                 return [
@@ -31,6 +36,6 @@
             const patch = new window.dash_clientside.Patch();
             patch.assign(["vertex_type_colors"], typeColors);
             return patch.build();
-        }
-    }
+        },
+    };
 })();

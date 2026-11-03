@@ -141,7 +141,6 @@ def enable_export_graph(graph_data):
 
 clientside_callback(
     ClientsideFunction(namespace="export", function_name="export_graphics"),
-    Output("graph-to-png-button", "id"),
     Input("graph-to-png-button", "n_clicks"),
     State("topology-graph-view", "id"),
     State("graph", "data"),
@@ -516,7 +515,6 @@ def update_interaction_mode(mode):
 
 clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
-    Output("topology-graph-view", "id"),
     Input("topology-graph-view", "id"),
     Input("interaction-mode-radios", "value"),
     prevent_initial_call=True,

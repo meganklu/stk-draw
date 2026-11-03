@@ -13,6 +13,8 @@ Sections:
     - Alerts
 """
 
+import time
+
 from dash import (
     callback,
     clientside_callback,
@@ -117,7 +119,6 @@ def enable_decrease_sphere_radius(tube_radius, sphere_radius):
 # rebuild use triggerResetCamera and don't move the other view
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="reset_camera"),
-    Output("reset-graph-camera-button", "id"),
     Input("reset-graph-camera-button", "n_clicks"),
     State("topology-graph-view", "id"),
     prevent_initial_call=True,
@@ -126,7 +127,6 @@ clientside_callback(
 
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="reset_camera"),
-    Output("reset-mol-camera-button", "id"),
     Input("reset-mol-camera-button", "n_clicks"),
     State("stk-molecule-view", "id"),
     prevent_initial_call=True,
@@ -158,7 +158,6 @@ def enable_sync_views_switch(graph_card_color, mol_card_color):
 
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="sync_cameras"),
-    Output("sync-views-switch", "id"),
     Input("sync-views-switch", "value"),
     State("topology-graph-view", "id"),
     State("stk-molecule-view", "id"),
@@ -225,7 +224,6 @@ def enable_deselect_button(
 # Alerts
 clientside_callback(
     ClientsideFunction(namespace="alert", function_name="schedule_close"),
-    Output("alerts", "id"),
     Input("alerts", "children"),
     prevent_initial_call=True,
 )
@@ -246,3 +244,28 @@ def export_graphics_message(export_data):
         f"Exported topology graph to file {export_data['filename']}",
         "success",
     )
+
+
+
+# Color mode
+clientside_callback(
+    ClientsideFunction(namespace="color", function_name="change_color_mode"),
+    Input("color-mode-switch", "value"),
+)
+
+@callback(
+    Output("topology-graph-view", "background"),
+    Output("stk-molecule-view", "background"),
+    Output("building-block-view", "background"),
+    Output("fg-building-block-view", "background"),
+    Output("topology-graph-view", "triggerRender"),
+    Output("stk-molecule-view", "triggerRender"),
+    Output("building-block-view", "triggerRender"),
+    Output("fg-building-block-view", "triggerRender"),
+    Input("color-mode-switch", "value"),
+)
+def change_view_color_mode(switch):
+    color = [1, 1, 1] if switch else [33 / 255, 37 / 255, 41 / 255]
+    # Force render to change background color
+    render = time.time()
+    return color, color, color, color, render, render, render, render

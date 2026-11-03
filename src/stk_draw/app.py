@@ -25,7 +25,7 @@ import json
 import pathlib
 
 # GUI setup
-app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.LITERA])
+app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.LITERA, dbc.icons.FONT_AWESOME])
 server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
