@@ -24,7 +24,7 @@ import stk
 
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict
 from stk_utils.building_blocks import get_bb_data
-from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices, get_fg_factory_class
+from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -433,26 +433,17 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
     bb_mol_data["functional_groups"] = fgs
     bb_mol = mol_from_dict(bb_mol_data)
 
-    fg_factory_class = get_fg_factory_class(fg_factory)
-
     if fg_factory == "Ring amine factory":
         new_mol = stk.BuildingBlock.init_from_molecule(
             molecule=bb_mol,
-            functional_groups=fg_factory_class()
-        )
-
-    if not deleters:
-        deleters = []
-
-    if fg_factory == "SMARTS functional group factory":
-        new_mol = stk.BuildingBlock.init_from_molecule(
-            molecule=bb_mol,
-            functional_groups=fg_factory_class(fg_string, bonders, deleters, placers)
+            functional_groups=stk.RingAmineFactory()
         )
     else:
+        if not deleters:
+            deleters = []
         new_mol = stk.BuildingBlock.init_from_molecule(
             molecule=bb_mol,
-            functional_groups=fg_factory_class(bonders, deleters, placers)
+            functional_groups=stk.SmartsFunctionalGroupFactory(fg_string, bonders, deleters, placers)
         )
 
     new_fgs = mol_to_dict(new_mol)["functional_groups"]
