@@ -19,6 +19,7 @@ from dash import (
     Input,
     Output,
     State,
+    ctx,
     no_update,
     ClientsideFunction,
 )
@@ -322,18 +323,24 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
 @callback(
     Output("bonds-mesh", "state"),
     Output("atoms-mesh", "state"),
+    Output("stk-molecule-view", "triggerResetCamera"),
     Input("mol", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
+    Input("color-mode-switch", "value"),
+    State("stk-molecule-view", "triggerResetCamera"),
 )
-def render_mol(mol_data, tube_radius, sphere_radius):
+def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, n_resets):
+    # Keep the camera when only the atom colors change
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
-            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3),
-            atoms_mesh_state(mol, sphere_radius * 3),
+            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3, color_mode_switch),
+            atoms_mesh_state(mol, sphere_radius * 3, color_mode_switch),
+            reset,
         )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
 
 
 @callback(
@@ -376,17 +383,6 @@ def render_selected_bonds(selected_bond, tube_radius, mol_data):
         ),
         {"visibility": True},
     )
-
-
-@callback(
-     Output("stk-molecule-view", "triggerResetCamera"),
-     Input("bonds-mesh", "state"),
-     Input("atoms-mesh", "state"),
-     State("stk-molecule-view", "triggerResetCamera"),
-     prevent_initial_call=True,
-)
-def reset_mol_camera_rendered(bonds_mesh_state, atoms_mesh_state, trigger):
-    return trigger + 1
 
 
 @callback(

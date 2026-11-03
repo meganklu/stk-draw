@@ -82,32 +82,27 @@ def sync_bb_select(selected, modal_selected, menu_selected):
 @callback(
     Output("bb-bonds-mesh", "state"),
     Output("bb-atoms-mesh", "state"),
+    Output("building-block-view", "triggerResetCamera"),
     Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
+    Input("color-mode-switch", "value"),
     State("building-blocks", "data"),
+    State("building-block-view", "triggerResetCamera"),
 )
-def render_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_data, n_resets):
+    # Keep the camera when only the atom colors change
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
             bb = mol_from_dict(bb_mol_data)
             return (
-                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
-                atoms_mesh_state(bb, sphere_radius * 3),
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
+                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
+                reset,
             )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
-
-
-@callback(
-    Output("building-block-view", "triggerResetCamera"),
-    Input("bb-bonds-mesh", "state"),
-    Input("bb-atoms-mesh", "state"),
-    State("building-block-view", "triggerResetCamera"),
-    prevent_initial_call=True,
-)
-def reset_bb_camera(bonds_state, atoms_state, n_resets):
-    return n_resets + 1
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
 
 
 @callback(
@@ -380,21 +375,27 @@ def delete_bb(n_clicks, selected_bb, bb_data):
 @callback(
     Output("fg-bb-bonds-mesh", "state"),
     Output("fg-bb-atoms-mesh", "state"),
+    Output("fg-building-block-view", "triggerResetCamera"),
     Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("building-blocks", "data"),
+    Input("color-mode-switch", "value"),
+    State("fg-building-block-view", "triggerResetCamera"),
 )
-def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data):
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, n_resets):
+    # Keep the camera when only the atom colors change
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else n_resets + 1
     if selected_bb:
         bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
         if bb_mol_data:
             bb = mol_from_dict(bb_mol_data)
             return (
-                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3),
-                atoms_mesh_state(bb, sphere_radius * 3),
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
+                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
+                reset,
             )
-    return EMPTY_MESH_STATE, EMPTY_MESH_STATE
+    return EMPTY_MESH_STATE, EMPTY_MESH_STATE, reset
 
 
 @callback(
@@ -420,16 +421,6 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
             )
     return no_update, {"visibility": False}
 
-
-@callback(
-    Output("fg-building-block-view", "triggerResetCamera"),
-    Input("fg-bb-bonds-mesh", "state"),
-    Input("fg-bb-atoms-mesh", "state"),
-    State("fg-building-block-view", "triggerResetCamera"),
-    prevent_initial_call=True,
-)
-def reset_fg_bb_camera(bonds_state, atoms_state, n_resets):
-    return n_resets + 1
 
 
 @callback(

@@ -1,43 +1,29 @@
 import numpy as np
 
 import stk
+from rdkit.Chem import Draw
 
-# https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm
-CPK_COLOR_SCHEME = {
-    6: [200, 200, 200],  # C
-    8: [240, 0, 0],  # O
-    1: [255, 255, 255],  # H
-    7: [143, 143, 255],  # N
-    16: [255, 200, 50],  # S
-    17: [0, 255, 0],  # Cl
-    5: [0, 255, 0],  # B
-    15: [255, 165, 0],  # P
-    26: [255, 165, 0],  # Fe
-    56: [255, 165, 0],  # Ba
-    11: [0, 0, 255],  # Na
-    12: [34, 139, 34],  # Mg
-    30: [165, 42, 42],  # Zn
-    29: [165, 42, 42],  # Cu
-    28: [165, 42, 42],  # Ni
-    35: [165, 42, 42],  # Br
-    20: [128, 128, 144],  # Ca
-    25: [128, 128, 144],  # Mn
-    13: [128, 128, 144],  # Al
-    22: [128, 128, 144],  # Ti
-    24: [128, 128, 144],  # Cr
-    47: [128, 128, 144],  # Ag
-    9: [218, 165, 32],  # F
-    14: [218, 165, 32],  # Si
-    79: [218, 165, 32],  # Au
-    53: [160, 32, 240],  # I
-    3: [178, 34, 34],  # Li
-    2: [255, 192, 203],  # He
-}
-UNKNOWN_COLOR = [255, 20, 147]
+def _rdkit_atom_colors(color_mode_switch: bool) -> dict[int, list[int]]:
+    """
+    RDKit's atom palette (same colors as the 2D building block images),
+    converted from RGBA floats to RGB 0-255.
+    RDKit uses the -1 entry for elements not in the palette.
+    """
+    opts = Draw.MolDrawOptions()
+    if not color_mode_switch:
+        Draw.SetDarkMode(opts)
+    return {
+        atomic_number: [round(c * 255) for c in rgba[:3]]
+        for atomic_number, rgba in opts.getAtomPalette().items()
+    }
+
+
+LIGHT_ATOM_COLOR_SCHEME = _rdkit_atom_colors(color_mode_switch=True)
+DARK_ATOM_COLOR_SCHEME = _rdkit_atom_colors(color_mode_switch=False)
 
 
 def _extract_mol_info(
-    mol: stk.Molecule,
+    mol: stk.Molecule, color_mode_switch: bool = True
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, colors, and number of lines for a molecule.
@@ -50,13 +36,16 @@ def _extract_mol_info(
     clone = mol.with_canonical_atom_ordering()
     atom_positions = clone.get_position_matrix()
 
+    color_scheme = (
+        LIGHT_ATOM_COLOR_SCHEME if color_mode_switch else DARK_ATOM_COLOR_SCHEME
+    )
     atom_colors = []
     for atom in clone.get_atoms():
         atomic_number = atom.get_atomic_number()
-        if atomic_number in CPK_COLOR_SCHEME:
-            atom_colors.append(CPK_COLOR_SCHEME[atomic_number])
+        if atomic_number in color_scheme:
+            atom_colors.append(color_scheme[atomic_number])
         else:
-            atom_colors.append(UNKNOWN_COLOR)
+            atom_colors.append(color_scheme[-1])
 
     bonds = []
     n_lines = []
@@ -114,19 +103,24 @@ def _offset_direction(
     return perp / np.linalg.norm(perp)
 
 
-def get_pyvista_atom_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray]:
+def get_pyvista_atom_info(
+    mol: stk.Molecule, color_mode_switch: bool = True
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Get points and colors for a PyVista PolyData object.
 
     Returns:
         A tuple of arrays for the atom positions (points) and colors.
     """
-    points, _, colors, _ = _extract_mol_info(mol)
+    points, _, colors, _ = _extract_mol_info(mol, color_mode_switch)
     return points, colors
 
 
 def get_pyvista_bond_info(
-    mol: stk.Molecule, sphere_radius: float, tube_radius: float
+    mol: stk.Molecule,
+    sphere_radius: float,
+    tube_radius: float,
+    color_mode_switch: bool = True,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, and colors for bonds split at their midpoints.
@@ -138,7 +132,9 @@ def get_pyvista_bond_info(
         lines:  (2 * n_lines, 3) rows of [2, i, j] for each half-line
         colors: (4 * n_lines, 3) uint8 RGB per point
     """
-    positions, bonds, atom_colors, n_lines = _extract_mol_info(mol)
+    positions, bonds, atom_colors, n_lines = _extract_mol_info(
+        mol, color_mode_switch
+    )
     bond_atom1 = bonds[:, 0]
     bond_atom2 = bonds[:, 1]
     n_bonds = len(bonds)
