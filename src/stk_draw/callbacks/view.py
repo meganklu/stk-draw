@@ -27,6 +27,7 @@ from dash import (
 
 from components.alert import notify
 from settings.config import initial_tube_radius, initial_sphere_radius
+from settings.atom_colors import LIGHT_BACKGROUND, DARK_BACKGROUND
 
 
 # Tube radius
@@ -257,15 +258,16 @@ clientside_callback(
     Output("topology-graph-view", "background"),
     Output("stk-molecule-view", "background"),
     Output("building-block-view", "background"),
-    Output("fg-building-block-view", "background"),
+    Output("functional-group-view", "background"),
     Output("topology-graph-view", "triggerRender"),
     Output("stk-molecule-view", "triggerRender"),
     Output("building-block-view", "triggerRender"),
-    Output("fg-building-block-view", "triggerRender"),
+    Output("functional-group-view", "triggerRender"),
     Input("color-mode-switch", "value"),
 )
 def change_view_color_mode(switch):
-    color = [1, 1, 1] if switch else [33 / 255, 37 / 255, 41 / 255]
+    background = LIGHT_BACKGROUND if switch else DARK_BACKGROUND
+    color = [c / 255 for c in background]
     # Force render to change background color
     render = time.time()
     return color, color, color, color, render, render, render, render

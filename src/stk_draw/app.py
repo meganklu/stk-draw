@@ -20,6 +20,7 @@ import callbacks.topology_graph  # noqa: F401
 import callbacks.stk_molecule  # noqa: F401
 import callbacks.view  # noqa: F401
 import callbacks.building_blocks  # noqa: F401
+import callbacks.functional_groups  # noqa: F401
 import stk
 import json
 import pathlib

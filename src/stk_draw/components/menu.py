@@ -4,7 +4,8 @@ import dash_bootstrap_components as dbc
 from stk_utils.topology_types import topology_type_options
 from components.file_dropdown import file_dropdown
 from components.view_dropdown import view_dropdown
-from components.building_blocks import building_blocks_modal, edit_bb_modal, edit_fg_modal
+from components.building_blocks import building_blocks_modal, edit_bb_modal
+from components.functional_groups import edit_fg_modal
 
 interaction_mode_radios = dbc.RadioItems(
     id="interaction-mode-radios",

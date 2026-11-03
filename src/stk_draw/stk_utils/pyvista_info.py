@@ -1,25 +1,8 @@
 import numpy as np
 
 import stk
-from rdkit.Chem import Draw
 
-def _rdkit_atom_colors(color_mode_switch: bool) -> dict[int, list[int]]:
-    """
-    RDKit's atom palette (same colors as the 2D building block images),
-    converted from RGBA floats to RGB 0-255.
-    RDKit uses the -1 entry for elements not in the palette.
-    """
-    opts = Draw.MolDrawOptions()
-    if not color_mode_switch:
-        Draw.SetDarkMode(opts)
-    return {
-        atomic_number: [round(c * 255) for c in rgba[:3]]
-        for atomic_number, rgba in opts.getAtomPalette().items()
-    }
-
-
-LIGHT_ATOM_COLOR_SCHEME = _rdkit_atom_colors(color_mode_switch=True)
-DARK_ATOM_COLOR_SCHEME = _rdkit_atom_colors(color_mode_switch=False)
+from settings.atom_colors import get_atom_color
 
 
 def _extract_mol_info(
@@ -36,16 +19,10 @@ def _extract_mol_info(
     clone = mol.with_canonical_atom_ordering()
     atom_positions = clone.get_position_matrix()
 
-    color_scheme = (
-        LIGHT_ATOM_COLOR_SCHEME if color_mode_switch else DARK_ATOM_COLOR_SCHEME
-    )
-    atom_colors = []
-    for atom in clone.get_atoms():
-        atomic_number = atom.get_atomic_number()
-        if atomic_number in color_scheme:
-            atom_colors.append(color_scheme[atomic_number])
-        else:
-            atom_colors.append(color_scheme[-1])
+    atom_colors = [
+        get_atom_color(atom.get_atomic_number(), color_mode_switch)
+        for atom in clone.get_atoms()
+    ]
 
     bonds = []
     n_lines = []
