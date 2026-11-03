@@ -118,14 +118,25 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 @callback(
     Output("delete-bb-button", "disabled"),
     Output("edit-bb-button", "disabled"),
-    Output("edit-fgs-button", "disabled"),
-    Output("new-conformer-button", "disabled"),
+    Output("edit-fgs-tooltip", "children"),
+    Output("new-conformer-tooltip", "children"),
     Input("selected-bb", "data"),
 )
 def enable_edit_bb_buttons(selected):
     if selected:
-        return False, False, False, False
-    return True, True, True, True
+        return False, False, "Add atoms to building block to edit functional groups", "Add atoms to building block to generate new conformer"
+    return True, True, "Select building block to edit functional groups", "Select building block to generate new conformer"
+
+
+@callback(
+    Output("edit-fgs-button", "disabled"),
+    Output("new-conformer-button", "disabled"),
+    Input("building-block-card", "color"),
+)
+def enable_edit_bb_buttons2(card_color):
+    if card_color == "primary":
+        return False, False
+    return True, True
 
 
 @callback(
