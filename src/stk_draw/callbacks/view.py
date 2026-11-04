@@ -197,9 +197,9 @@ def toggle_select_multiple_shift(n_events, event):
 
 @callback(
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("selected-atoms", "data", allow_duplicate=True),
-    Output("selected-bond", "data", allow_duplicate=True),
+    Output("selected-bonds", "data", allow_duplicate=True),
     Input("deselect-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -210,14 +210,14 @@ def deselect(n_clicks):
 @callback(
     Output("deselect-button", "disabled"),
     Input("selected-vertices", "data"),
-    Input("selected-edge", "data"),
+    Input("selected-edges", "data"),
     Input("selected-atoms", "data"),
-    Input("selected-bond", "data"),
+    Input("selected-bonds", "data"),
 )
 def enable_deselect_button(
-    selected_vertices, selected_edge, selected_atoms, selected_bond
+    selected_vertices, selected_edges, selected_atoms, selected_bonds
 ):
-    if selected_vertices or selected_edge or selected_atoms or selected_bond:
+    if selected_vertices or selected_edges or selected_atoms or selected_bonds:
         return False
     return True
 

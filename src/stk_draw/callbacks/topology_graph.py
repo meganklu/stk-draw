@@ -22,6 +22,7 @@ from dash import (
     Input,
     Output,
     State,
+    ctx,
     no_update,
     ClientsideFunction,
     Patch,
@@ -40,7 +41,7 @@ from mesh_states.topology_graph import (
 )
 from mesh_states.selection import (
     highlight_spheres_mesh_state,
-    highlight_tube_mesh_state,
+    highlight_tubes_mesh_state,
 )
 from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 from settings.interaction_modes import (
@@ -59,7 +60,7 @@ import time
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Input("new-button", "n_clicks"),
     prevent_initial_call=True,
@@ -77,7 +78,7 @@ def new_graph(n_clicks):
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Output("upload-file", "contents"),
     Input("upload-file", "contents"),
@@ -261,13 +262,15 @@ def change_type(type):
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Input("vertex-type-select", "value"),
     State("graph", "data"),
     State("selected-vertices", "data"),
+    State("selected-edges", "data"),
     prevent_initial_call=True,
 )
-def change_vertex_type(vertex_type, graph_data, selected_vertices):
+def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edges):
     if selected_vertices is None or not vertex_type:
         raise PreventUpdate
     graph = TopologyGraph.from_dict(graph_data)
@@ -281,25 +284,29 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices):
         raise PreventUpdate
     id_map = graph.canonical_id_map()
     mapped_selected = [id_map[old_id] for old_id in selected_vertices]
+    mapped_edges = selected_edges and [
+        sorted((id_map[vertex1_id], id_map[vertex2_id]))
+        for vertex1_id, vertex2_id in selected_edges
+    ]
     message = "\n".join(
         f"Vertex {id_map[id]}: {old_type} → {vertex_type}"
         for id, old_type in changes
     )
-    return graph.to_dict(), mapped_selected, notify(message, "success")
+    return graph.to_dict(), mapped_selected, mapped_edges, notify(message, "success")
 
 
 # Selection
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
     State("graph", "data"),
     State("selected-vertices", "data"),
-    State("selected-edge", "data"),
+    State("selected-edges", "data"),
     State("vertex-type-select", "value"),
     prevent_initial_call=True,
 )
@@ -308,11 +315,15 @@ def select_graph(
     select_multiple,
     graph_data,
     selected_vertices,
-    selected_edge,
+    selected_edges,
     selected_type,
 ):
     if not info or "representationId" not in info:
         raise PreventUpdate
+
+    multiple = select_multiple == "Disable select multiple"
+    # Selecting multiple keeps the selection of the other kind of object
+    other = no_update if multiple else None
 
     point = np.array(info["worldPosition"])
     graph = TopologyGraph.from_dict(graph_data)
@@ -327,7 +338,7 @@ def select_graph(
             return (
                 no_update,
                 [vertex_id],
-                None,
+                other,
                 notify(
                     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
                     "info",
@@ -337,9 +348,9 @@ def select_graph(
         if vertex_id in selected_vertices:
             # Deselect
             selected_vertices.remove(vertex_id)
-            return (no_update, selected_vertices or None, None, no_update, None)
+            return (no_update, selected_vertices or None, other, no_update, None)
 
-        if select_multiple == "Disable select multiple":
+        if multiple:
             selected_vertices.append(vertex_id)
             if selected_type == vertex.type:
                 type = selected_type
@@ -348,7 +359,7 @@ def select_graph(
             return (
                 no_update,
                 selected_vertices,
-                None,
+                other,
                 notify(
                     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
                     "info",
@@ -363,7 +374,7 @@ def select_graph(
         return (
             graph.to_dict(),
             None,
-            mapped_selected,
+            [sorted(mapped_selected)],
             notify(
                 f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
                 "success",
@@ -373,24 +384,31 @@ def select_graph(
 
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
-        (vertex1_id, vertex2_id) = closest_edge(
-            point, vertex_ids, vertex_positions, edge_vertex_ids
+        vertex1_id, vertex2_id = sorted(
+            int(vertex_id)
+            for vertex_id in closest_edge(
+                point, vertex_ids, vertex_positions, edge_vertex_ids
+            )
         )
-        if selected_edge == [vertex1_id, vertex2_id]:
+        selected_edge = [vertex1_id, vertex2_id]
+        if selected_edges is not None and selected_edge in selected_edges:
             # Deselect
-            return no_update, None, None, no_update, None
+            selected_edges.remove(selected_edge)
+            return no_update, other, selected_edges or None, no_update, other
         num_connections = graph.get_edge(
             vertex1_id, vertex2_id
         ).num_connections
         return (
             no_update,
-            None,
-            [vertex1_id, vertex2_id],
+            other,
+            (selected_edges or []) + [selected_edge]
+            if multiple
+            else [selected_edge],
             notify(
                 f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
                 "info",
             ),
-            None,
+            other,
         )
 
     raise PreventUpdate
@@ -438,7 +456,7 @@ def enable_add_vertex_button(vertex_type):
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edge", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
@@ -446,7 +464,7 @@ def enable_add_vertex_button(vertex_type):
     State("key-listener", "event"),
     State("graph", "data"),
     State("selected-vertices", "data"),
-    State("selected-edge", "data"),
+    State("selected-edges", "data"),
     State("name-input", "readonly"),
     prevent_initial_call=True,
 )
@@ -456,43 +474,44 @@ def delete(
     event,
     graph_data,
     selected_vertices,
-    selected_edge,
+    selected_edges,
     name_input,
 ):
-    if n_clicks or (event.get("key") == "Backspace" and name_input):
-        graph = TopologyGraph.from_dict(graph_data)
-        if selected_vertices:
-            for id in selected_vertices:
-                graph.remove_vertex(id)
-            return (
-                graph.to_dict(),
-                None,
-                no_update,
-                notify(f"Removed vertices {selected_vertices}", "success"),
-                None,
-            )
-        if selected_edge:
-            graph.remove_edge(selected_edge[0], selected_edge[1])
-            return (
-                graph.to_dict(),
-                no_update,
-                None,
-                notify(
-                    f"Removed one connection of the edge between vertex {selected_edge[0]} and vertex {selected_edge[1]}",
-                    "success",
-                ),
-                None,
-            )
-    raise PreventUpdate
+    if ctx.triggered_id != "delete-button" and not (
+        event.get("key") == "Backspace" and name_input
+    ):
+        raise PreventUpdate
+    if not selected_vertices and not selected_edges:
+        raise PreventUpdate
+
+    graph = TopologyGraph.from_dict(graph_data)
+    message = []
+    # Edges first because removing a vertex also removes its edges
+    for vertex1_id, vertex2_id in selected_edges or []:
+        graph.remove_edge(vertex1_id, vertex2_id)
+        message.append(
+            f"Removed one connection of the edge between vertex {vertex1_id} and vertex {vertex2_id}"
+        )
+    if selected_vertices:
+        for id in selected_vertices:
+            graph.remove_vertex(id)
+        message.append(f"Removed vertices {selected_vertices}")
+    return (
+        graph.to_dict(),
+        None,
+        None,
+        notify("\n".join(message), "success"),
+        None,
+    )
 
 
 @callback(
     Output("delete-button", "disabled"),
     Input("selected-vertices", "data"),
-    Input("selected-edge", "data"),
+    Input("selected-edges", "data"),
 )
-def enable_delete(selected_vertices, selected_edge):
-    if selected_vertices or selected_edge:
+def enable_delete(selected_vertices, selected_edges):
+    if selected_vertices or selected_edges:
         return False
     return True
 
@@ -587,23 +606,19 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 
     if drag["dragging"]:
         # Only notify once the drag ends
-        if selected_on_drag is not None:
-            return (
-                graph_patch,
-                origin,
-                selected_vertices,
-                no_update,
-                selected_on_drag.type,
-            )
-        return (graph_patch, origin, no_update, no_update, no_update)
+        alert = notify("\n".join(message), "success")
+    else:
+        alert = no_update
 
-    return (
-        graph_patch,
-        origin,
-        None,
-        notify("\n".join(message), "success"),
-        None,
-    )
+    if selected_on_drag is not None:
+        return (
+            graph_patch,
+            origin,
+            selected_vertices,
+            alert,
+            selected_on_drag.type,
+        )
+    return (graph_patch, origin, no_update, alert, no_update)
 
 
 # Vertex colors
@@ -699,18 +714,23 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
 @callback(
     Output("highlight-edge-mesh", "state"),
     Output("highlight-edge-rep", "actor"),
-    Input("selected-edge", "data"),
+    Input("selected-edges", "data"),
     Input("tube-radius", "data"),
-    State("graph", "data"),
+    Input("graph", "data"),
 )
-def render_selected_edge(selected_edge, tube_radius, graph_data):
-    if selected_edge is None:
+def render_selected_edges(selected_edges, tube_radius, graph_data):
+    if selected_edges is None:
         return no_update, {"visibility": False}
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        highlight_tube_mesh_state(
-            graph.get_vertex(selected_edge[0]).position,
-            graph.get_vertex(selected_edge[1]).position,
+        highlight_tubes_mesh_state(
+            [
+                (
+                    graph.get_vertex(vertex1_id).position,
+                    graph.get_vertex(vertex2_id).position,
+                )
+                for vertex1_id, vertex2_id in selected_edges
+            ],
             tube_radius,
         ),
         {"visibility": True},

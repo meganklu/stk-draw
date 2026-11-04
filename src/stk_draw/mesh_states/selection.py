@@ -29,13 +29,25 @@ def highlight_spheres_mesh_state(centers, sphere_radius):
     return to_mesh_state(highlight)
 
 
-def highlight_tube_mesh_state(vertex1_position, vertex2_position, tube_radius):
+def highlight_tubes_mesh_state(endpoints, tube_radius):
     """
-    Create mesh state for highlight tube around selected edge/bond.
+    Create mesh state for highlight tubes around selected edges/bonds.
+
+    Parameters:
+        endpoints:
+            The (position1, position2) pair of each selected edge/bond.
+
+        tube_radius:
+            The radius of the edge/bond tubes.
     """
+    points = np.array(endpoints, dtype=np.float64).reshape(-1, 3)
     lines = pv.PolyData(
-        np.array([vertex1_position, vertex2_position], dtype=np.float64),
-        lines=[2, 0, 1],
+        points,
+        lines=[
+            index
+            for i in range(len(endpoints))
+            for index in (2, 2 * i, 2 * i + 1)
+        ],
     )
     highlight = lines.tube(radius=tube_radius * 2, n_sides=24)
     return to_mesh_state(highlight)

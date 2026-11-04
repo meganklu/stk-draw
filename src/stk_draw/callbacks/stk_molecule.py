@@ -39,7 +39,7 @@ from mesh_states.stk_molecule import (
 )
 from mesh_states.selection import (
     highlight_spheres_mesh_state,
-    highlight_tube_mesh_state,
+    highlight_tubes_mesh_state,
 )
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from components.alert import notify
@@ -233,18 +233,22 @@ def gfnff_optimization(n_clicks, mol_data):
 # Selection
 @callback(
     Output("selected-atoms", "data", allow_duplicate=True),
-    Output("selected-bond", "data", allow_duplicate=True),
+    Output("selected-bonds", "data", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Input("stk-molecule-view", "clickInfo"),
     State("select-multiple", "children"),
     State("mol", "data"),
     State("selected-atoms", "data"),
-    State("selected-bond", "data"),
+    State("selected-bonds", "data"),
     prevent_initial_call=True,
 )
-def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
+def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
     if not info or "representationId" not in info:
         raise PreventUpdate
+
+    multiple = select_multiple == "Disable select multiple"
+    # Selecting multiple keeps the selection of the other kind of object
+    other = no_update if multiple else None
 
     point = np.array(info["worldPosition"])
     mol = mol_from_dict(mol_data)
@@ -260,29 +264,15 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
         if selected_atoms is not None and atom_id in selected_atoms:
             # Deselect
             selected_atoms.remove(atom_id)
-            return selected_atoms or None, None, no_update
-        if (
-            selected_atoms is None
-            or select_multiple == "Enable select multiple"
-        ):
-            return (
-                [atom_id],
-                None,
-                notify(
-                    f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                    "info",
-                ),
-            )
-        if select_multiple == "Disable select multiple":
-            selected_atoms.append(atom_id)
-            return (
-                selected_atoms,
-                None,
-                notify(
-                    f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                    "info",
-                ),
-            )
+            return selected_atoms or None, other, no_update
+        return (
+            (selected_atoms or []) + [atom_id] if multiple else [atom_id],
+            other,
+            notify(
+                f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info",
+            ),
+        )
 
     if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
         bonds = {}
@@ -295,13 +285,12 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
         (atom1_id, atom2_id) = closest_edge(
             point, atom_ids, atom_positions, bond_atom_ids
         )
-        atom1_id, atom2_id = int(atom1_id), int(atom2_id)
-        if selected_bond == [atom1_id, atom2_id] or selected_bond == [
-            atom2_id,
-            atom1_id,
-        ]:
+        atom1_id, atom2_id = sorted((int(atom1_id), int(atom2_id)))
+        selected_bond = [atom1_id, atom2_id]
+        if selected_bonds is not None and selected_bond in selected_bonds:
             # Deselect
-            return None, None, no_update
+            selected_bonds.remove(selected_bond)
+            return other, selected_bonds or None, no_update
         bond = bonds.get((atom1_id, atom2_id)) or bonds.get(
             (atom2_id, atom1_id)
         )
@@ -309,8 +298,10 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bond):
         element2 = atoms[atom2_id].__class__.__name__
         order = bond.get_order() if bond is not None else "?"
         return (
-            None,
-            [atom1_id, atom2_id],
+            other,
+            (selected_bonds or []) + [selected_bond]
+            if multiple
+            else [selected_bond],
             notify(
                 f"Bond between atom {atom1_id} ({element1}) and atom {atom2_id} ({element2}) with order {order}",
                 "info",
@@ -366,19 +357,18 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
 @callback(
     Output("highlight-bond-mesh", "state"),
     Output("highlight-bond-rep", "actor"),
-    Input("selected-bond", "data"),
+    Input("selected-bonds", "data"),
     Input("tube-radius", "data"),
     Input("mol", "data"),
 )
-def render_selected_bonds(selected_bond, tube_radius, mol_data):
-    if selected_bond is None or mol_data is None:
+def render_selected_bonds(selected_bonds, tube_radius, mol_data):
+    if selected_bonds is None or mol_data is None:
         return no_update, {"visibility": False}
     mol = mol_from_dict(mol_data)
     positions = mol.get_position_matrix()
     return (
-        highlight_tube_mesh_state(
-            positions[selected_bond[0]],
-            positions[selected_bond[1]],
+        highlight_tubes_mesh_state(
+            [(positions[atom1], positions[atom2]) for atom1, atom2 in selected_bonds],
             tube_radius * 3,
         ),
         {"visibility": True},

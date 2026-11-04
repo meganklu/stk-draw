@@ -7,7 +7,7 @@ def graph_stores(initial_graph_data):
         children=[
             dcc.Store(id="graph", data=initial_graph_data),
             dcc.Store(id="selected-vertices", data=None),
-            dcc.Store(id="selected-edge", data=None),
+            dcc.Store(id="selected-edges", data=None),
             dcc.Store(id="drag-origin", data=None),
             dcc.Store(
                 id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
@@ -25,7 +25,7 @@ def mol_stores(initial_bb_data):
                 data=initial_bb_data
             ),
             dcc.Store(id="selected-atoms", data=None),
-            dcc.Store(id="selected-bond", data=None),
+            dcc.Store(id="selected-bonds", data=None),
             dcc.Store(id="optimizer", data=None),
         ]
     )
