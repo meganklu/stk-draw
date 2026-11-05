@@ -7,4 +7,5 @@ pyvista
 stk-lite>=2026.10.13.2
 stko-lite
 gfnff
-dash-bio
+dash-bio>=1.0.2
+dash-mantine-components>=2.8.1

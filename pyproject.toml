@@ -23,6 +23,7 @@ dependencies = [
     "stko-lite",
     "gfnff",
     "dash-bio>=1.0.2",
+    "dash-mantine-components>=2.8.1",
 ]
 
 [project.optional-dependencies]

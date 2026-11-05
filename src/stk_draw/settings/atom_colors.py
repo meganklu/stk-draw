@@ -18,7 +18,7 @@ LIGHT_BACKGROUND = (255, 255, 255)
 DARK_BACKGROUND = (33, 37, 41)
 
 # Minimum WCAG contrast ratio between an atom color and the background
-MIN_CONTRAST = 4.5
+MIN_CONTRAST = 3.0
 
 # Jmol colors by atomic number, -1 is for elements not in the table
 # https://jmol.sourceforge.net/jscolors/
