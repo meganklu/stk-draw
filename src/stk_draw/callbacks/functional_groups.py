@@ -407,7 +407,7 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
                 fg_string,
                 [int(i) for i in bonders],
                 [int(i) for i in deleters],
-                # None means placers default to the bonders
+                # None means placers default to the bonders (TODO: make note/tooltip/info about this)
                 [int(i) for i in placers] or None,
             ),
         )

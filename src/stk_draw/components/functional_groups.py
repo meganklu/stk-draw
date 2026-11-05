@@ -251,4 +251,3 @@ edit_fg_modal = dmc.Modal(
     opened=False,
     zIndex=210,  # opens on top of building-blocks-modal
 )
-# TODO: make edit-fg-modal layout consistent with building-blocks-modal
