@@ -1,4 +1,4 @@
-dash[cloud]
+dash[cloud]>=4.5
 dash-extensions>=2.0.6
 dash-vtk
 numpy
@@ -7,5 +7,5 @@ stk-lite>=2026.10.13.2
 stko-lite
 gfnff
 dash-bio>=1.0.2
-dash-mantine-components>=2.8.1
+dash-mantine-components>=3.0.0
 dash-iconify>=0.1.2

@@ -25,7 +25,7 @@ def atom_role_row(label, row_id, select_id, placeholder, mb=None):
         id=row_id,
         align="center",
         justify="center",
-        gutter="xs",
+        gap="xs",
         mb=mb,
         style={"display": "none"},
     )

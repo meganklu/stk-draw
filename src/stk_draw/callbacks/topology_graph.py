@@ -49,7 +49,7 @@ from settings.interaction_modes import (
     manipulate_interaction,
 )
 from components.view_dropdown import vertex_color_selector
-from components.alert import notify
+from components.notification import notify
 import numpy as np
 import json
 import base64
@@ -61,7 +61,7 @@ import time
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("new-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -79,7 +79,7 @@ def new_graph(n_clicks):
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("upload-file", "contents"),
     Input("upload-file", "contents"),
     State("upload-file", "filename"),
@@ -112,7 +112,7 @@ def open_from_file(contents, filename):
 
 @callback(
     Output("download-file", "data"),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("save-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -161,7 +161,7 @@ def rename(graph_data):
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("name-input", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -207,7 +207,7 @@ def set_type(graph_data, current_type, selected_vertices):
     Output("graph", "data", allow_duplicate=True),
     Output("vertex-type-select", "data"),
     Output("vertex-type-select", "value", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("type-select", "value"),
     prevent_initial_call=True,
 )
@@ -228,7 +228,7 @@ def change_type(type):
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("vertex-type-select", "value"),
     State("graph", "data"),
     State("selected-vertices", "data"),
@@ -265,7 +265,7 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edge
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("topology-graph-view", "clickInfo"),
     State("select-multiple", "children"),
@@ -299,54 +299,57 @@ def select_graph(
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
         x, y, z = vertex.position
-        if selected_vertices is None:
-            return (
-                no_update,
-                [vertex_id],
-                other,
-                notify(
-                    f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                    "info",
-                ),
-                vertex.type,
-            )
-        if vertex_id in selected_vertices:
-            # Deselect
-            selected_vertices.remove(vertex_id)
-            return (no_update, selected_vertices or None, other, no_update, None)
 
-        if multiple:
-            selected_vertices.append(vertex_id)
-            if selected_type == vertex.type:
-                type = selected_type
-            else:
-                type = None
-            return (
-                no_update,
-                selected_vertices,
-                other,
-                notify(
-                    f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                    "info",
-                ),
-                type,
-            )
+        if selected_vertices:
+            if vertex_id in selected_vertices:
+                # Deselect
+                selected_vertices.remove(vertex_id)
+                return (no_update, selected_vertices or None, other, no_update, None)
 
-        # Create new edge
-        graph.add_edge(selected_vertices[0], vertex_id)
-        id_map = graph.canonical_id_map()
-        mapped_selected = [id_map[selected_vertices[0]], id_map[vertex_id]]
+            if multiple:
+                selected_vertices.append(vertex_id)
+                if selected_type == vertex.type:
+                    type = selected_type
+                else:
+                    type = None
+                return (
+                    no_update,
+                    selected_vertices,
+                    other,
+                    notify(
+                        f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                        "info",
+                    ),
+                    type,
+                )
+
+            if len(selected_vertices) == 1:
+                # Create new edge if only one other vertex is selected
+                graph.add_edge(selected_vertices[0], vertex_id)
+                id_map = graph.canonical_id_map()
+                mapped_selected = [id_map[selected_vertices[0]], id_map[vertex_id]]
+                return (
+                    graph.to_dict(),
+                    None,
+                    [sorted(mapped_selected)],
+                    notify(
+                        f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
+                        "success",
+                    ),
+                    None,
+                )
+
+        # No selected vertices or select new vertex (not selecting multiple)
         return (
-            graph.to_dict(),
-            None,
-            [sorted(mapped_selected)],
+            no_update,
+            [vertex_id],
+            other,
             notify(
-                f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
-                "success",
+                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                "info",
             ),
-            None,
+            vertex.type,
         )
-
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
         vertex1_id, vertex2_id = sorted(
@@ -383,7 +386,7 @@ def select_graph(
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("add-vertex-button", "n_clicks"),
     State("vertex-type-select", "value"),
     State("graph", "data"),
@@ -422,7 +425,7 @@ def enable_add_vertex_button(vertex_type):
     Output("graph", "data", allow_duplicate=True),
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
     Input("key-listener", "n_events"),
@@ -513,7 +516,7 @@ clientside_callback(
     Output("graph", "data", allow_duplicate=True),
     Output("drag-origin", "data"),
     Output("selected-vertices", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("drag-info", "data"),
     State("drag-origin", "data"),
@@ -569,21 +572,21 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
             f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})"
         )
 
-    if drag["dragging"]:
+    if not drag["dragging"]:
         # Only notify once the drag ends
-        alert = notify("\n".join(message), "success")
+        notification = notify("\n".join(message), "success")
     else:
-        alert = no_update
+        notification = no_update
 
     if selected_on_drag is not None:
         return (
             graph_patch,
             origin,
             selected_vertices,
-            alert,
+            notification,
             selected_on_drag.type,
         )
-    return (graph_patch, origin, no_update, alert, no_update)
+    return (graph_patch, origin, no_update, notification, no_update)
 
 
 # Vertex colors

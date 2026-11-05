@@ -42,7 +42,7 @@ from mesh_states.selection import (
     highlight_tubes_mesh_state,
 )
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
-from components.alert import notify
+from components.notification import notify
 import stk
 import stko
 import numpy as np
@@ -52,7 +52,7 @@ import time
 # Construction
 @callback(
     Output("mol", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("optimizer", "data", allow_duplicate=True),
     Input("graph", "data"),
     Input("mol-building-blocks", "data"),
@@ -116,13 +116,13 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
             )
 
     stk_optimizer = stk.NullOptimizer()
-    alert = no_update
+    notification = no_update
     if optimizer == "collapser":
         stk_optimizer = stk.Collapser()
-        alert = notify("Molecule optimized with Collapser", "success")
+        notification = notify("Molecule optimized with Collapser", "success")
     elif optimizer == "mchammer":
         stk_optimizer = stk.MCHammer()
-        alert = notify("Molecule optimized with MCHammer", "success")
+        notification = notify("Molecule optimized with MCHammer", "success")
 
     try:
         mol = stk.ConstructedMolecule(
@@ -161,7 +161,7 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
             no_update,
         )
 
-    return mol_to_dict(mol), alert, None
+    return mol_to_dict(mol), notification, None
 
 
 # Optimization
@@ -204,7 +204,7 @@ def set_optimizer_mchammer(n_clicks):
 
 @callback(
     Output("mol", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("gfnff-button", "n_clicks"),
     State("mol", "data"),
     prevent_initial_call=True,
@@ -236,7 +236,7 @@ def gfnff_optimization(n_clicks, mol_data):
 @callback(
     Output("selected-atoms", "data", allow_duplicate=True),
     Output("selected-bonds", "data", allow_duplicate=True),
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("stk-molecule-view", "clickInfo"),
     State("select-multiple", "children"),
     State("mol", "data"),
@@ -451,7 +451,7 @@ def export_pdb(n_clicks, mol_data, graph_data):
 
 
 @callback(
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("download-mol", "data"),
     prevent_initial_call=True,
 )

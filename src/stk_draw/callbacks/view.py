@@ -3,14 +3,14 @@ View Callbacks
 ==============
 
 
-Callbacks shared by both views: sizes, cameras, selection, and alerts.
+Callbacks shared by both views: sizes, cameras, selection, and notifications.
 
 Sections:
     - Tube radius
     - Sphere radius
     - Cameras
     - Selection
-    - Alerts
+    - Notifications
 """
 
 import time
@@ -25,7 +25,7 @@ from dash import (
     ClientsideFunction,
 )
 
-from components.alert import notify
+from components.notification import notify
 from settings.config import initial_tube_radius, initial_sphere_radius
 from settings.atom_colors import LIGHT_BACKGROUND, DARK_BACKGROUND
 
@@ -230,9 +230,9 @@ def enable_deselect_tooltip(disabled):
     return not disabled
 
 
-# Alerts
+# Notifications
 @callback(
-    Output("alerts", "children", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("download-graphics", "data"),
     prevent_initial_call=True,
 )

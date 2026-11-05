@@ -6,6 +6,7 @@ App
 Plotly Dash app set up, layout, callback imports, and initialization.
 """
 
+import dash
 from dash import Dash, html
 import dash_mantine_components as dmc
 from dash_extensions import EventListener
@@ -26,6 +27,7 @@ import json
 import pathlib
 
 # GUI setup
+dash._dash_renderer._set_react_version("19.2.4")
 app = Dash(__name__, title="stk-draw")
 server = app.server
 
@@ -73,20 +75,10 @@ app.layout = dmc.MantineProvider(
                 {"event": "keyup", "props": ["type", "key", "target.type"]},
             ],
         ),
-        html.Div(
-            id="alerts",
-            children=[],
-            style={
-                "position": "fixed",
-                "top": "25px",
-                "right": "25px",
-                "max-width": "500px",
-                "margin-left": "25px",
-                "zIndex": 1,
-                "display": "flex",
-                "flexDirection": "column",
-                "gap": "8px",
-            },
+        dmc.NotificationContainer(
+            id="notifications",
+            position="top-right",
+            withAutoCloseProgress=True,
         ),
         dmc.Container(
             fluid=True,
