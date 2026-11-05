@@ -88,13 +88,21 @@ app.layout = dmc.MantineProvider(
                 name_row,
                 view_menu,
                 bb_menu_card,
-                dmc.SimpleGrid(
+                dmc.Splitter(
                     id="view-container",
-                    cols={"base": 1, "sm": 2},
-                    spacing="xs",
                     children=[
-                        topology_graph_card,
-                        stk_molecule_card,
+                        dmc.SplitterPane(
+                            topology_graph_card,
+                            defaultSize=50,
+                            collapseThreshold=20,
+                            collapsible=True,
+                        ),
+                        dmc.SplitterPane(
+                            stk_molecule_card,
+                            defaultSize=50,
+                            collapseThreshold=20,
+                            collapsible=True,
+                        ),
                     ],
                 ),
             ],
