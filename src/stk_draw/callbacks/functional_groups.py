@@ -46,8 +46,9 @@ from mesh_states.empty import EMPTY_COLORED_MESH_STATE
     Input("sphere-radius", "data"),
     Input("building-blocks", "data"),
     Input("color-mode-switch", "checked"),
+    Input("functional-group-view-settled", "data"),
 )
-def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch):
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, vtk_settled):
     # Keep the camera when only the atom colors change
     reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if selected_bb:
@@ -87,12 +88,12 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
 
 
 @callback(
-    Output("edit-fg-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("edit-fgs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_edit_fg_modal(n_clicks):
-    return True
+    return "edit-fg-modal"
 
 
 @callback(
@@ -198,17 +199,6 @@ def save_fgs(n_clicks, fgs, selected_bb, bb_data):
 
 
 @callback(
-    Output("save-edit-fg-button", "n_clicks"),
-    Input("edit-fg-modal", "opened"),
-    State("save-edit-fg-button", "n_clicks"),
-)
-def save_edit_fg_on_exit(is_open, n_clicks):
-    if is_open:
-        return no_update
-    return n_clicks + 1
-
-
-@callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("select-fg-atoms-button", "n_clicks"),
     State("fg-select", "value"),
@@ -272,22 +262,22 @@ def enable_deselect_fg_atoms(selected):
 
 
 @callback(
-    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("add-fg-factory-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_add_fg_factory_modal(n_clicks):
-    return True
+    return "add-fg-factory-modal"
 
 
 @callback(
-    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
     Input("add-smarts-fg-factory-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_add_smarts_fg_factory_modal(n_clicks):
-    return True, "SMARTS functional group factory"
+    return "add-fg-factory-modal", "SMARTS functional group factory"
 
 
 @callback(
@@ -375,7 +365,7 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 
 
 @callback(
-    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "close", allow_duplicate=True),
     Output("selected-bb-fgs", "data", allow_duplicate=True),
     Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
@@ -416,7 +406,7 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
     all_fgs = fgs + new_fgs
     # Select the first of the new fgs (or clear the selection)
     selected_fg = str(len(fgs)) if new_fgs else None
-    return False, all_fgs, fg_options(all_fgs), selected_fg, None
+    return "add-fg-factory-modal", all_fgs, fg_options(all_fgs), selected_fg, None
 
 
 @callback(
@@ -459,12 +449,3 @@ def draw_bb(fg_string, color_mode_switch):
             src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
             return src
     return ""
-
-
-@callback(
-    Output("edit-fg-modal", "closeOnEscape"),
-    Input("add-fg-factory-modal", "opened"),
-)
-def close_top_fg_modal_on_escape(add_fg_factory_opened):
-    # Every open dmc.Modal handles escape, so only the top one should listen
-    return not add_fg_factory_opened

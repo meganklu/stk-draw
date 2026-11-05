@@ -77,10 +77,9 @@ fg_factory_card = dmc.Card(
 )
 
 
-add_fg_factory_modal = dmc.Modal(
+add_fg_factory_modal = dmc.ManagedModal(
     [
         html.Div(
-            id="add-fg-factory-modal-body",
             children=dmc.Grid(
                 [
                     dmc.GridCol(add_fg_factory_menu, span={"base": 12, "sm": 7}),
@@ -108,8 +107,6 @@ add_fg_factory_modal = dmc.Modal(
     title="Add functional group factory",
     size=800,
     centered=True,
-    opened=False,
-    zIndex=220,  # opens on top of edit-fg-modal
 )
 
 
@@ -127,6 +124,8 @@ add_fg_dropdown = dmc.Menu(
             [
                 dmc.MenuItem("Add functional group factory", id="add-fg-factory-button", n_clicks=0),
                 dmc.MenuItem("Add SMARTS functional group factory", id="add-smarts-fg-factory-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.MenuItem("Add single atom functional group", id="add-single-atom-fg-button", n_clicks=0),
             ],
         ),
     ],
@@ -161,10 +160,9 @@ select_fg_dropdown = dmc.Menu(
 )
 
 
-edit_fg_modal = dmc.Modal(
+edit_fg_modal = dmc.ManagedModal(
     [
         html.Div(
-            id="edit-fg-modal-body",
             children=[
                 dmc.Group(
                     children=[
@@ -248,6 +246,4 @@ edit_fg_modal = dmc.Modal(
     title="Edit functional groups",
     size=1140,
     centered=True,
-    opened=False,
-    zIndex=210,  # opens on top of building-blocks-modal
 )

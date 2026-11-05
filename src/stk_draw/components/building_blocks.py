@@ -6,11 +6,10 @@ from components.tooltip import with_tooltip
 from views.building_blocks import building_block_view
 
 
-building_blocks_modal = dmc.Modal(
+building_blocks_modal = dmc.ManagedModal(
     [
         # Updated with the current building blocks each time it opens
         html.Div(
-            id="building-blocks-modal-body",
             children=[
                 dmc.Group(
                     children=[
@@ -112,14 +111,12 @@ building_blocks_modal = dmc.Modal(
     title="Building blocks",
     size=1140,
     centered=True,
-    opened=False,
 )
 
 
-edit_bb_modal = dmc.Modal(
+edit_bb_modal = dmc.ManagedModal(
     [
         html.Div(
-            id="edit-bb-modal-body",
             children=[
                 dmc.TextInput(
                     id="bb-name-input",
@@ -168,6 +165,4 @@ edit_bb_modal = dmc.Modal(
     title="Edit building block",
     size=1140,
     centered=True,
-    opened=False,
-    zIndex=210,  # opens on top of building-blocks-modal
 )

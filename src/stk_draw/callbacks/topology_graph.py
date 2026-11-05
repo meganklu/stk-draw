@@ -601,7 +601,7 @@ def enable_color_modal(graph_data):
 
 @callback(
     Output("vertex-colors-modal", "opened", allow_duplicate=True),
-    Output("vertex-colors-modal-body", "children", allow_duplicate=True),
+    Output("vertex-colors-selector", "children", allow_duplicate=True),
     Input("vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -612,7 +612,7 @@ def open_color_modal(n_clicks, graph_data):
 
 
 @callback(
-    Output("vertex-colors-modal-body", "children", allow_duplicate=True),
+    Output("vertex-colors-selector", "children", allow_duplicate=True),
     Input("reset-vertex-colors-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -651,7 +651,7 @@ def save_colors_on_exit(is_open, n_clicks):
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
-    Input("vtk-settled", "data"),
+    Input("topology-graph-view-settled", "data"),
 )
 def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     graph = TopologyGraph.from_dict(graph_data)

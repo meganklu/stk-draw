@@ -42,12 +42,12 @@ from mesh_states.stk_molecule import (
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 
 @callback(
-    Output("building-blocks-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("edit-bbs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_bbs_modal(n_clicks):
-    return True
+    return "building-blocks-modal"
 
 
 @callback(
@@ -87,9 +87,10 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("color-mode-switch", "checked"),
+    Input("building-block-view-settled", "data"),
     State("building-blocks", "data"),
 )
-def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_data):
+def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, vtk_settled, bb_data):
     # Keep the camera when only the atom colors change
     reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if selected_bb:
@@ -154,12 +155,12 @@ def enable_edit_bb_tooltips(*disabled):
 
 
 @callback(
-    Output("edit-bb-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("edit-bb-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_edit_bb_modal(n_clicks):
-    return True
+    return "edit-bb-modal"
 
 
 @callback(
@@ -237,20 +238,9 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
 
 
 @callback(
-    Output("save-edit-bb-button", "n_clicks"),
-    Input("edit-bb-modal", "opened"),
-    State("save-edit-bb-button", "n_clicks"),
-)
-def save_edit_bb_on_exit(is_open, n_clicks):
-    if is_open:
-        return no_update
-    return n_clicks + 1
-
-
-@callback(
    Output("building-blocks", "data", allow_duplicate=True),
    Output("selected-bb", "data", allow_duplicate=True),
-   Output("edit-bb-modal", "opened", allow_duplicate=True),
+   Output("bb-modal-stack", "open", allow_duplicate=True),
    Input("add-bb-button", "n_clicks"),
    State("building-blocks", "data"),
    prevent_initial_call=True,
@@ -264,18 +254,18 @@ def add_new_bb(n_clicks, bb_data):
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
-    return bb_patch, name, True
+    return bb_patch, name, "edit-bb-modal"
 
 
 @callback(
-    Output("building-blocks-modal", "opened", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
     Output("add-bb-button", "n_clicks"),
     Input("menu-add-bb-button", "n_clicks"),
     State("add-bb-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def menu_add_new_bb(menu_n_clicks, n_clicks):
-    return True, n_clicks + 1
+    return "building-blocks-modal", n_clicks + 1
 
 
 @callback(
@@ -330,17 +320,6 @@ def save_bbs(n_clicks, bb_data):
 
 
 @callback(
-    Output("save-building-blocks-button", "n_clicks"),
-    Input("building-blocks-modal", "opened"),
-    State("save-building-blocks-button", "n_clicks"),
-)
-def save_bbs_on_exit(is_open, n_clicks):
-    if is_open:
-        return no_update
-    return n_clicks + 1
-
-
-@callback(
     Output("bb-image", "src"),
     Output("bb-menu-card", "className"),
     Input("selected-bb", "data"),
@@ -368,10 +347,27 @@ def draw_bb(selected_bb, bb_data, color_mode_switch):
 
 
 @callback(
-    Output("building-blocks-modal", "closeOnEscape"),
-    Input("edit-bb-modal", "opened"),
-    Input("edit-fg-modal", "opened"),
+    Output("save-building-blocks-button", "n_clicks"),
+    Output("save-edit-bb-button", "n_clicks"),
+    Output("save-edit-fg-button", "n_clicks"),
+    Output("bb-modal-stack-previous-state", "data"),
+    Input("bb-modal-stack", "state"),
+    State("save-building-blocks-button", "n_clicks"),
+    State("save-edit-bb-button", "n_clicks"),
+    State("save-edit-fg-button", "n_clicks"),
+    State("bb-modal-stack-previous-state", "data"),
 )
-def close_top_bbs_modal_on_escape(edit_bb_opened, edit_fg_opened):
-    # Every open dmc.Modal handles escape, so only the top one should listen
-    return not (edit_bb_opened or edit_fg_opened)
+def save_modals_on_exit(state, bbs_n_clicks, edit_bb_n_clicks, edit_fg_n_clicks, previous):
+    state = state or {}
+
+    def save_on_exit(modal, n_clicks):
+        # On page load (no previous state) save every modal to build the molecule
+        was_open = previous is None or previous.get(modal, False)
+        return n_clicks + 1 if was_open and not state.get(modal, False) else no_update
+
+    return (
+        save_on_exit("building-blocks-modal", bbs_n_clicks),
+        save_on_exit("edit-bb-modal", edit_bb_n_clicks),
+        save_on_exit("edit-fg-modal", edit_fg_n_clicks),
+        state,
+    )

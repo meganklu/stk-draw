@@ -322,7 +322,7 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("color-mode-switch", "checked"),
-    Input("vtk-settled", "data"),
+    Input("stk-molecule-view-settled", "data"),
 )
 def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, vtk_settled):
     # Keep the camera when only the atom colors change

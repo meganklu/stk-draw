@@ -126,6 +126,16 @@ graph_menu = dmc.Group(
 )
 
 
+bb_modal_stack = dmc.ModalStack(
+    [
+        building_blocks_modal,
+        edit_bb_modal,
+        edit_fg_modal,
+        add_fg_factory_modal,
+    ],
+    id="bb-modal-stack",
+)
+
 bb_menu = html.Div(
     [
         dmc.Group(
@@ -162,10 +172,7 @@ bb_menu = html.Div(
             justify="center",
             className="menu-row",
         ),
-        building_blocks_modal,
-        edit_bb_modal,
-        edit_fg_modal,
-        add_fg_factory_modal,
+        bb_modal_stack,
     ]
 )
 

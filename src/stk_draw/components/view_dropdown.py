@@ -20,7 +20,7 @@ def vertex_color_selector(graph):
 vertex_colors_modal = dmc.Modal(
     [
         # Filled with the current graph's colors each time it opens
-        html.Div(id="vertex-colors-modal-body", children=[]),
+        html.Div(id="vertex-colors-selector", children=[]),
         dmc.Group(
             [
                 dmc.Button(

@@ -27,33 +27,44 @@
     };
 
     // dash_vtk drops mesh updates that arrive while its lazy components are
-    // still mounting, which leaves the initial views blank. Each mount adds
-    // actors, so once the counts stop changing, ask for the meshes again.
+    // still mounting, which leaves a new view blank. Each mount adds actors, so
+    // once a view's count stops changing, ask for its meshes again. The modal
+    // views mount each time their modal opens, so each view is tracked by itself.
     const QUIET_MS = 1000;
     const WATCH_MS = 20000;
     const POLL_MS = 100;
-    const views = ["topology-graph-view", "stk-molecule-view"];
-    const start = Date.now();
-    let lastCounts = null;
-    let lastChange = start;
-    let sentCounts = null;
+    const views = [
+        "topology-graph-view",
+        "stk-molecule-view",
+        "building-block-view",
+        "functional-group-view",
+    ];
+    const watched = new Map();
 
-    const watcher = setInterval(() => {
-        const instances = views.map(window.stk_draw.getVtkView);
-        if (instances.every(Boolean)) {
-            const counts = instances
-                .map((view) => view.renderer.getActors().length)
-                .join();
-            if (counts !== lastCounts) {
-                lastCounts = counts;
-                lastChange = Date.now();
-            } else if (counts !== sentCounts && Date.now() - lastChange >= QUIET_MS) {
-                sentCounts = counts;
-                window.dash_clientside.set_props("vtk-settled", { data: Date.now() });
+    setInterval(() => {
+        const now = Date.now();
+        for (const id of views) {
+            const instance = window.stk_draw.getVtkView(id);
+            if (!instance) {
+                watched.delete(id);
+                continue;
             }
-        }
-        if (Date.now() - start > WATCH_MS) {
-            clearInterval(watcher);
+            let view = watched.get(id);
+            if (!view || view.instance !== instance) {
+                view = { instance, mountedAt: now, lastChange: now, count: null, sentCount: null };
+                watched.set(id, view);
+            }
+            if (now - view.mountedAt > WATCH_MS) {
+                continue;
+            }
+            const count = instance.renderer.getActors().length;
+            if (count !== view.count) {
+                view.count = count;
+                view.lastChange = now;
+            } else if (count !== view.sentCount && now - view.lastChange >= QUIET_MS) {
+                view.sentCount = count;
+                window.dash_clientside.set_props(`${id}-settled`, { data: now });
+            }
         }
     }, POLL_MS);
 })();

@@ -23,8 +23,15 @@ def bbs_from_data(
     """
     Get building blocks in the form a stk topology graph accepts.
     """
-    mols = [mol_from_dict(bb["mol"]) for bb in bb_data]
-    vertices = [bb["vertices"] for bb in bb_data]
+    # Only save molecules with atoms
+    mols = []
+    vertices = []
+    for bb in bb_data:
+        if bb["mol"]:
+            mols.append(mol_from_dict(bb["mol"]))
+            vertices.append(bb["vertices"])
+    # mols = [mol_from_dict(bb["mol"]) for bb in bb_data]
+    # vertices = [bb["vertices"] for bb in bb_data]
     if all(v is None for v in vertices):
         return mols
     if any(v is None for v in vertices):
