@@ -81,6 +81,8 @@ view_dropdown = dmc.Menu(
         ),
         dmc.MenuDropdown(
             [
+                dmc.MenuItem("Reset window layout", id="reset-window-layout-button", n_clicks=0),
+                dmc.MenuDivider(),
                 dmc.MenuItem("Reset topology graph camera", id="reset-graph-camera-button", n_clicks=0),
                 dmc.MenuItem("Reset stk molecule camera", id="reset-mol-camera-button", n_clicks=0),
                 dmc.MenuItem("Reset cameras", id="reset-cameras-button", n_clicks=0),

@@ -6,6 +6,7 @@ View Callbacks
 Callbacks shared by both views: sizes, cameras, selection, and notifications.
 
 Sections:
+    - Layout
     - Tube radius
     - Sphere radius
     - Cameras
@@ -28,6 +29,16 @@ from dash import (
 from components.notification import notify
 from settings.config import initial_tube_radius, initial_sphere_radius
 from settings.atom_colors import LIGHT_BACKGROUND, DARK_BACKGROUND
+
+
+# Layout
+@callback(
+    Output("cards-container", "sizes"),
+    Output("view-container", "sizes"),
+    Input("reset-window-layout-button", "n_clicks")
+)
+def reset_window_layout(n_clicks):
+    return ["8rem", 100], [50, 50]
 
 
 # Tube radius

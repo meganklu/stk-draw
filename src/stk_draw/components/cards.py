@@ -17,7 +17,6 @@ bb_menu_card = dmc.Card(
     className="horizontal-card no-image",
     withBorder=True,
     padding=0,
-    mb="xs",
 )
 
 topology_graph_card = dmc.Card(
@@ -32,7 +31,6 @@ topology_graph_card = dmc.Card(
     id="topology-graph-card",
     withBorder=True,
     padding=0,
-    h="100%",
 )
 
 stk_molecule_card = dmc.Card(
@@ -47,5 +45,4 @@ stk_molecule_card = dmc.Card(
     id="stk-molecule-card",
     withBorder=True,
     padding=0,
-    h="100%",
 )

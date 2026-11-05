@@ -83,28 +83,49 @@ app.layout = dmc.MantineProvider(
         dmc.Container(
             fluid=True,
             pt="xs",
-            style={"height": "100vh"},
+            className="app-container",
             children=[
                 name_row,
                 view_menu,
-                bb_menu_card,
+                # Sized in styles.css: fills the remaining window height on
+                # desktop, replaced by stacked cards on smaller screens
                 dmc.Splitter(
-                    id="view-container",
+                    id="cards-container",
+                    orientation="vertical",
                     children=[
                         dmc.SplitterPane(
-                            topology_graph_card,
-                            defaultSize=50,
-                            collapseThreshold=20,
+                            bb_menu_card,
+                            # Fixed size that fits the menu at any window height
+                            defaultSize="8rem",
+                            # Height of the card's menu, below which the pane would scroll
+                            collapseThreshold="6.75rem",
                             collapsible=True,
                         ),
                         dmc.SplitterPane(
-                            stk_molecule_card,
-                            defaultSize=50,
-                            collapseThreshold=20,
-                            collapsible=True,
+                            dmc.Splitter(
+                                id="view-container",
+                                children=[
+                                    dmc.SplitterPane(
+                                        topology_graph_card,
+                                        defaultSize=50,
+                                        collapseThreshold=20,
+                                        collapsible=True,
+                                    ),
+                                    dmc.SplitterPane(
+                                        stk_molecule_card,
+                                        defaultSize=50,
+                                        collapseThreshold=20,
+                                        collapsible=True,
+                                    ),
+                                ],
+                            ),
+                            id="view-pane",
+                            defaultSize=100, # height of the pane determined by css (fill window)
+                            min=60,
+                            collapsible=False,
                         ),
                     ],
-                ),
+                )
             ],
         ),
     ]),
