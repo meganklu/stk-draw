@@ -1,52 +1,69 @@
-from dash import html, dcc
-import dash_bootstrap_components as dbc
+from dash import dcc, html
+import dash_mantine_components as dmc
+from dash_iconify import DashIconify
 
-export_dropdown = dbc.DropdownMenu(
+# Kept outside the menus, which can unmount their contents when closed
+file_downloads = html.Div(
     [
-        dbc.DropdownMenuItem("Molecule", header=True),
         dcc.Download(id="download-mol"),
-        dbc.DropdownMenuItem("MDL V3000 MOL file (.mol)", id="to-mol-button"),
-        dbc.DropdownMenuItem("XYZ file (.xyz)", id="to-xyz-button"),
-        dbc.DropdownMenuItem("PDB file (.pdb)", id="to-pdb-button"),
-        dbc.DropdownMenuItem(divider=True),
-        dbc.DropdownMenuItem("Graphics", header=True),
         dcc.Download(id="download-graphics"),
-        dbc.DropdownMenuItem(
-            "Topology graph (.png)", id="graph-to-png-button"
-        ),
-        dbc.DropdownMenuItem("Molecule (.png)", id="mol-to-png-button"),
-    ],
-    id="export-dropdown",
-    direction="end",
-    label="Export",
-    class_name="internal-dropdown",
+        dcc.Download(id="download-file"),
+    ]
 )
 
-file_dropdown = dbc.DropdownMenu(
+export_dropdown = dmc.SubMenu(
     [
-        dbc.DropdownMenuItem("New", id="new-button"),
-        dbc.DropdownMenuItem(divider=True),
-        dcc.Upload(
-            id="upload-file",
-            children=dbc.DropdownMenuItem(
-                "Open topology graph from file", id="open-button"
-            ),
-            accept=".json",
+        dmc.SubMenuTarget(
+            dmc.SubMenuItem(
+                "Export",
+                rightSection=DashIconify(icon="radix-icons:chevron-right"),
+            )
         ),
-        dbc.DropdownMenuItem(divider=True),
-        html.Div(
+        dmc.SubMenuDropdown(
             [
-                dbc.DropdownMenuItem(
-                    "Save topology graph to file",
-                    id="save-button",
-                ),
-                dcc.Download(id="download-file"),
-            ]
+                dmc.MenuLabel("Molecule"),
+                dmc.MenuItem("MDL V3000 MOL file (.mol)", id="to-mol-button", n_clicks=0),
+                dmc.MenuItem("XYZ file (.xyz)", id="to-xyz-button", n_clicks=0),
+                dmc.MenuItem("PDB file (.pdb)", id="to-pdb-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.MenuLabel("Graphics"),
+                dmc.MenuItem("Topology graph (.png)", id="graph-to-png-button", n_clicks=0),
+                dmc.MenuItem("Molecule (.png)", id="mol-to-png-button", n_clicks=0),
+            ],
         ),
-        dbc.DropdownMenuItem(divider=True),
-        export_dropdown,
+    ],
+    id="export-dropdown",
+)
+
+file_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "File",
+                variant="subtle",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            )
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("New", id="new-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dcc.Upload(
+                    id="upload-file",
+                    children=dmc.MenuItem(
+                        "Open topology graph from file", id="open-button"
+                    ),
+                    accept=".json",
+                ),
+                dmc.MenuDivider(),
+                dmc.MenuItem("Save topology graph to file", id="save-button", n_clicks=0),
+                dmc.MenuDivider(),
+                export_dropdown,
+            ],
+        ),
     ],
     id="file-dropdown",
-    label="File",
-    nav=True,
+    # dcc.Upload must stay mounted while its file dialog is open
+    keepMounted=True,
+    position="bottom-start",
 )

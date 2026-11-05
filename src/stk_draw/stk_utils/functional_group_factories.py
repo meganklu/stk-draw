@@ -6,7 +6,7 @@ import stk
 from rdkit import Chem
 
 # factory label -> (functional group string, default bonders, default deleters, default placers)
-FUNCTIONAL_GROUP_FACTORIES = {
+FUNCTIONAL_GROUP_FACTORIES = { # TODO: change to have explicit single bonds to render query rdkit drawing correctly
     "Alcohol factory": ("[*][O][H]", (1,), (2,), None),
     "Aldehyde factory": ("[*][C](=[O])[H]", (1,), (2,), None),
     "Amide factory": (
@@ -44,6 +44,7 @@ FUNCTIONAL_GROUP_FACTORIES = {
         (2, 3),
         None,
     ),
+    "Pyridyl factory": ("[#6][#7X2][#6]", (1,), (), None),
     # RingAmineFactory takes no arguments
     "Ring amine factory": (
         "[N]([H])([H])[#6]~[#6]([H])~[#6R1]",

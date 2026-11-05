@@ -42,7 +42,7 @@ from mesh_states.stk_molecule import (
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 
 @callback(
-    Output("building-blocks-modal", "is_open", allow_duplicate=True),
+    Output("building-blocks-modal", "opened", allow_duplicate=True),
     Input("edit-bbs-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -51,8 +51,8 @@ def open_bbs_modal(n_clicks):
 
 
 @callback(
-    Output("bb-select", "options"),
-    Output("menu-bb-select", "options"),
+    Output("bb-select", "data"),
+    Output("menu-bb-select", "data"),
     Input("building-blocks", "data"),
 )
 def change_bb_options(bb_data):
@@ -86,7 +86,7 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
     State("building-blocks", "data"),
 )
 def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_data):
@@ -105,7 +105,7 @@ def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, bb_dat
 
 
 @callback(
-     Output("building-block-card", "color"),
+     Output("building-block-card", "data-status"),
      Input("bb-bonds-mesh", "state"),
      Input("bb-atoms-mesh", "state"),
 )
@@ -118,8 +118,8 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 @callback(
     Output("delete-bb-button", "disabled"),
     Output("edit-bb-button", "disabled"),
-    Output("edit-fgs-tooltip", "children"),
-    Output("new-conformer-tooltip", "children"),
+    Output("edit-fgs-tooltip", "label"),
+    Output("new-conformer-tooltip", "label"),
     Input("selected-bb", "data"),
 )
 def enable_edit_bb_buttons(selected):
@@ -131,7 +131,7 @@ def enable_edit_bb_buttons(selected):
 @callback(
     Output("edit-fgs-button", "disabled"),
     Output("new-conformer-button", "disabled"),
-    Input("building-block-card", "color"),
+    Input("building-block-card", "data-status"),
 )
 def enable_edit_bb_buttons2(card_color):
     if card_color == "primary":
@@ -140,21 +140,21 @@ def enable_edit_bb_buttons2(card_color):
 
 
 @callback(
-    Output("delete-bb-tooltip", "style"),
-    Output("edit-bb-tooltip", "style"),
-    Output("edit-fgs-tooltip", "style"),
-    Output("new-conformer-tooltip", "style"),
+    Output("delete-bb-tooltip", "disabled"),
+    Output("edit-bb-tooltip", "disabled"),
+    Output("edit-fgs-tooltip", "disabled"),
+    Output("new-conformer-tooltip", "disabled"),
     Input("delete-bb-button", "disabled"),
     Input("edit-bb-button", "disabled"),
     Input("edit-fgs-button", "disabled"),
     Input("new-conformer-button", "disabled"),
 )
 def enable_edit_bb_tooltips(*disabled):
-    return [{} if d else {"display": "none"} for d in disabled]
+    return [not d for d in disabled]
 
 
 @callback(
-    Output("edit-bb-modal", "is_open", allow_duplicate=True),
+    Output("edit-bb-modal", "opened", allow_duplicate=True),
     Input("edit-bb-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -176,17 +176,11 @@ def rename(selected_bb):
     Output("jsme-editor", "smiles"),
     Output("jsme-editor", "eventSmiles"),
     Input("bb-smiles-input", "value"),
-    Input("bb-smiles-input", "readonly"),
     Input("jsme-editor", "eventSmiles"),
     prevent_initial_call=True,
 )
-def sync_smiles(input, read_only, editor):
-    if ctx.triggered_id == "bb-smiles-input" and read_only:
-        smiles = input
-    elif ctx.triggered_id == "jsme-editor":
-        smiles = editor
-    else:
-        smiles = no_update
+def sync_smiles(input, editor):
+    smiles = editor if ctx.triggered_id == "jsme-editor" else input
     return smiles, smiles, smiles
 
 
@@ -244,7 +238,7 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
 
 @callback(
     Output("save-edit-bb-button", "n_clicks"),
-    Input("edit-bb-modal", "is_open"),
+    Input("edit-bb-modal", "opened"),
     State("save-edit-bb-button", "n_clicks"),
 )
 def save_edit_bb_on_exit(is_open, n_clicks):
@@ -254,99 +248,9 @@ def save_edit_bb_on_exit(is_open, n_clicks):
 
 
 @callback(
-    Output("bb-name-input", "readonly", allow_duplicate=True),
-    Input("bb-name-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def edit_bb_name(n_clicks):
-    return False
-
-
-@callback(
-    Output("bb-name-input", "readonly", allow_duplicate=True),
-    Input("bb-name-save-button", "n_clicks"),
-    Input("bb-name-input", "n_submit"),
-    Input("bb-name-input", "n_blur"),
-    State("bb-name-input", "readonly"),
-    prevent_initial_call=True,
-)
-def save_bb_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
-    if input_readonly:
-        # Already saved (e.g., blur from clicking the save button)
-        raise PreventUpdate
-    return True
-
-
-@callback(
-    Output("bb-name-input", "readonly", allow_duplicate=True),
-    Input("bb-name-input-listener", "n_events"),
-    State("bb-name-input-listener", "event"),
-    prevent_initial_call=True,
-)
-def bb_name_input_double_click(n_events, event):
-    if event:
-        return False
-
-@callback(
-    Output("bb-name-button", "style"),
-    Output("bb-name-save-button", "style"),
-    Input("bb-name-input", "readonly"),
-)
-def bb_name_buttons(readonly):
-    if readonly:
-        return {}, {"display": "none"}
-    return {"display": "none"}, {}
-
-
-@callback(
-    Output("bb-smiles-input", "readonly", allow_duplicate=True),
-    Input("bb-smiles-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def edit_bb_smiles(n_clicks):
-    return False
-
-
-@callback(
-    Output("bb-smiles-input", "readonly", allow_duplicate=True),
-    Input("bb-smiles-save-button", "n_clicks"),
-    Input("bb-smiles-input", "n_submit"),
-    Input("bb-smiles-input", "n_blur"),
-    State("bb-smiles-input", "readonly"),
-    prevent_initial_call=True,
-)
-def save_bb_smiles(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
-    if input_readonly:
-        # Already saved (e.g., blur from clicking the save button)
-        raise PreventUpdate
-    return True
-
-
-@callback(
-    Output("bb-smiles-input", "readonly", allow_duplicate=True),
-    Input("bb-smiles-input-listener", "n_events"),
-    State("bb-smiles-input-listener", "event"),
-    prevent_initial_call=True,
-)
-def bb_smiles_input_double_click(n_events, event):
-    if event:
-        return False
-
-@callback(
-    Output("bb-smiles-button", "style"),
-    Output("bb-smiles-save-button", "style"),
-    Input("bb-smiles-input", "readonly"),
-)
-def bb_smiles_buttons(readonly):
-    if readonly:
-        return {}, {"display": "none"}
-    return {"display": "none"}, {}
-
-
-@callback(
    Output("building-blocks", "data", allow_duplicate=True),
    Output("selected-bb", "data", allow_duplicate=True),
-   Output("edit-bb-modal", "is_open", allow_duplicate=True),
+   Output("edit-bb-modal", "opened", allow_duplicate=True),
    Input("add-bb-button", "n_clicks"),
    State("building-blocks", "data"),
    prevent_initial_call=True,
@@ -364,7 +268,7 @@ def add_new_bb(n_clicks, bb_data):
 
 
 @callback(
-    Output("building-blocks-modal", "is_open", allow_duplicate=True),
+    Output("building-blocks-modal", "opened", allow_duplicate=True),
     Output("add-bb-button", "n_clicks"),
     Input("menu-add-bb-button", "n_clicks"),
     State("add-bb-button", "n_clicks"),
@@ -391,7 +295,7 @@ def delete_bb(n_clicks, selected_bb, bb_data):
 
 
 @callback(
-     Output("bb-menu-card", "color"),
+     Output("bb-menu-card", "data-status"),
      Input("building-blocks", "data"),
 )
 def set_mol_card_color(bb_data):
@@ -427,7 +331,7 @@ def save_bbs(n_clicks, bb_data):
 
 @callback(
     Output("save-building-blocks-button", "n_clicks"),
-    Input("building-blocks-modal", "is_open"),
+    Input("building-blocks-modal", "opened"),
     State("save-building-blocks-button", "n_clicks"),
 )
 def save_bbs_on_exit(is_open, n_clicks):
@@ -438,10 +342,10 @@ def save_bbs_on_exit(is_open, n_clicks):
 
 @callback(
     Output("bb-image", "src"),
-    Output("bb-menu-card", "class_name"),
+    Output("bb-menu-card", "className"),
     Input("selected-bb", "data"),
     Input("building-blocks", "data"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
 )
 def draw_bb(selected_bb, bb_data, color_mode_switch):
     if selected_bb:
@@ -461,3 +365,13 @@ def draw_bb(selected_bb, bb_data, color_mode_switch):
             src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
             return src, "horizontal-card"
     return "", "horizontal-card no-image"
+
+
+@callback(
+    Output("building-blocks-modal", "closeOnEscape"),
+    Input("edit-bb-modal", "opened"),
+    Input("edit-fg-modal", "opened"),
+)
+def close_top_bbs_modal_on_escape(edit_bb_opened, edit_fg_opened):
+    # Every open dmc.Modal handles escape, so only the top one should listen
+    return not (edit_bb_opened or edit_fg_opened)

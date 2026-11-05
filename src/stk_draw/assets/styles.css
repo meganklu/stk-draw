@@ -1,172 +1,137 @@
-/* style Dash 4 dcc components with the Litera Bootstrap theme */
-html:root {
-  --Dash-Spacing: calc(var(--bs-border-radius) / 1.5);
-  /* Litera hardcodes its input border colour instead of --bs-border-color */
-  --Dash-Stroke-Strong: rgba(0, 0, 0, 0.1);
-  --Dash-Stroke-Weak: var(--bs-border-color-translucent);
-  --Dash-Fill-Interactive-Strong: var(--bs-primary);
-  --Dash-Fill-Interactive-Weak: var(--bs-primary-bg-subtle);
-  --Dash-Fill-Inverse-Strong: var(--bs-body-bg);
-  --Dash-Fill-Primary-Hover: var(--bs-tertiary-bg);
-  --Dash-Fill-Primary-Active: var(--bs-secondary-bg);
-  --Dash-Fill-Disabled: var(--bs-border-color-translucent);
-  --Dash-Text-Primary: var(--bs-body-color);
-  --Dash-Text-Strong: var(--bs-emphasis-color);
-  --Dash-Text-Weak: var(--bs-secondary-color);
-  --Dash-Text-Disabled: var(--bs-tertiary-color);
+/* let the tooltip wrapper receive hover events over a disabled button */
+.tooltip-wrapper button:disabled {
+    pointer-events: none;
 }
 
-/* match the Bootstrap .form-select size, shape and placeholder for dcc.Dropdown */
-.dash-dropdown,
-.dash-dropdown-content {
-  border-radius: var(--bs-border-radius);
+/* card sections */
+.mantine-Card-root {
+    background-color: var(--mantine-color-body);
 }
 
-.dash-dropdown {
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.dash-dropdown .dash-dropdown-trigger {
-  padding: 0.5rem 1.1rem;
-}
-
-.dash-dropdown .dash-dropdown-placeholder {
-  color: var(--bs-secondary-color);
-}
-
-/* match the Bootstrap .form-select focus ring */
-.dash-dropdown:focus,
-.dash-dropdown[aria-expanded="true"] {
-  border-color: #a2c1f6;
-  outline: 0;
-  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
-}
-
-.dash-dropdown-search-container:focus-within {
-  border-color: #a2c1f6;
-  outline: 0;
-  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
-}
-
-/* restyle radio items to button group */
-.radio-group .form-check {
-  padding-left: 0;
-}
-
-.radio-group .btn-group > .form-check:not(:last-child) > .btn {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.radio-group .btn-group > .form-check:not(:first-child) > .btn {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  margin-left: -1px;
-}
-
-/* restyle nested dropdown toggle to look like a dropdown item */
-.internal-dropdown {
-  width: 100%;
-}
-
-.internal-dropdown > .dropdown-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: var(--bs-dropdown-item-padding-y) var(--bs-dropdown-item-padding-x);
-  /*padding: 0.75rem var(--bs-dropdown-item-padding-x);*/
-  color: var(--bs-dropdown-link-color);
-  background-color: transparent;
-  border: 0;
-  border-radius: 0;
-  font-size: inherit;
-  font-weight: 400;
-  /*font-size: 0.875rem;
-  font-weight: 300;*/
-  text-align: left;
-  text-transform: none;
-}
-
-.internal-dropdown > .dropdown-toggle:hover,
-.internal-dropdown > .dropdown-toggle:focus,
-.internal-dropdown > .dropdown-toggle.show {
-  color: var(--bs-dropdown-link-hover-color);
-  background-color: var(--bs-dropdown-link-hover-bg);
-  box-shadow: none;
-}
-
-/* style card headers */
 .menu-card-header {
-    background-color: var(--bs-body-bg);
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
     border-bottom-color: inherit;
 }
 
-/* style horizontal card */
-.card-img {
-    border-radius: 0;
+.card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--mantine-spacing-md);
 }
-/* medium grid tier (var(--bs-breakpoint-md): 768px) */
-@media (min-width: 768px) {
+
+.card-image-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* cards show whether they have contents with their border */
+.mantine-Card-root[data-with-border][data-status="primary"] {
+    border-color: var(--mantine-primary-color-filled);
+}
+
+.mantine-Card-root[data-with-border][data-status="danger"] {
+    border-color: var(--mantine-color-error);
+}
+
+/* 75vh row of views, one view per line on small screens */
+#view-container {
+    height: 75vh;
+}
+
+#view-container > * {
+    min-height: 0;
+}
+
+/* style horizontal card; Mantine "sm" breakpoint */
+@media (min-width: 48em) {
     .horizontal-card {
         flex-direction: row;
     }
+
     .horizontal-card > .menu-card-header {
         border-bottom: 0;
-        border-right: var(--bs-card-border-width) solid;
+        border-right-width: 1px;
+        border-right-style: solid;
         border-right-color: inherit;
-        border-radius: var(--bs-card-inner-border-radius) 0 0 var(--bs-card-inner-border-radius);
-        margin-right: 0;
         align-content: center;
         flex: 3 0 60vw;
     }
-    .horizontal-card > .card-body > .card-img {
+
+    .horizontal-card > .card-body .mantine-Image-root {
         width: 75%;
     }
 }
 
 /* without an image, the header is the whole card: drop the body and the dividing line */
 .horizontal-card.no-image > .card-body {
-    display: none !important; /* override d-flex */
+    display: none;
 }
+
 .horizontal-card.no-image > .menu-card-header {
+    flex: 1 1 auto;
     border: 0;
-    border-radius: var(--bs-card-inner-border-radius);
+}
+
+/* keep modal actions visible while the modal body scrolls */
+.modal-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: var(--mantine-spacing-md) calc(-1 * var(--mantine-spacing-md)) calc(-1 * var(--mantine-spacing-md));
+    padding: var(--mantine-spacing-md);
+    background-color: var(--mantine-color-body);
+    border-top: 1px solid var(--mantine-color-default-border);
 }
 
 /* grow menu controls (except the title label) to fill each wrapped line,
    sharing space equally so controls of the same type are the same size */
-.menu-row .col-auto:not(.menu-label) {
+.menu-row > :not(.menu-label) {
     flex: 1 1 0;
+    /* wrap the row before a control gets narrower than its longest word */
+    min-width: min-content;
 }
 
-/* button groups get one share per button */
-.menu-row .radio-group {
-    flex-grow: 2;
-}
-
-/* dropdowns use a fixed basis so their options don't change their width */
-.menu-row .col-auto:has(.dash-dropdown) {
-    flex: 1 1 16rem;
+/* selects use a fixed basis so their options don't change their width */
+.menu-row > .menu-select {
+    flex: 1 1 12rem;
     min-width: 0;
 }
 
-/* keep button labels on one line; the control wraps to the next line instead */
-.menu-row .btn {
-    white-space: nowrap;
-}
-
-.menu-row .dash-dropdown,
-.menu-row .btn,
-.menu-row .btn-group,
-.menu-row .dropdown {
+.menu-row .mantine-Button-root {
     width: 100%;
 }
 
-.menu-row .btn-group > .form-check {
-    flex: 1 1 0;
+/* wrap long text in controls instead of cutting it off */
+.mantine-Button-root {
+    height: auto;
+    min-height: var(--button-height);
+    padding-block: calc(var(--mantine-spacing-xs) / 2);
 }
 
-.menu-row .btn-group > .form-check > .btn {
-    width: 100%;
+.mantine-Button-inner,
+.mantine-Button-label {
+    height: auto;
+}
+
+.mantine-Button-label {
+    overflow: visible;
+    text-align: center;
+    white-space: normal;
+}
+
+.mantine-SegmentedControl-label {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+
+.mantine-Menu-dropdown {
+    max-width: calc(100vw - 2 * var(--mantine-spacing-md));
+}
+
+.mantine-Menu-itemLabel {
+    white-space: normal;
 }

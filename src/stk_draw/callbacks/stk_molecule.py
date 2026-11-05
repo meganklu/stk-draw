@@ -165,21 +165,23 @@ def graph_to_mol(graph_data, bb_data, optimizer, drag):
 
 
 # Optimization
-@callback(Output("optimize-dropdown", "disabled"), Input("mol", "data"))
+@callback(
+    Output("optimize-dropdown", "disabled"),
+    Output("optimize-dropdown-button", "disabled"),
+    Input("mol", "data")
+)
 def enable_optimize(mol_data):
     if mol_data:
-        return False
-    return True
+        return False, False
+    return True, True
 
 
 @callback(
-    Output("optimize-tooltip", "style"),
+    Output("optimize-tooltip", "disabled"),
     Input("optimize-dropdown", "disabled"),
 )
 def enable_optimize_tooltip(disabled):
-    if disabled:
-        return {}
-    return {"display": "none"}
+    return not disabled
 
 
 @callback(
@@ -319,9 +321,10 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
     Input("mol", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
+    Input("vtk-settled", "data"),
 )
-def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch):
+def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, vtk_settled):
     # Keep the camera when only the atom colors change
     reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if mol_data:
@@ -376,7 +379,7 @@ def render_selected_bonds(selected_bonds, tube_radius, mol_data):
 
 
 @callback(
-     Output("stk-molecule-card", "color"),
+     Output("stk-molecule-card", "data-status"),
      Input("bonds-mesh", "state"),
      Input("atoms-mesh", "state"),
 )

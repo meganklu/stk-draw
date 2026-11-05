@@ -1,58 +1,51 @@
-import dash_bootstrap_components as dbc
+from dash import html
+import dash_mantine_components as dmc
 
 from components.menu import bb_menu, graph_menu, mol_menu
 from views.topology_graph import topology_graph_view
 from views.stk_molecule import stk_molecule_view
 
-bb_menu_card = dbc.Card(
+bb_menu_card = dmc.Card(
     [
-        dbc.CardHeader(
-            bb_menu,
-            class_name="menu-card-header",
+        html.Div(bb_menu, className="menu-card-header"),
+        html.Div(
+            dmc.Image(id="bb-image", src="", fit="contain"),
+            className="card-body card-image-body",
         ),
-        dbc.CardBody(
-            dbc.CardImg(
-                id="bb-image",
-                src="",
-                class_name="img-fluid",
-            ),
-            class_name="d-flex align-items-center justify-content-center",
-            style={"minHeight": 0},
-        )
     ],
     id="bb-menu-card",
-    class_name="horizontal-card no-image",
-    outline=True,
+    className="horizontal-card no-image",
+    withBorder=True,
+    padding=0,
+    mb="xs",
 )
 
-topology_graph_card = dbc.Card(
+topology_graph_card = dmc.Card(
     [
-        dbc.CardHeader(
-            graph_menu,
-            class_name="menu-card-header",
-        ),
-        dbc.CardBody(
-            [topology_graph_view],
-            style={"minHeight": 0},
+        html.Div(graph_menu, className="menu-card-header"),
+        dmc.CardSection(
+            topology_graph_view,
+            p="md",
+            style={"flex": 1, "minHeight": 0},
         ),
     ],
     id="topology-graph-card",
-    class_name="h-100",
-    outline=True,
+    withBorder=True,
+    padding=0,
+    h="100%",
 )
 
-stk_molecule_card = dbc.Card(
+stk_molecule_card = dmc.Card(
     [
-        dbc.CardHeader(
-            mol_menu,
-            class_name="menu-card-header"
-        ),
-        dbc.CardBody(
-            [stk_molecule_view],
-            style={"minHeight": 0},
+        html.Div(mol_menu, className="menu-card-header"),
+        dmc.CardSection(
+            stk_molecule_view,
+            p="md",
+            style={"flex": 1, "minHeight": 0},
         ),
     ],
     id="stk-molecule-card",
-    class_name="h-100",
-    outline=True,
+    withBorder=True,
+    padding=0,
+    h="100%",
 )

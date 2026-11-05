@@ -37,6 +37,8 @@ def view_stores(initial_tube_radius, initial_sphere_radius):
         children=[
             dcc.Store(id="tube-radius", data=initial_tube_radius),
             dcc.Store(id="sphere-radius", data=initial_sphere_radius),
+            # Set by assets/vtk_utils.js once the views have finished mounting
+            dcc.Store(id="vtk-settled"),
         ]
     )
 

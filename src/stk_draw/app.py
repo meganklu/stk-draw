@@ -7,7 +7,7 @@ Plotly Dash app set up, layout, callback imports, and initialization.
 """
 
 from dash import Dash, html
-import dash_bootstrap_components as dbc
+import dash_mantine_components as dmc
 from dash_extensions import EventListener
 
 from stk_utils.stk_dict import mol_to_dict
@@ -26,7 +26,7 @@ import json
 import pathlib
 
 # GUI setup
-app = Dash(__name__, title="stk-draw", external_stylesheets=[dbc.themes.LITERA, dbc.icons.FONT_AWESOME])
+app = Dash(__name__, title="stk-draw")
 server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
@@ -59,68 +59,56 @@ initial_bb_data = [
 
 
 # App Layout
-app.layout = html.Div([
-    graph_stores(initial_graph_data),
-    mol_stores(initial_bb_data),
-    bb_stores(initial_bb_data),
-    view_stores(initial_tube_radius, initial_sphere_radius),
-    EventListener(
-        id="key-listener",
-        events=[
-            {"event": "keydown", "props": ["type", "key"]},
-            {"event": "keyup", "props": ["type", "key"]},
-        ],
-    ),
-    html.Div(
-        id="alerts",
-        children=[],
-        style={
-            "position": "fixed",
-            "top": "25px",
-            "right": "25px",
-            "max-width": "500px",
-            "margin-left": "25px",
-            "zIndex": 1,
-            "display": "flex",
-            "flexDirection": "column",
-            "gap": "8px",
-        },
-    ),
-    dbc.Container(
-        fluid=True,
-        style={"height": "100vh"},
-        children=[
-            name_row,
-            view_menu,
-            dbc.Row(
-                [
-                    dbc.Col(
-                        bb_menu_card
-                    ),
-                ],
-                class_name="mb-2",
-            ),
-            dbc.Row(
-                id="view-container",
-                style={"height": "75vh"},
-                justify="center",
-                class_name="gy-2",
-                children=[
-                    dbc.Col(
+app.layout = dmc.MantineProvider(
+    defaultColorScheme="light",
+    children=html.Div([
+        graph_stores(initial_graph_data),
+        mol_stores(initial_bb_data),
+        bb_stores(initial_bb_data),
+        view_stores(initial_tube_radius, initial_sphere_radius),
+        EventListener(
+            id="key-listener",
+            events=[
+                {"event": "keydown", "props": ["type", "key", "target.type"]},
+                {"event": "keyup", "props": ["type", "key", "target.type"]},
+            ],
+        ),
+        html.Div(
+            id="alerts",
+            children=[],
+            style={
+                "position": "fixed",
+                "top": "25px",
+                "right": "25px",
+                "max-width": "500px",
+                "margin-left": "25px",
+                "zIndex": 1,
+                "display": "flex",
+                "flexDirection": "column",
+                "gap": "8px",
+            },
+        ),
+        dmc.Container(
+            fluid=True,
+            pt="xs",
+            style={"height": "100vh"},
+            children=[
+                name_row,
+                view_menu,
+                bb_menu_card,
+                dmc.SimpleGrid(
+                    id="view-container",
+                    cols={"base": 1, "sm": 2},
+                    spacing="xs",
+                    children=[
                         topology_graph_card,
-                        md=6,
-                        xs=12,
-                    ),
-                    dbc.Col(
                         stk_molecule_card,
-                        md=6,
-                        xs=12,
-                    ),
-                ],
-            ),
-        ],
-    )
-])
+                    ],
+                ),
+            ],
+        ),
+    ]),
+)
 
 if __name__ == "__main__":
     app.run(debug=True)

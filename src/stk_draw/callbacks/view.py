@@ -148,8 +148,8 @@ def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
 
 @callback(
     Output("sync-views-switch", "disabled"),
-    Input("topology-graph-card", "color"),
-    Input("stk-molecule-card", "color"),
+    Input("topology-graph-card", "data-status"),
+    Input("stk-molecule-card", "data-status"),
 )
 def enable_sync_views_switch(graph_card_color, mol_card_color):
     if graph_card_color == "primary" and mol_card_color == "primary":
@@ -159,7 +159,7 @@ def enable_sync_views_switch(graph_card_color, mol_card_color):
 
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="sync_cameras"),
-    Input("sync-views-switch", "value"),
+    Input("sync-views-switch", "checked"),
     State("topology-graph-view", "id"),
     State("stk-molecule-view", "id"),
     prevent_initial_call=True,
@@ -222,14 +222,15 @@ def enable_deselect_button(
     return True
 
 
-# Alerts
-clientside_callback(
-    ClientsideFunction(namespace="alert", function_name="schedule_close"),
-    Input("alerts", "children"),
-    prevent_initial_call=True,
+@callback(
+    Output("deselect-tooltip", "disabled"),
+    Input("deselect-button", "disabled"),
 )
+def enable_deselect_tooltip(disabled):
+    return not disabled
 
 
+# Alerts
 @callback(
     Output("alerts", "children", allow_duplicate=True),
     Input("download-graphics", "data"),
@@ -251,7 +252,7 @@ def export_graphics_message(export_data):
 # Color mode
 clientside_callback(
     ClientsideFunction(namespace="color", function_name="change_color_mode"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
 )
 
 @callback(
@@ -263,7 +264,7 @@ clientside_callback(
     Output("stk-molecule-view", "triggerRender"),
     Output("building-block-view", "triggerRender"),
     Output("functional-group-view", "triggerRender"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
 )
 def change_view_color_mode(switch):
     background = LIGHT_BACKGROUND if switch else DARK_BACKGROUND

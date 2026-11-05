@@ -1,280 +1,173 @@
-from dash import dcc
-import dash_bootstrap_components as dbc
+from dash import html
+import dash_mantine_components as dmc
 import dash_bio as dashbio
-from dash_extensions import EventListener
 
+from components.tooltip import with_tooltip
 from views.building_blocks import building_block_view
 
 
-building_blocks_modal = dbc.Modal(
+building_blocks_modal = dmc.Modal(
     [
-        dbc.ModalHeader(dbc.ModalTitle("Building blocks")),
         # Updated with the current building blocks each time it opens
-        dbc.ModalBody(
+        html.Div(
             id="building-blocks-modal-body",
             children=[
-                dbc.Row(
+                dmc.Group(
                     children=[
-                        dbc.Col(
-                            dcc.Dropdown(
-                                id="bb-select",
-                                options=[],
-                                value=None,
-                                placeholder="Select building block",
-                                multi=False,
-                                clearable=True,
-                                searchable=False,
-                                closeOnSelect=True,
-                            ),
-                            width="auto",
-                            style={"flex": "5 0 30vw"},
+                        dmc.Select(
+                            id="bb-select",
+                            className="menu-select",
+                            data=[],
+                            value=None,
+                            placeholder="Select building block",
+                            clearable=True,
                         ),
-                        dbc.Col(
-                            dbc.Button(
-                                "Add new building block",
-                                id="add-bb-button",
-                                n_clicks=0,
-                            ),
-                            width="auto",
+                        dmc.Button(
+                            "Add new building block",
+                            id="add-bb-button",
+                            n_clicks=0,
                         ),
-                        dbc.Col(
-                            dbc.Button(
+                        with_tooltip(
+                            dmc.Button(
                                 "Delete building block",
                                 id="delete-bb-button",
                                 n_clicks=0,
                             ),
-                            id="delete-bb-button-wrapper",
-                            width="auto",
-                        ),
-                        dbc.Tooltip(
-                            "Select building block to delete",
                             id="delete-bb-tooltip",
-                            target="delete-bb-button-wrapper",
+                            label="Select building block to delete",
                         ),
                     ],
-                    align="center",
+                    gap="sm",
                     justify="center",
-                    class_name="menu-row mb-2 gy-2",
+                    mb="xs",
+                    className="menu-row",
                 ),
-                dbc.Row(
+                dmc.Group(
                     children=[
-                        dbc.Col(
-                            dbc.Button(
+                        with_tooltip(
+                            dmc.Button(
                                 "Edit building block",
                                 id="edit-bb-button",
                                 n_clicks=0,
                             ),
-                            id="edit-bb-button-wrapper",
-                            width="auto",
-                        ),
-                        dbc.Tooltip(
-                            "Select building block to edit",
                             id="edit-bb-tooltip",
-                            target="edit-bb-button-wrapper",
+                            label="Select building block to edit",
                         ),
-                        dbc.Col(
-                            dbc.Button(
+                        with_tooltip(
+                            dmc.Button(
                                 "Edit functional groups",
                                 id="edit-fgs-button",
                                 n_clicks=0,
                             ),
-                            id="edit-fgs-button-wrapper",
-                            width="auto",
-                        ),
-                        dbc.Tooltip(
-                            "Select building block to edit functional groups",
                             id="edit-fgs-tooltip",
-                            target="edit-fgs-button-wrapper",
+                            label="Select building block to edit functional groups",
                         ),
-                        dbc.Col(
-                            dbc.Button(
+                        with_tooltip(
+                            dmc.Button(
                                 "New conformer",
                                 id="new-conformer-button",
                                 n_clicks=0,
                             ),
-                            id="new-conformer-button-wrapper",
-                            width="auto",
-                        ),
-                        dbc.Tooltip(
-                            "Select building block to generate new conformer",
                             id="new-conformer-tooltip",
-                            target="new-conformer-button-wrapper",
+                            label="Select building block to generate new conformer",
                         ),
                     ],
-                    align="end",
+                    gap="sm",
                     justify="center",
-                    class_name="menu-row mb-2 gy-2",
+                    mb="xs",
+                    className="menu-row",
                 ),
-                dbc.Row(
-                    style={"height": "60vh"},
-                    justify="center",
-                    children=dbc.Col(
-                        dbc.Card(
-                            dbc.CardBody(
-                                [
-                                    building_block_view
-                                ],
-                                style={"minHeight": 0},
-                            ),
-                            id="building-block-card",
-                            outline=True,
-                            class_name="h-100",
-                        ),
+                dmc.Card(
+                    dmc.CardSection(
+                        building_block_view,
+                        p="md",
+                        style={"flex": 1, "minHeight": 0},
                     ),
+                    id="building-block-card",
+                    withBorder=True,
+                    padding=0,
+                    h="60vh",
                 ),
-            ]
+            ],
         ),
-        dbc.ModalFooter(
+        dmc.Group(
             [
-                dbc.Button(
+                dmc.Button(
                     "Reset",
                     id="reset-building-blocks-button",
-                    outline=True,
+                    variant="outline",
                     n_clicks=0,
                 ),
-                dbc.Button(
+                dmc.Button(
                     "Save",
                     id="save-building-blocks-button",
-                    class_name="ms-auto",
                     n_clicks=0,
                 ),
-            ]
+            ],
+            className="modal-footer",
+            justify="space-between",
         ),
     ],
     id="building-blocks-modal",
-    size="xl",
+    title="Building blocks",
+    size=1140,
     centered=True,
-    is_open=False,
-    scrollable=True,
+    opened=False,
 )
 
 
-edit_bb_modal = dbc.Modal(
+edit_bb_modal = dmc.Modal(
     [
-        dbc.ModalHeader(dbc.ModalTitle("Edit building block")),
-        dbc.ModalBody(
+        html.Div(
             id="edit-bb-modal-body",
             children=[
-                dbc.Row(
-                    children=[
-                        dbc.Col(
-                            children=EventListener(
-                                id="bb-name-input-listener",
-                                events=[{"event": "dblclick", "props": ["target.value", "target.id"]}],
-                                children=dbc.Input(
-                                    id="bb-name-input",
-                                    placeholder="bb",
-                                    value="",
-                                    type="text",
-                                    readonly=True,
-                                    n_submit=0,
-                                    n_blur=0,
-                                ),
-                            ),
-                            sm=12,
-                            lg=9,
-                        ),
-                        dbc.Col(
-                            children=[
-                                dbc.Button(
-                                    "Edit name",
-                                    id="bb-name-button",
-                                    type="submit",
-                                    class_name="w-100 text-nowrap",
-                                ),
-                                dbc.Button(
-                                    "Save name",
-                                    id="bb-name-save-button",
-                                    type="submit",
-                                    class_name="w-100 text-nowrap",
-                                    style={"display": "none"},
-                                ),
-                            ],
-                            sm=12,
-                            lg=3,
-                        ),
-                    ],
-                    align="end",
-                    justify="center",
-                    class_name="mb-2 gy-2",
+                dmc.TextInput(
+                    id="bb-name-input",
+                    label="Name",
+                    placeholder="bb",
+                    value="",
+                    debounce=True,  # save on enter or blur
+                    mb="xs",
                 ),
-                dbc.Row(
-                    children=[
-                        dbc.Col(
-                            children=EventListener(
-                                id="bb-smiles-input-listener",
-                                events=[{"event": "dblclick", "props": ["target.value", "target.id"]}],
-                                children=dbc.Input(
-                                    id="bb-smiles-input",
-                                    placeholder="SMILES",
-                                    value="",
-                                    type="text",
-                                    readonly=True,
-                                    n_submit=0,
-                                    n_blur=0,
-                                ),
-                            ),
-                            sm=12,
-                            lg=9,
-                        ),
-                        dbc.Col(
-                            children=[
-                                dbc.Button(
-                                    "Edit SMILES",
-                                    id="bb-smiles-button",
-                                    type="submit",
-                                    class_name="w-100 text-nowrap",
-                                ),
-                                dbc.Button(
-                                    "Save SMILES",
-                                    id="bb-smiles-save-button",
-                                    type="submit",
-                                    class_name="w-100 text-nowrap",
-                                    style={"display": "none"},
-                                ),
-                            ],
-                            sm=12,
-                            lg=3,
-                        ),
-                    ],
-                    align="end",
-                    justify="center",
-                    class_name="mb-2 gy-2",
+                dmc.TextInput(
+                    id="bb-smiles-input",
+                    label="SMILES",
+                    placeholder="SMILES",
+                    value="",
+                    debounce=True,  # save on enter or blur
+                    mb="xs",
                 ),
-                dbc.Row(
-                    justify="center",
-                    children=dbc.Col(
-                        dashbio.Jsme(
-                            id="jsme-editor",
-                            width="100%",
-                            height="60vh",
-                            smiles="",
-                            eventSmiles="",
-                        ),
-                    ),
+                dashbio.Jsme(
+                    id="jsme-editor",
+                    width="100%",
+                    height="60vh",
+                    smiles="",
+                    eventSmiles="",
                 ),
-            ]
+            ],
         ),
-        dbc.ModalFooter(
+        dmc.Group(
             [
-                dbc.Button(
+                dmc.Button(
                     "Reset",
                     id="reset-edit-bb-button",
-                    outline=True,
+                    variant="outline",
                     n_clicks=0,
                 ),
-                dbc.Button(
+                dmc.Button(
                     "Save",
                     id="save-edit-bb-button",
-                    class_name="ms-auto",
                     n_clicks=0,
                 ),
-            ]
+            ],
+            className="modal-footer",
+            justify="space-between",
         ),
     ],
     id="edit-bb-modal",
-    size="xl",
+    title="Edit building block",
+    size=1140,
     centered=True,
-    is_open=False,
-    scrollable=True,
+    opened=False,
+    zIndex=210,  # opens on top of building-blocks-modal
 )

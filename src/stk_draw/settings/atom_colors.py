@@ -15,7 +15,7 @@ from utils.colors import hexadecimal_to_rgb
 
 # Backgrounds of the views
 LIGHT_BACKGROUND = (255, 255, 255)
-DARK_BACKGROUND = (33, 37, 41)
+DARK_BACKGROUND = (36, 36, 36)
 
 # Minimum WCAG contrast ratio between an atom color and the background
 MIN_CONTRAST = 3.0

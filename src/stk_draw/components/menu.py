@@ -1,229 +1,183 @@
-from dash import dcc, html
-import dash_bootstrap_components as dbc
+from dash import html
+import dash_mantine_components as dmc
+from dash_iconify import DashIconify
 
 from stk_utils.topology_types import topology_type_options
-from components.file_dropdown import file_dropdown
-from components.view_dropdown import view_dropdown
+from components.file_dropdown import file_dropdown, file_downloads
+from components.view_dropdown import view_dropdown, vertex_colors_modal
 from components.building_blocks import building_blocks_modal, edit_bb_modal
-from components.functional_groups import edit_fg_modal
+from components.functional_groups import edit_fg_modal, add_fg_factory_modal
+from components.tooltip import with_tooltip
 
-interaction_mode_radios = dbc.RadioItems(
-    id="interaction-mode-radios",
-    class_name="btn-group",
-    input_class_name="btn-check",
-    label_class_name="btn btn-outline-primary",
-    label_checked_class_name="active",
-    options=[
-        {"label": "Navigate", "value": 1},
-        {"label": "Manipulate", "value": 2},
+interaction_mode_control = dmc.SegmentedControl(
+    id="interaction-mode-control",
+    data=[
+        {"label": "Navigate", "value": "1"},
+        {"label": "Manipulate", "value": "2"},
     ],
-    value=1,
+    value="1",
+    fullWidth=True,
+    color="blue",
 )
 
-selection_buttons = dbc.ButtonGroup(
+selection_buttons = dmc.ButtonGroup(
     [
-        dbc.Button("Enable select multiple", id="select-multiple", n_clicks=0),
-        dbc.Button("Deselect", id="deselect-button", n_clicks=0, value=True),
+        dmc.Button("Enable select multiple", id="select-multiple", n_clicks=0),
+        with_tooltip(
+            dmc.Button("Deselect", id="deselect-button", n_clicks=0),
+            id="deselect-tooltip",
+            label="No vertices/edges on the topology graph or atoms/bonds on the molecule to deselect"
+        ),
     ],
     id="selection-buttons",
 )
 
-optimize_dropdown = dbc.DropdownMenu(
+optimize_dropdown = dmc.Menu(
     [
-        dbc.DropdownMenuItem("Collapser", id="collapser-button"),
-        dbc.DropdownMenuItem("MCHammer", id="mchammer-button"),
-        dbc.DropdownMenuItem("GFN-FF", id="gfnff-button"),
+        dmc.MenuTarget(
+            dmc.Button(
+                "Optimize",
+                id="optimize-dropdown-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Collapser", id="collapser-button", n_clicks=0),
+                dmc.MenuItem("MCHammer", id="mchammer-button", n_clicks=0),
+                dmc.MenuItem("GFN-FF", id="gfnff-button", n_clicks=0),
+            ]
+        ),
     ],
     id="optimize-dropdown",
-    label="Optimize",
+    position="bottom-start",
 )
 
 
-type_select = dcc.Dropdown(
+type_select = dmc.Select(
     id="type-select",
-    options=topology_type_options(),
+    className="menu-select",
+    data=topology_type_options(),
     placeholder="Select topology graph type",
-    multi=False,
-    clearable=False,
+    allowDeselect=False,
     searchable=True,
-    closeOnSelect=True,
 )
 
 
-vertex_type_select = dcc.Dropdown(
+vertex_type_select = dmc.Select(
     id="vertex-type-select",
-    options=[],
+    className="menu-select",
+    data=[],
     value=None,
     placeholder="Select vertex type",
-    multi=False,
     clearable=True,
     searchable=True,
-    closeOnSelect=True,
 )
 
-menu_bar = dbc.Nav(
+menu_bar = dmc.Group([file_dropdown, view_dropdown], gap=0)
+
+view_menu = html.Div(
     [
-        file_dropdown,
-        view_dropdown,
+        dmc.Group(
+            [
+                menu_bar,
+                selection_buttons,
+                dmc.Switch(id="sync-views-switch", label="Sync views", checked=False),
+            ],
+            gap="sm",
+            mb="xs",
+        ),
+        file_downloads,
+        vertex_colors_modal,
     ]
 )
 
-view_menu = dbc.Row(
+graph_menu = dmc.Group(
     children=[
-        dbc.Col(
-            menu_bar,
-            width="auto",
-        ),
-        dbc.Col(
-            selection_buttons,
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Switch(
-                id="sync-views-switch",
-                label="Sync views",
-                value=False,
-            ),
-            width="auto",
-        ),
-    ],
-    align="center",
-    justify="start",
-    class_name="mb-2",
-)
-
-graph_menu = dbc.Row(
-    children=[
-        dbc.Col(
-            "Topology graph",
-            class_name="menu-label",
-            width="auto",
-        ),
-        dbc.Col(
-            interaction_mode_radios,
-            class_name="radio-group",
-            width="auto",
-        ),
-        dbc.Col(
-            type_select,
-            width="auto",
-        ),
-        dbc.Col(
-            vertex_type_select,
-            width="auto",
-        ),
-        dbc.Col(
-            dbc.Button(
+        html.Div("Topology graph", className="menu-label"),
+        interaction_mode_control,
+        type_select,
+        vertex_type_select,
+        with_tooltip(
+            dmc.Button(
                 "Add vertex",
                 id="add-vertex-button",
                 n_clicks=0,
                 disabled=True,
             ),
-            id="add-vertex-button-wrapper",
-            width="auto",
-        ),
-        dbc.Tooltip(
-            "Select vertex type",
             id="add-vertex-tooltip",
-            target="add-vertex-button-wrapper",
+            label="Select vertex type",
         ),
-        dbc.Col(
-            dbc.Button(
+        with_tooltip(
+            dmc.Button(
                 "Delete",
                 id="delete-button",
                 n_clicks=0,
                 disabled=True,
             ),
-            id="delete-button-wrapper",
-            width="auto",
-        ),
-        dbc.Tooltip(
-            "Select vertices or edges to delete",
             id="delete-tooltip",
-            target="delete-button-wrapper",
+            label="Select vertices or edges to delete",
         ),
     ],
-    align="center",
+    gap="sm",
     justify="center",
-    class_name="menu-row gy-2",
+    className="menu-row",
 )
 
 
 bb_menu = html.Div(
     [
-        dbc.Row(
+        dmc.Group(
             children=[
-                dbc.Col(
-                    "Building blocks",
-                    class_name="menu-label",
-                    width="auto",
-                ),
-                dbc.Col(
-                    dcc.Dropdown(
-                        id="menu-bb-select",
-                        options=[],
-                        value=None,
-                        placeholder="Select building block",
-                        multi=False,
-                        clearable=True,
-                        searchable=False,
-                        closeOnSelect=True,
-                    ),
-                    width="auto",
+                html.Div("Building blocks", className="menu-label"),
+                dmc.Select(
+                    id="menu-bb-select",
+                    className="menu-select",
+                    data=[],
+                    value=None,
+                    placeholder="Select building block",
+                    clearable=True,
                 ),
             ],
-            align="center",
+            gap="sm",
             justify="center",
-            class_name="menu-row gy-2 mb-2",
+            mb="xs",
+            className="menu-row",
         ),
-        dbc.Row(
+        dmc.Group(
             children=[
-                dbc.Col(
-                    dbc.Button(
-                        "Edit building blocks",
-                        id="edit-bbs-button",
-                        n_clicks=0,
-                    ),
-                    width="auto",
+                dmc.Button(
+                    "Edit building blocks",
+                    id="edit-bbs-button",
+                    n_clicks=0,
                 ),
-                dbc.Col(
-                    dbc.Button(
-                        "Add new building block",
-                        id="menu-add-bb-button",
-                        n_clicks=0,
-                    ),
-                    width="auto",
+                dmc.Button(
+                    "Add new building block",
+                    id="menu-add-bb-button",
+                    n_clicks=0,
                 ),
             ],
-            align="center",
+            gap="sm",
             justify="center",
-            class_name="menu-row gy-2",
+            className="menu-row",
         ),
         building_blocks_modal,
         edit_bb_modal,
         edit_fg_modal,
+        add_fg_factory_modal,
     ]
 )
 
-mol_menu = dbc.Row(
+mol_menu = dmc.Group(
     children=[
-        dbc.Col(
-            "Molecule",
-            class_name="menu-label",
-            width="auto",
-        ),
-        dbc.Col(
+        html.Div("Molecule", className="menu-label"),
+        with_tooltip(
             optimize_dropdown,
-            id="optimize-dropdown-wrapper",
-            width="auto",
-        ),
-        dbc.Tooltip(
-            "Build molecule to optimize",
             id="optimize-tooltip",
-            target="optimize-dropdown-wrapper",
+            label="Build molecule to optimize",
         ),
     ],
-    align="center",
-    justify="start",
-    class_name="menu-row gy-2",
+    gap="sm",
+    className="menu-row",
 )

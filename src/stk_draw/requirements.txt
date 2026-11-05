@@ -1,5 +1,4 @@
 dash[cloud]
-dash-bootstrap-components
 dash-extensions>=2.0.6
 dash-vtk
 numpy
@@ -9,3 +8,4 @@ stko-lite
 gfnff
 dash-bio>=1.0.2
 dash-mantine-components>=2.8.1
+dash-iconify>=0.1.2

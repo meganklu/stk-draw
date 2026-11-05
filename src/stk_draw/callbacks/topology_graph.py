@@ -160,64 +160,29 @@ def rename(graph_data):
 
 
 @callback(
-    Output("name-input", "readonly", allow_duplicate=True),
-    Input("name-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def edit_name(n_clicks):
-    return False
-
-
-@callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("name-input", "readonly", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
-    Input("name-save-button", "n_clicks"),
-    Input("name-input", "n_submit"),
-    Input("name-input", "n_blur"),
-    State("name-input", "readonly"),
-    State("name-input", "value"),
+    Input("name-input", "value"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def save_name(button_n_clicks, input_n_submit, input_n_blur, input_readonly, name):
-    if input_readonly:
-        # Already saved (e.g., blur from clicking the save button)
+def save_name(name, graph_data):
+    if name == graph_data["name"]:
+        # The input was set from the graph, not changed by the user
         raise PreventUpdate
     # Change graph name
     graph_patch = Patch()
     graph_patch["name"] = name
     return (
         graph_patch,
-        True,
         notify(f"Changed topology graph name to {name}", "success"),
     )
-
-
-@callback(
-    Output("name-input", "readonly", allow_duplicate=True),
-    Input("name-input-listener", "n_events"),
-    State("name-input-listener", "event"),
-    prevent_initial_call=True,
-)
-def name_input_double_click(n_events, event):
-    if event:
-        return False
-
-@callback(
-    Output("name-button", "style"),
-    Output("name-save-button", "style"),
-    Input("name-input", "readonly"),
-)
-def name_buttons(readonly):
-    if readonly:
-        return {}, {"display": "none"}
-    return {"display": "none"}, {}
 
 
 # Type
 @callback(
     Output("type-select", "value"),
-    Output("vertex-type-select", "options", allow_duplicate=True),
+    Output("vertex-type-select", "data", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("graph", "data"),
     State("type-select", "value"),
@@ -240,7 +205,7 @@ def set_type(graph_data, current_type, selected_vertices):
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("vertex-type-select", "options"),
+    Output("vertex-type-select", "data"),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Output("alerts", "children", allow_duplicate=True),
     Input("type-select", "value"),
@@ -465,7 +430,6 @@ def enable_add_vertex_button(vertex_type):
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edges", "data"),
-    State("name-input", "readonly"),
     prevent_initial_call=True,
 )
 def delete(
@@ -475,10 +439,11 @@ def delete(
     graph_data,
     selected_vertices,
     selected_edges,
-    name_input,
 ):
-    if ctx.triggered_id != "delete-button" and not (
-        event.get("key") == "Backspace" and name_input
+    # Backspace in a text field edits the text instead
+    if ctx.triggered_id != "delete-button" and (
+        event.get("key") != "Backspace"
+        or event.get("target.type") in ("text", "search", "textarea")
     ):
         raise PreventUpdate
     if not selected_vertices and not selected_edges:
@@ -517,21 +482,21 @@ def enable_delete(selected_vertices, selected_edges):
 
 
 @callback(
-    Output("add-vertex-tooltip", "style"),
-    Output("delete-tooltip", "style"),
+    Output("add-vertex-tooltip", "disabled"),
+    Output("delete-tooltip", "disabled"),
     Input("add-vertex-button", "disabled"),
     Input("delete-button", "disabled"),
 )
 def enable_graph_tooltips(*disabled):
-    return [{} if d else {"display": "none"} for d in disabled]
+    return [not d for d in disabled]
 
 
 @callback(
     Output("topology-graph-view", "interactorSettings"),
-    Input("interaction-mode-radios", "value"),
+    Input("interaction-mode-control", "value"),
 )
 def update_interaction_mode(mode):
-    if mode == 1:
+    if mode == "1":
         return navigate_interaction
     return manipulate_interaction
 
@@ -539,7 +504,7 @@ def update_interaction_mode(mode):
 clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
     Input("topology-graph-view", "id"),
-    Input("interaction-mode-radios", "value"),
+    Input("interaction-mode-control", "value"),
     prevent_initial_call=True,
 )
 
@@ -632,7 +597,7 @@ def enable_color_modal(graph_data):
     return True
 
 @callback(
-    Output("vertex-colors-modal", "is_open", allow_duplicate=True),
+    Output("vertex-colors-modal", "opened", allow_duplicate=True),
     Output("vertex-colors-modal-body", "children", allow_duplicate=True),
     Input("vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
@@ -667,7 +632,7 @@ clientside_callback(
 
 @callback(
     Output("save-vertex-colors-button", "n_clicks"),
-    Input("vertex-colors-modal", "is_open"),
+    Input("vertex-colors-modal", "opened"),
     State("save-vertex-colors-button", "n_clicks"),
 )
 def save_colors_on_exit(is_open, n_clicks):
@@ -683,8 +648,9 @@ def save_colors_on_exit(is_open, n_clicks):
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
+    Input("vtk-settled", "data"),
 )
-def render_graph(graph_data, tube_radius, sphere_radius):
+def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     graph = TopologyGraph.from_dict(graph_data)
     return (
         edges_mesh_state(graph, tube_radius),
@@ -751,7 +717,7 @@ def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, drag):
 
 
 @callback(
-     Output("topology-graph-card", "color"),
+     Output("topology-graph-card", "data-status"),
      Input("edges-mesh", "state"),
      Input("vertices-mesh", "state"),
 )

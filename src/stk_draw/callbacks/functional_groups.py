@@ -45,7 +45,7 @@ from mesh_states.empty import EMPTY_COLORED_MESH_STATE
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("building-blocks", "data"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
 )
 def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch):
     # Keep the camera when only the atom colors change
@@ -87,7 +87,7 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
 
 
 @callback(
-    Output("edit-fg-modal", "is_open", allow_duplicate=True),
+    Output("edit-fg-modal", "opened", allow_duplicate=True),
     Input("edit-fgs-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -109,7 +109,7 @@ def set_selected_bb_fgs(bb_data, selected_bb):
     return []
 
 @callback(
-    Output("fg-select", "options"),
+    Output("fg-select", "data"),
     Input("selected-bb-fgs", "data"),
 )
 def change_fg_options(fgs):
@@ -124,26 +124,27 @@ def fg_options(fgs):
 
 @callback(
     Output("select-fg-dropdown", "disabled"),
+    Output("select-fg-dropdown-button", "disabled"),
     Output("edit-fg-button", "disabled"),
     Output("delete-fg-button", "disabled"),
     Input("fg-select", "value"),
 )
 def enable_edit_fg_buttons(selected):
     if selected:
-        return False, False, False
-    return True, True, True
+        return False, False, False, False
+    return True, True, True, True
 
 
 @callback(
-    Output("select-fg-tooltip", "style"),
-    Output("edit-fg-tooltip", "style"),
-    Output("delete-fg-tooltip", "style"),
+    Output("select-fg-tooltip", "disabled"),
+    Output("edit-fg-tooltip", "disabled"),
+    Output("delete-fg-tooltip", "disabled"),
     Input("select-fg-dropdown", "disabled"),
     Input("edit-fg-button", "disabled"),
     Input("delete-fg-button", "disabled"),
 )
 def enable_edit_fg_tooltips(*disabled):
-    return [{} if d else {"display": "none"} for d in disabled]
+    return [not d for d in disabled]
 
 
 @callback(
@@ -198,7 +199,7 @@ def save_fgs(n_clicks, fgs, selected_bb, bb_data):
 
 @callback(
     Output("save-edit-fg-button", "n_clicks"),
-    Input("edit-fg-modal", "is_open"),
+    Input("edit-fg-modal", "opened"),
     State("save-edit-fg-button", "n_clicks"),
 )
 def save_edit_fg_on_exit(is_open, n_clicks):
@@ -256,21 +257,22 @@ def select_fg_placers(n_clicks, selected, fgs):
     Input("deselect-fg-atoms-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def select_fg_placers(n_clicks):
+def deselect_fg_atoms(n_clicks):
     return None
 
 
 @callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("fg-select", "value"),
-    prevent_initial_call=True,
+    Output("deselect-fg-atoms-button", "disabled"),
+    Input("selected-bb-atoms", "data"),
 )
-def deselect_fg_atoms(selected):
-    return None
+def enable_deselect_fg_atoms(selected):
+    if selected:
+        return False
+    return True
 
 
 @callback(
-    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
     Input("add-fg-factory-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -279,7 +281,7 @@ def open_add_fg_factory_modal(n_clicks):
 
 
 @callback(
-    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
     Input("add-smarts-fg-factory-button", "n_clicks"),
     prevent_initial_call=True,
@@ -289,63 +291,11 @@ def open_add_smarts_fg_factory_modal(n_clicks):
 
 
 @callback(
-    Output("fg-string-input", "readonly", allow_duplicate=True),
-    Input("fg-string-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def edit_fg_string(n_clicks):
-    return False
-
-
-@callback(
-    Output("fg-string-input", "readonly", allow_duplicate=True),
-    Input("fg-string-save-button", "n_clicks"),
-    Input("fg-string-input", "n_submit"),
-    Input("fg-string-input", "n_blur"),
-    State("fg-string-input", "readonly"),
-    prevent_initial_call=True,
-)
-def save_fg_string(button_n_clicks, input_n_submit, input_n_blur, input_readonly):
-    if input_readonly:
-        # Already saved (e.g., blur from clicking the save button)
-        raise PreventUpdate
-    return True
-
-
-@callback(
-    Output("fg-string-input", "readonly", allow_duplicate=True),
-    Input("fg-string-input-listener", "n_events"),
-    State("fg-string-input-listener", "event"),
-    prevent_initial_call=True,
-)
-def fg_string_input_double_click(n_events, event):
-    if event:
-        return False
-
-
-@callback(
-    Output("fg-string-button", "style"),
-    Output("fg-string-save-button", "style"),
-    Input("fg-string-input", "readonly"),
-)
-def fg_string_buttons(readonly):
-    if readonly:
-        return {}, {"display": "none"}
-    return {"display": "none"}, {}
-
-
-@callback(
-    Output("fg-string-input-listener", "events"),
-    Output("fg-string-button-col", "style"),
+    Output("fg-string-input", "readOnly"),
     Input("fg-factory-select", "value"),
 )
 def enable_fg_string_edit(fg_factory):
-    if fg_factory == "SMARTS functional group factory":
-        return (
-            [{"event": "dblclick", "props": ["target.value", "target.id"]}],
-            {},
-        )
-    return [], {"display": "none"}
+    return fg_factory != "SMARTS functional group factory"
 
 
 @callback(
@@ -382,38 +332,37 @@ def set_factory_string(fg_factory):
 
 
 @callback(
-    Output("bonders-dropdown", "value"),
-    Output("deleters-dropdown", "value"),
-    Output("placers-dropdown", "value"),
-    Input("bonders-dropdown", "options"),
-    Input("deleters-dropdown", "options"),
-    Input("placers-dropdown", "options"),
+    Output("bonders-select", "value"),
+    Output("deleters-select", "value"),
+    Output("placers-select", "value"),
+    Input("bonders-select", "data"),
+    Input("deleters-select", "data"),
+    Input("placers-select", "data"),
     Input("fg-factory-select", "value"),
 )
 def set_factory_defaults(bonders_options, deleters_options, placers_options, fg_factory):
-    return get_fg_factory_defaults(fg_factory)
+    # dmc.MultiSelect values are lists of strings
+    return [[str(i) for i in atoms or []] for atoms in get_fg_factory_defaults(fg_factory)]
 
 
 @callback(
-    Output("bonders-dropdown", "options"),
-    Output("deleters-dropdown", "options"),
-    Output("placers-dropdown", "options"),
+    Output("bonders-select", "data"),
+    Output("deleters-select", "data"),
+    Output("placers-select", "data"),
     Input("fg-string-input", "value"),
-    Input("fg-string-input", "readonly"),
 )
-def set_factory_atom_options(fg_string, read_only):
-    if read_only:
-        options = get_atom_indices(fg_string)
-        return options, options, options
-    raise PreventUpdate
+def set_factory_atom_options(fg_string):
+    # dmc.MultiSelect values are strings
+    options = [str(i) for i in get_atom_indices(fg_string)]
+    return options, options, options
 
 
 @callback(
     Output("add-fg-factory-save-button", "disabled"),
-    Output("add-fg-factory-save-tooltip", "children"),
+    Output("add-fg-factory-save-tooltip", "label"),
     Input("fg-factory-select", "value"),
     Input("fg-string-input", "value"),
-    Input("bonders-dropdown", "value"),
+    Input("bonders-select", "value"),
 )
 def enable_add_fg_button(fg_factory, fg_string, bonders):
     if fg_factory == "Ring amine factory":
@@ -426,9 +375,9 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 
 
 @callback(
-    Output("add-fg-factory-modal", "is_open", allow_duplicate=True),
+    Output("add-fg-factory-modal", "opened", allow_duplicate=True),
     Output("selected-bb-fgs", "data", allow_duplicate=True),
-    Output("fg-select", "options", allow_duplicate=True),
+    Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
     Input("add-fg-factory-save-button", "n_clicks"),
@@ -437,9 +386,9 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
     State("selected-bb-fgs", "data"),
     State("fg-factory-select", "value"),
     State("fg-string-input", "value"),
-    State("bonders-dropdown", "value"),
-    State("deleters-dropdown", "value"),
-    State("placers-dropdown", "value"),
+    State("bonders-select", "value"),
+    State("deleters-select", "value"),
+    State("placers-select", "value"),
     prevent_initial_call=True,
 )
 def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, bonders, deleters, placers):
@@ -452,11 +401,15 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
             functional_groups=stk.RingAmineFactory()
         )
     else:
-        if not deleters:
-            deleters = []
         new_mol = stk.BuildingBlock.init_from_molecule(
             molecule=bb_mol,
-            functional_groups=stk.SmartsFunctionalGroupFactory(fg_string, bonders, deleters, placers)
+            functional_groups=stk.SmartsFunctionalGroupFactory(
+                fg_string,
+                [int(i) for i in bonders],
+                [int(i) for i in deleters],
+                # None means placers default to the bonders
+                [int(i) for i in placers] or None,
+            ),
         )
     fgs = fgs or []
     new_fgs = mol_to_dict(new_mol)["functional_groups"]
@@ -467,17 +420,15 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
 
 
 @callback(
-    Output("add-fg-factory-save-tooltip", "style"),
+    Output("add-fg-factory-save-tooltip", "disabled"),
     Input("add-fg-factory-save-button", "disabled"),
 )
 def enable_optimize_tooltip(disabled):
-    if disabled:
-        return {}
-    return {"display": "none"}
+    return not disabled
 
 
 @callback(
-     Output("fg-factory-image-card", "color"),
+     Output("fg-factory-image-card", "data-status"),
      Input("fg-factory-image", "src"),
 )
 def set_mol_card_color(src):
@@ -489,7 +440,7 @@ def set_mol_card_color(src):
 @callback(
     Output("fg-factory-image", "src"),
     Input("fg-string-input", "value"),
-    Input("color-mode-switch", "value"),
+    Input("color-mode-switch", "checked"),
 )
 def draw_bb(fg_string, color_mode_switch):
     if fg_string:
@@ -508,3 +459,12 @@ def draw_bb(fg_string, color_mode_switch):
             src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
             return src
     return ""
+
+
+@callback(
+    Output("edit-fg-modal", "closeOnEscape"),
+    Input("add-fg-factory-modal", "opened"),
+)
+def close_top_fg_modal_on_escape(add_fg_factory_opened):
+    # Every open dmc.Modal handles escape, so only the top one should listen
+    return not add_fg_factory_opened
