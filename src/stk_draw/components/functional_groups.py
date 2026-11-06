@@ -101,6 +101,79 @@ add_fg_factory_modal = dmc.ManagedModal(
 )
 
 
+add_single_atom_fg_menu = dmc.Group(
+    # Updated with the current building blocks
+    children=[
+        dmc.Select(
+            label="Atom",
+            required=True,
+            placeholder="Select atom",
+            id="single-atom-fg-select",
+            className="menu-select",
+            data=[],
+            value=None,
+            searchable=True,
+            clearable=True,
+        ),
+        dmc.NumberInput(
+            label="Quantity",
+            required=True,
+            placeholder="Enter number of functional groups",
+            id="single-atom-fg-quantity-input",
+            value=1,
+            min=1,
+            startValue=1,
+            allowNegative=False,
+            allowDecimal=False,
+        )
+    ],
+    gap="sm",
+    className="menu-row",
+    mb="xs",
+)
+
+
+add_single_atom_fg_card = dmc.Card(
+    html.Div(
+        dmc.Image(id="single-atom-fg-image", src="", fit="contain"),
+        className="card-body card-image-body",
+        style={"aspectRatio": "5 / 3"},
+    ),
+    id="single-atom-fg-image-card",
+    withBorder=True,
+    padding=0,
+)
+
+
+add_single_atom_fg_modal = dmc.ManagedModal(
+    [
+        html.Div(
+            children=[
+                add_single_atom_fg_menu,
+                add_single_atom_fg_card
+            ],
+        ),
+        dmc.Group(
+            with_tooltip(
+                dmc.Button(
+                    "Add",
+                    id="add-single-atom-fg-save-button",
+                    n_clicks=0,
+                ),
+                id="add-single-atom-fg-save-tooltip",
+                label="Select atom and enter quantity to add single atom functional group(s)",
+            ),
+            className="modal-footer",
+            justify="flex-end",
+        ),
+    ],
+    id="add-single-atom-fg-modal",
+    title="Add single atom functional group",
+    size=800,
+    centered=True,
+)
+
+
 add_fg_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(

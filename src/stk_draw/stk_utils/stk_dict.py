@@ -83,6 +83,13 @@ def smiles_from_dict(data: dict) -> str:
     return ""
 
 
+def canonical_smiles(smiles: str) -> str:
+    """
+    Get a canonical form of a SMILES string for comparing molecules.
+    """
+    return Chem.MolToSmiles(Chem.MolFromSmiles(smiles)) if smiles else ""
+
+
 def rdkit_mol_from_dict(data: dict) -> Chem.Mol | None:
     """
     Get rdkit molecule from a dictonary.

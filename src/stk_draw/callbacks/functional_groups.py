@@ -26,7 +26,7 @@ from rdkit import Chem
 from rdkit.Chem import AllChem, Draw
 
 from settings.atom_colors import get_rdkit_atom_palette
-from stk_utils.stk_dict import mol_from_dict, mol_to_dict
+from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from stk_utils.building_blocks import get_bb_data
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.stk_molecule import (
@@ -151,11 +151,15 @@ def enable_edit_fg_buttons(selected):
     Output("select-fg-tooltip", "disabled"),
     Output("edit-fg-tooltip", "disabled"),
     Output("delete-fg-tooltip", "disabled"),
+    Output("add-fg-factory-save-tooltip", "disabled"),
+    Output("add-single-atom-fg-save-tooltip", "disabled"),
     Input("select-fg-dropdown", "disabled"),
     Input("edit-fg-button", "disabled"),
     Input("delete-fg-button", "disabled"),
+    Input("add-fg-factory-save-button", "disabled"),
+    Input("add-single-atom-fg-save-button", "disabled"),
 )
-def enable_edit_fg_tooltips(*disabled):
+def enable_fg_tooltips(*disabled):
     return [not d for d in disabled]
 
 
@@ -424,18 +428,10 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
 
 
 @callback(
-    Output("add-fg-factory-save-tooltip", "disabled"),
-    Input("add-fg-factory-save-button", "disabled"),
-)
-def enable_optimize_tooltip(disabled):
-    return not disabled
-
-
-@callback(
      Output("fg-factory-image-card", "data-status"),
      Input("fg-factory-image", "src"),
 )
-def set_mol_card_color(src):
+def set_fg_factory_card_color(src):
     if src:
         return "primary"
     return "danger"
@@ -446,7 +442,7 @@ def set_mol_card_color(src):
     Input("fg-string-input", "value"),
     Input("color-mode-switch", "checked"),
 )
-def draw_bb(fg_string, color_mode_switch):
+def draw_smarts(fg_string, color_mode_switch):
     if fg_string:
         fg_rdkit = Chem.MolFromSmarts(fg_string)
         if fg_rdkit:
@@ -463,3 +459,128 @@ def draw_bb(fg_string, color_mode_switch):
             src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
             return src
     return ""
+
+
+@callback(
+    Output("bb-modal-stack", "open", allow_duplicate=True),
+    Input("add-single-atom-fg-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_add_single_atom_fg_modal(n_clicks):
+    return "add-single-atom-fg-modal"
+
+
+@callback(
+     Output("single-atom-fg-image-card", "data-status"),
+     Input("single-atom-fg-image", "src"),
+)
+def set_single_atom_fg_card_color(src):
+    if src:
+        return "primary"
+    return "danger"
+
+
+@callback(
+    Output("add-single-atom-fg-save-button", "disabled"),
+    Output("add-single-atom-fg-save-tooltip", "label"),
+    Input("single-atom-fg-select", "value"),
+    Input("single-atom-fg-quantity-input", "value"),
+)
+def enable_add_single_atom_fg_button(atom, quantity):
+    if atom and quantity:
+        return False, no_update
+    if atom:
+        return True, "Enter quantity to add single atom functional group(s)"
+    if quantity:
+        return True, "Select atom to add single atom functional group(s)"
+    return True, "Select atom and enter quantity to add single atom functional group(s)"
+
+
+@callback(
+    Output("single-atom-fg-select", "data"),
+    Output("single-atom-fg-select", "value"),
+    Input("building-blocks", "data"),
+    Input("selected-bb", "data"),
+)
+def set_single_atom_fg_select(bb_data, selected_bb):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb_mol = mol_from_dict(bb_mol_data)
+            atoms = bb_mol.get_atoms()
+            return (
+                [
+                    {"value": str(atom.get_id()), "label": f"Atom {atom.get_id()}: {atom.__class__.__name__} with charge {atom.get_charge()}"}
+                    for atom in atoms
+                ],
+                None,
+            )
+    return [], no_update
+
+
+@callback(
+    Output("single-atom-fg-image", "src"),
+    Input("selected-bb", "data"),
+    Input("building-blocks", "data"),
+    Input("color-mode-switch", "checked"),
+    Input("single-atom-fg-select", "value"),
+)
+def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
+    if selected_bb:
+        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        if bb_mol_data:
+            bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
+            AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
+            drawer = Draw.MolDraw2DCairo(1000, 600)
+            opts = drawer.drawOptions()
+            if not color_mode_switch:
+                Draw.SetDarkMode(opts)
+            # After SetDarkMode, which replaces the palette
+            opts.setAtomPalette(get_rdkit_atom_palette(color_mode_switch))
+            opts.clearBackground = False  # transparent background
+            opts.addAtomIndices = True # label with atom ids
+            if selected_atom:
+                drawer.DrawMolecule(
+                    bb_rdkit,
+                    highlightAtoms=[int(selected_atom)], # TODO: change highlight atom color/style
+                )
+            else:
+                drawer.DrawMolecule(bb_rdkit)
+            drawer.FinishDrawing()
+            src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
+            return src
+    return ""
+
+
+@callback(
+    Output("bb-modal-stack", "close", allow_duplicate=True),
+    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("fg-select", "data", allow_duplicate=True),
+    Output("fg-select", "value", allow_duplicate=True),
+    Output("single-atom-fg-select", "value", allow_duplicate=True),
+    Output("single-atom-fg-quantity-input", "value"),
+    Input("add-single-atom-fg-save-button", "n_clicks"),
+    State("building-blocks", "data"),
+    State("selected-bb", "data"),
+    State("selected-bb-fgs", "data"),
+    State("single-atom-fg-select", "value"),
+    State("single-atom-fg-quantity-input", "value"),
+    prevent_initial_call=True,
+)
+def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
+    bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+    bb_mol = mol_from_dict(bb_mol_data)
+
+    atom = next(bb_mol.get_atoms(int(atom_id)))
+    new_mol = stk.BuildingBlock.init_from_molecule(
+        molecule=bb_mol,
+        functional_groups=(
+            stk.SingleAtom(atom) for i in range(quantity)
+        )
+    )
+    fgs = fgs or []
+    new_fgs = mol_to_dict(new_mol)["functional_groups"]
+    all_fgs = fgs + new_fgs
+    # Select the first of the new fgs (or clear the selection)
+    selected_fg = str(len(fgs)) if new_fgs else None
+    return "add-single-atom-fg-modal", all_fgs, fg_options(all_fgs), selected_fg, None, 1

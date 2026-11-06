@@ -32,6 +32,7 @@ from stk_utils.stk_dict import (
     mol_from_dict,
     smiles_to_mol,
     smiles_from_dict,
+    canonical_smiles,
     rdkit_mol_from_dict,
 )
 from stk_utils.building_blocks import get_bb_data, unique_bb_name
@@ -230,10 +231,16 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
     if name != selected_bb and name in names:
         raise PreventUpdate  # names must be unique
     i = names.index(selected_bb)
-
+    # Only update if change is made to the name/building block
+    name_changed = name != selected_bb
+    mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb_data[i]["mol"]))
+    if not name_changed and not mol_changed:
+        raise PreventUpdate
     bb_patch = Patch()
-    bb_patch[i]["name"] = name
-    bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
+    if name_changed:
+        bb_patch[i]["name"] = name
+    if mol_changed:
+        bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
     return bb_patch, name
 
 
