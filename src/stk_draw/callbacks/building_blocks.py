@@ -23,7 +23,9 @@ from dash import (
 from dash.exceptions import PreventUpdate
 import base64
 import time
+from rdkit import Chem
 from rdkit.Chem import AllChem, Draw
+import atomlite
 
 from settings.atom_colors import get_rdkit_atom_palette
 
@@ -239,7 +241,7 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
     names = [bb["name"] for bb in bb_data]
     name_changed = name != names[i]
     if name_changed and name in names:
-        raise PreventUpdate  # names must be unique
+        raise PreventUpdate  # names must be unique TODO: add warning about this
     # Only update if change is made to the name/building block
     mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb_data[i]["mol"]))
     if not name_changed and not mol_changed:
@@ -386,3 +388,40 @@ def save_modals_on_exit(state, bbs_n_clicks, edit_bb_n_clicks, edit_fg_n_clicks,
         save_on_exit("edit-fg-modal", edit_fg_n_clicks),
         state,
     )
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Input("new-conformer-button", "n_clicks"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def new_conformer(n_clicks, selected_bb, bb_data):
+    if not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    rdkit_mol = rdkit_mol_from_dict(bb_data[i]["mol"])
+    Chem.SanitizeMol(rdkit_mol)
+
+    # TODO: change this from stk code
+    params = AllChem.ETKDGv2()
+    random_seed = n_clicks
+    params.randomSeed = random_seed
+    if AllChem.EmbedMolecule(rdkit_mol, params) == -1:
+        raise RuntimeError(
+            f"Embedding with seed value of {random_seed} failed."
+        )
+    AllChem.Kekulize(rdkit_mol)
+
+    bb_patch = Patch()
+    bb_patch[i]["mol"]["atomlite"] = atomlite.json_from_rdkit(rdkit_mol)
+    return bb_patch
+
+
+@callback(
+    Output("new-conformer-button", "n_clicks"),
+    Input("selected-bb", "data"),
+)
+def reset_new_conformer_button(selected_bb):
+    return 1 # First click of the button does not change the conformer if n_clicks reset to 0
