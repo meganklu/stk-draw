@@ -27,7 +27,6 @@ from rdkit.Chem import AllChem, Draw
 
 from settings.atom_colors import get_rdkit_atom_palette
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
-from stk_utils.building_blocks import get_bb_data
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
@@ -52,7 +51,7 @@ def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_sw
     # Keep the camera when only the atom colors change
     reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb = mol_from_dict(bb_mol_data)
             return (
@@ -84,7 +83,7 @@ def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 )
 def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data):
     if selected_atoms and selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb = mol_from_dict(bb_mol_data)
             all_positions = bb.get_position_matrix()
@@ -115,7 +114,7 @@ def open_edit_fg_modal(n_clicks):
 )
 def set_selected_bb_fgs(bb_data, selected_bb):
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             return bb_mol_data["functional_groups"]
     return []
@@ -186,7 +185,7 @@ def delete_fg(n_clicks, selected):
 )
 def reset_edit_fg_modal(n_clicks, selected_bb, bb_data):
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             return bb_mol_data["functional_groups"], None
     return [], None
@@ -203,8 +202,7 @@ def reset_edit_fg_modal(n_clicks, selected_bb, bb_data):
 def save_fgs(n_clicks, fgs, selected_bb, bb_data):
     if not selected_bb:
         raise PreventUpdate
-    names = [bb["name"] for bb in bb_data]
-    i = names.index(selected_bb)
+    i = int(selected_bb)
     if not bb_data[i]["mol"]:
         raise PreventUpdate  # no molecule to store functional groups on
 
@@ -400,7 +398,7 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
     prevent_initial_call=True,
 )
 def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, bonders, deleters, placers):
-    bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+    bb_mol_data = bb_data[int(selected_bb)]["mol"]
     bb_mol = mol_from_dict(bb_mol_data)
 
     if fg_factory == "Ring amine factory":
@@ -504,7 +502,7 @@ def enable_add_single_atom_fg_button(atom, quantity):
 )
 def set_single_atom_fg_select(bb_data, selected_bb):
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb_mol = mol_from_dict(bb_mol_data)
             atoms = bb_mol.get_atoms()
@@ -527,7 +525,7 @@ def set_single_atom_fg_select(bb_data, selected_bb):
 )
 def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
             AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
@@ -568,7 +566,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
     prevent_initial_call=True,
 )
 def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
-    bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+    bb_mol_data = bb_data[int(selected_bb)]["mol"]
     bb_mol = mol_from_dict(bb_mol_data)
 
     atom = next(bb_mol.get_atoms(int(atom_id)))

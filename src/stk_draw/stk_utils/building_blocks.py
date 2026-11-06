@@ -39,13 +39,6 @@ def bbs_from_data(
     return {mol: tuple(v) for mol, v in zip(mols, vertices)}
 
 
-def get_bb_data(bb_data: list[dict], name: str) -> dict:
-    """
-    Get the record of the building block with the given name.
-    """
-    return next(bb for bb in bb_data if bb["name"] == name)
-
-
 def unique_bb_name(bb_data: list[dict], base: str = "bb") -> str:
     """
     Get a building block name not already used in bb_data.

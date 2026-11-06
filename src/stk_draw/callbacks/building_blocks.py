@@ -35,7 +35,7 @@ from stk_utils.stk_dict import (
     canonical_smiles,
     rdkit_mol_from_dict,
 )
-from stk_utils.building_blocks import get_bb_data, unique_bb_name
+from stk_utils.building_blocks import unique_bb_name
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -58,7 +58,7 @@ def open_bbs_modal(n_clicks):
 )
 def change_bb_options(bb_data):
     if bb_data:
-        options = [bb["name"] for bb in bb_data]
+        options = [{"label": bb["name"], "value": str(i)} for i, bb in enumerate(bb_data)]
         return options, options
     return [], []
 
@@ -84,26 +84,32 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     Output("bb-bonds-mesh", "state"),
     Output("bb-atoms-mesh", "state"),
     Output("building-block-view", "triggerResetCamera"),
+    Output("rendered-bb-atomlite", "data"),
     Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("color-mode-switch", "checked"),
     Input("building-block-view-settled", "data"),
-    State("building-blocks", "data"),
+    Input("building-blocks", "data"),
+    State("rendered-bb-atomlite", "data"),
 )
-def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, vtk_settled, bb_data):
+def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, vtk_settled, bb_data, rendered_atomlite):
+    bb_mol_data = bb_data[int(selected_bb)]["mol"] if selected_bb else ""
+    atomlite = bb_mol_data["atomlite"] if bb_mol_data else None
+    # Renames and functional group saves don't change what is drawn
+    if ctx.triggered_id == "building-blocks" and atomlite == rendered_atomlite:
+        raise PreventUpdate
     # Keep the camera when only the atom colors change
     reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
-    if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
-        if bb_mol_data:
-            bb = mol_from_dict(bb_mol_data)
-            return (
-                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
-                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
-                reset,
-            )
-    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
+    if bb_mol_data:
+        bb = mol_from_dict(bb_mol_data)
+        return (
+            bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
+            atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
+            reset,
+            atomlite,
+        )
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset, None
 
 
 @callback(
@@ -167,10 +173,13 @@ def open_edit_bb_modal(n_clicks):
 @callback(
     Output("bb-name-input", "value", allow_duplicate=True),
     Input("selected-bb", "data"),
+    State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def rename(selected_bb):
-    return selected_bb
+def rename(selected_bb, bb_data):
+    if selected_bb:
+        return bb_data[int(selected_bb)]["name"]
+    return ""
 
 
 @callback(
@@ -194,7 +203,7 @@ def sync_smiles(input, editor):
 )
 def set_smiles(selected_bb, bb_data):
     if selected_bb:
-        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
+        smiles = smiles_from_dict(bb_data[int(selected_bb)]["mol"])
         return smiles
     return ""
 
@@ -209,14 +218,13 @@ def set_smiles(selected_bb, bb_data):
 )
 def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
     if selected_bb:
-        smiles = smiles_from_dict(get_bb_data(bb_data, selected_bb)["mol"])
-        return selected_bb, smiles
-    return selected_bb, ""
+        bb = bb_data[int(selected_bb)]
+        return bb["name"], smiles_from_dict(bb["mol"])
+    return "", ""
 
 
 @callback(
     Output("building-blocks", "data", allow_duplicate=True),
-    Output("selected-bb", "data", allow_duplicate=True),
     Input("save-edit-bb-button", "n_clicks"),
     State("bb-name-input", "value"),
     State("bb-smiles-input", "value"),
@@ -225,14 +233,14 @@ def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
     prevent_initial_call=True,
 )
 def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
-    if not name:
+    if not name or not selected_bb:
         raise PreventUpdate
+    i = int(selected_bb)
     names = [bb["name"] for bb in bb_data]
-    if name != selected_bb and name in names:
+    name_changed = name != names[i]
+    if name_changed and name in names:
         raise PreventUpdate  # names must be unique
-    i = names.index(selected_bb)
     # Only update if change is made to the name/building block
-    name_changed = name != selected_bb
     mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb_data[i]["mol"]))
     if not name_changed and not mol_changed:
         raise PreventUpdate
@@ -241,7 +249,7 @@ def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
         bb_patch[i]["name"] = name
     if mol_changed:
         bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
-    return bb_patch, name
+    return bb_patch
 
 
 @callback(
@@ -261,7 +269,7 @@ def add_new_bb(n_clicks, bb_data):
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
-    return bb_patch, name, "edit-bb-modal"
+    return bb_patch, str(len(bb_data)), "edit-bb-modal"
 
 
 @callback(
@@ -280,14 +288,11 @@ def menu_add_new_bb(menu_n_clicks, n_clicks):
     Output("selected-bb", "data", allow_duplicate=True),
     Input("delete-bb-button", "n_clicks"),
     State("selected-bb", "data"),
-    State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def delete_bb(n_clicks, selected_bb, bb_data):
-    names = [bb["name"] for bb in bb_data]
-    i = names.index(selected_bb)
+def delete_bb(n_clicks, selected_bb):
     bb_patch = Patch()
-    del bb_patch[i]
+    del bb_patch[int(selected_bb)]
     return bb_patch, None
 
 
@@ -307,13 +312,16 @@ def set_mol_card_color(bb_data):
     Input("reset-building-blocks-button", "n_clicks"),
     State("mol-building-blocks", "data"),
     State("selected-bb", "data"),
+    State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb):
+def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb, bb_data):
+    # Indices can shift between versions, so find the selection again by name
+    selected_name = bb_data[int(selected_bb)]["name"] if selected_bb else None
     names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
-    if selected_bb not in names:
-        selected_bb = None  # selected building block no longer exists
-    return mol_bb_data, selected_bb
+    if selected_name not in names:
+        return mol_bb_data, None  # selected building block no longer exists
+    return mol_bb_data, str(names.index(selected_name))
 
 
 @callback(
@@ -335,7 +343,7 @@ def save_bbs(n_clicks, bb_data):
 )
 def draw_bb(selected_bb, bb_data, color_mode_switch):
     if selected_bb:
-        bb_mol_data = get_bb_data(bb_data, selected_bb)["mol"]
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
             AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
