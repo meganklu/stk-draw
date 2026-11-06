@@ -62,8 +62,15 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
 def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
     """
     Get an stk BuildingBlock from SMILES.
+
+    TODO: Set position_matrix=[[0., 0., 0.]] explicitly for BuildingBlock initialization
+    to avoid ETKDG failure for metal atoms.
     """
-    return stk.BuildingBlock(smiles=smiles)
+    # metal = False
+    # position_matrix=[[0., 0., 0.]]
+    return stk.BuildingBlock(
+        smiles=smiles,
+    )
 
 
 def smiles_from_dict(data: dict) -> str:

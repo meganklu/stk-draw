@@ -288,6 +288,26 @@ class TopologyGraph:
 
         return edge
 
+    def set_vertex_positions(
+        self,
+        vertex_ids: np.ndarray,
+        positions: np.ndarray
+    ) -> None:
+        """
+        Set vertex positions.
+
+        Parameters:
+            vertex_ids:
+                The ids of the vertices.
+
+            positions:
+                The new positions of the vertices.
+        """
+        for index, id in enumerate(vertex_ids):
+            vertex = self.get_vertex(id)
+            if vertex:
+                vertex.position = positions[index]
+
     def get_vertex_info(
         self,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

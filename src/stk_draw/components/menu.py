@@ -83,7 +83,7 @@ view_menu = html.Div(
             [
                 menu_bar,
                 selection_buttons,
-                dmc.Switch(id="sync-views-switch", label="Sync views", checked=False),
+                dmc.Switch(id="sync-views-switch", label="Sync views", withThumbIndicator=False, checked=False),
             ],
             gap="sm",
             mb="xs",

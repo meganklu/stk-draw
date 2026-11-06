@@ -7,25 +7,15 @@ from views.functional_groups import functional_group_view
 from stk_utils.functional_group_factories import fg_factory_options
 
 
-def atom_role_row(label, row_id, select_id, placeholder, mb=None):
-    return dmc.Grid(
-        children=[
-            dmc.GridCol(label, span=2),
-            dmc.GridCol(
-                dmc.MultiSelect(
-                    id=select_id,
-                    data=[],
-                    value=[],
-                    clearable=True,
-                    placeholder=placeholder,
-                ),
-                span=10,
-            ),
-        ],
-        id=row_id,
-        align="center",
-        justify="center",
-        gap="xs",
+def atom_role_select(label, select_id, placeholder, mb=None, required=False):
+    return dmc.MultiSelect(
+        label=label,
+        id=select_id,
+        data=[],
+        value=[],
+        clearable=True,
+        placeholder=placeholder,
+        required=required,
         mb=mb,
         style={"display": "none"},
     )
@@ -53,14 +43,15 @@ add_fg_factory_menu = html.Div(
                 debounce=True,  # save on enter or blur
                 # Only the SMARTS factory has an editable string
                 readOnly=True,
+                required=False,
             ),
             id="fg-string-row",
             mb="xs",
             style={"display": "none"},
         ),
-        atom_role_row("Bonders", "fg-bonders-row", "bonders-select", "Select bonders", mb="xs"),
-        atom_role_row("Deleters", "fg-deleters-row", "deleters-select", "Select deleters", mb="xs"),
-        atom_role_row("Placers", "fg-placers-row", "placers-select", "Select placers"),
+        atom_role_select("Bonders", "bonders-select", "Select bonders", mb="xs", required=True),
+        atom_role_select("Deleters", "deleters-select", "Select deleters", mb="xs"),
+        atom_role_select("Placers", "placers-select", "Select placers"),
     ],
 )
 

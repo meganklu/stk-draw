@@ -64,6 +64,17 @@ def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_sw
 
 
 @callback(
+     Output("functional-group-card", "data-status"),
+     Input("fg-bonds-mesh", "state"),
+     Input("fg-atoms-mesh", "state"),
+)
+def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
+    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
+        return "danger"
+    return "primary"
+
+
+@callback(
     Output("fg-highlight-atom-mesh", "state"),
     Output("fg-highlight-atom-rep", "actor"),
     Input("selected-bb-atoms", "data"),
@@ -282,17 +293,20 @@ def open_add_smarts_fg_factory_modal(n_clicks):
 
 @callback(
     Output("fg-string-input", "readOnly"),
+    Output("fg-string-input", "required"),
     Input("fg-factory-select", "value"),
 )
 def enable_fg_string_edit(fg_factory):
-    return fg_factory != "SMARTS functional group factory"
+    if fg_factory == "SMARTS functional group factory":
+        return False, True
+    return True, False
 
 
 @callback(
     Output("fg-string-row", "style"),
-    Output("fg-bonders-row", "style"),
-    Output("fg-deleters-row", "style"),
-    Output("fg-placers-row", "style"),
+    Output("bonders-select", "style"),
+    Output("deleters-select", "style"),
+    Output("placers-select", "style"),
     Input("fg-factory-select", "value"),
 )
 def show_factory_options(fg_factory):
