@@ -318,6 +318,7 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
     Output("bonds-mesh", "state"),
     Output("atoms-mesh", "state"),
     Output("stk-molecule-view", "triggerResetCamera"),
+    Output("stk-molecule-loading-overlay", "visible"),
     Input("mol", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
@@ -333,8 +334,9 @@ def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, vtk_sett
             bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3, color_mode_switch),
             atoms_mesh_state(mol, sphere_radius * 3, color_mode_switch),
             reset,
+            False,
         )
-    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset, False
 
 
 @callback(

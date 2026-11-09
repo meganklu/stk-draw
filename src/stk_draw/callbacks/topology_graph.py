@@ -645,9 +645,11 @@ def save_colors_on_exit(is_open, n_clicks):
 
 
 # Rendering
+
 @callback(
     Output("edges-mesh", "state"),
     Output("vertices-mesh", "state"),
+    Output("topology-graph-loading-overlay", "visible"),
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
@@ -658,6 +660,7 @@ def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     return (
         edges_mesh_state(graph, tube_radius),
         vertices_mesh_state(graph, sphere_radius),
+        False,
     )
 
 

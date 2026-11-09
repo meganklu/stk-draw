@@ -23,7 +23,15 @@ topology_graph_card = dmc.Card(
     [
         html.Div(graph_menu, className="menu-card-header"),
         dmc.CardSection(
-            topology_graph_view,
+            children=[
+                dmc.LoadingOverlay(
+                    visible=True,
+                    id="topology-graph-loading-overlay",
+                    overlayProps={"blur": 2},
+                    zIndex=10,
+                ),
+                topology_graph_view,
+            ],
             p="md",
             style={"flex": 1, "minHeight": 0},
         ),
@@ -37,7 +45,15 @@ stk_molecule_card = dmc.Card(
     [
         html.Div(mol_menu, className="menu-card-header"),
         dmc.CardSection(
-            stk_molecule_view,
+            children=[
+                dmc.LoadingOverlay(
+                    visible=True,
+                    id="stk-molecule-loading-overlay",
+                    overlayProps={"blur": 2},
+                    zIndex=10,
+                ),
+                stk_molecule_view,
+            ],
             p="md",
             style={"flex": 1, "minHeight": 0},
         ),

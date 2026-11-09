@@ -87,6 +87,7 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     Output("bb-atoms-mesh", "state"),
     Output("building-block-view", "triggerResetCamera"),
     Output("rendered-bb-atomlite", "data"),
+    Output("building-block-loading-overlay", "visible"),
     Input("selected-bb", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
@@ -110,8 +111,9 @@ def render_bb(selected_bb, tube_radius, sphere_radius, color_mode_switch, vtk_se
             atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
             reset,
             atomlite,
+            False,
         )
-    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset, None
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset, None, False
 
 
 @callback(
@@ -424,4 +426,5 @@ def new_conformer(n_clicks, selected_bb, bb_data):
     Input("selected-bb", "data"),
 )
 def reset_new_conformer_button(selected_bb):
-    return 1 # First click of the button does not change the conformer if n_clicks reset to 0
+    # First click of the button does not change the conformer if n_clicks reset to 0
+    return 1

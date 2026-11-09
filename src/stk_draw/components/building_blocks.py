@@ -78,7 +78,15 @@ building_blocks_modal = dmc.ManagedModal(
                 ),
                 dmc.Card(
                     dmc.CardSection(
-                        building_block_view,
+                        children=[
+                            dmc.LoadingOverlay(
+                                visible=True,
+                                id="building-block-loading-overlay",
+                                overlayProps={"blur": 2},
+                                zIndex=10,
+                            ),
+                            building_block_view,
+                        ],
                         p="md",
                         style={"flex": 1, "minHeight": 0},
                     ),
