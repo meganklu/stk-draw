@@ -82,14 +82,16 @@ def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
     Input("building-blocks", "data"),
 )
 def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data):
+    if "selected-bb.data" in ctx.triggered_prop_ids:
+        return no_update, {"visibility": False}
     if selected_atoms and selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
             bb = mol_from_dict(bb_mol_data)
             all_positions = bb.get_position_matrix()
-            positions = []
-            for id in selected_atoms:
-                positions.append(all_positions[id])
+            if any(id >= len(all_positions) for id in selected_atoms):
+                return no_update, {"visibility": False}
+            positions = [all_positions[id] for id in selected_atoms]
             return (
                 highlight_spheres_mesh_state(positions, sphere_radius * 3),
                 {"visibility": True},
@@ -210,6 +212,15 @@ def save_fgs(n_clicks, fgs, selected_bb, bb_data):
     bb_patch[i]["mol"]["functional_groups"] = fgs or []
     return bb_patch
 
+
+@callback(
+    Output("selected-bb-atoms", "data", allow_duplicate=True),
+    Input("selected-bb", "data"),
+    Input("fg-select", "value"),
+    prevent_initial_call=True,
+)
+def reset_selected_atoms(selected_bb, selected_fg):
+    return None
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),

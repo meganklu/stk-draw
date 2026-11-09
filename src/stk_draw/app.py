@@ -29,6 +29,7 @@ import pathlib
 # GUI setup
 dash._dash_renderer._set_react_version("19.2.4")
 app = Dash(__name__, title="stk-draw")
+dmc.pre_render_color_scheme()
 server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
@@ -62,7 +63,7 @@ initial_bb_data = [
 
 # App Layout
 app.layout = dmc.MantineProvider(
-    defaultColorScheme="light",
+    defaultColorScheme="auto",
     children=html.Div([
         graph_stores(initial_graph_data),
         mol_stores(initial_bb_data),
