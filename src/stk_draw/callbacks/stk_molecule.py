@@ -313,6 +313,59 @@ def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
     raise PreventUpdate
 
 
+@callback(
+    Output("stk-molecule-tooltip", "label"),
+    Output("stk-molecule-tooltip", "disabled"),
+    Input("stk-molecule-view", "hoverInfo"),
+    State("mol", "data"),
+    prevent_initial_call=True,
+)
+def hover_mol(info, mol_data):
+    if not info or "representationId" not in info:
+        return "", True
+
+    point = np.array(info["worldPosition"])
+    mol = mol_from_dict(mol_data)
+    atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
+    atom_ids = np.array(list(atoms.keys()))
+    atom_positions = mol.get_position_matrix()
+
+    if info["representationId"] in ("atoms-rep", "highlight-atom-rep"):
+        # Select index of the atom closest to the mouse click position
+        atom_id = int(closest_vertex(point, atom_ids, atom_positions))
+        atom = atoms[atom_id]
+        x, y, z = atom_positions[atom_id]
+        return (
+            f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            False
+        )
+
+    if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
+        bonds = {}
+        for bond in mol.get_bonds():
+            atom1 = bond.get_atom1().get_id()
+            atom2 = bond.get_atom2().get_id()
+            bonds[(atom1, atom2)] = bond
+        bond_atom_ids = np.array(list(bonds.keys()))
+
+        (atom1_id, atom2_id) = closest_edge(
+            point, atom_ids, atom_positions, bond_atom_ids
+        )
+        atom1_id, atom2_id = sorted((int(atom1_id), int(atom2_id)))
+        bond = bonds.get((atom1_id, atom2_id)) or bonds.get(
+            (atom2_id, atom1_id)
+        )
+        element1 = atoms[atom1_id].__class__.__name__
+        element2 = atoms[atom2_id].__class__.__name__
+        order = bond.get_order() if bond is not None else "?"
+        return (
+            f"Bond between atom {atom1_id} ({element1}) and atom {atom2_id} ({element2}) with order {order}",
+            False
+        )
+
+    return "", True
+
+
 # Rendering
 @callback(
     Output("bonds-mesh", "state"),

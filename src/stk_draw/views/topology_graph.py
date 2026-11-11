@@ -8,7 +8,7 @@ from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 topology_graph_view = dash_vtk.View(
     id="topology-graph-view",
-    pickingModes=["click"],
+    pickingModes=["click", "hover"],
     interactorSettings=navigate_interaction,
     background=[1, 1, 1],
     triggerResetCamera=0,
