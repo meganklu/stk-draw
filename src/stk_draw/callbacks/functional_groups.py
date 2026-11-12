@@ -1,11 +1,16 @@
 """
 Functional Groups Callbacks
-========================
+===========================
 
 
 Callbacks for editing and rendering the functional groups of building blocks.
 
-Sections: TODO
+Sections:
+    - Edit functional groups modal
+    - Atom selection
+    - Functional group factory modal
+    - Single atom functional group modal
+    - Rendering
 """
 
 
@@ -19,13 +24,10 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-import base64
 import time
 import stk
 from rdkit import Chem
-from rdkit.Chem import AllChem, Draw
 
-from settings.atom_colors import get_rdkit_atom_palette
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.stk_molecule import (
@@ -34,71 +36,17 @@ from mesh_states.stk_molecule import (
 )
 from mesh_states.selection import highlight_spheres_mesh_state
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
+from utils.rdkit_drawing import draw_png
 
 
-@callback(
-    Output("fg-bonds-mesh", "state"),
-    Output("fg-atoms-mesh", "state"),
-    Output("functional-group-view", "triggerResetCamera"),
-    Input("selected-bb", "data"),
-    Input("tube-radius", "data"),
-    Input("sphere-radius", "data"),
-    Input("building-blocks", "data"),
-    Input("color-mode-switch", "checked"),
-    Input("functional-group-view-settled", "data"),
-)
-def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, vtk_settled):
-    # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
-    if selected_bb:
-        bb_mol_data = bb_data[int(selected_bb)]["mol"]
-        if bb_mol_data:
-            bb = mol_from_dict(bb_mol_data)
-            return (
-                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
-                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
-                reset,
-            )
-    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
+def fg_options(fgs):
+    """Options for the functional group select, labelled by functional group."""
+    if fgs:
+        return [{"label": str(fg), "value": str(i)} for i, fg in enumerate(fgs)]
+    return []
 
 
-@callback(
-     Output("functional-group-card", "data-status"),
-     Input("fg-bonds-mesh", "state"),
-     Input("fg-atoms-mesh", "state"),
-)
-def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
-    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
-        return "danger"
-    return "primary"
-
-
-@callback(
-    Output("fg-highlight-atom-mesh", "state"),
-    Output("fg-highlight-atom-rep", "actor"),
-    Input("selected-bb-atoms", "data"),
-    Input("sphere-radius", "data"),
-    Input("selected-bb", "data"),
-    Input("building-blocks", "data"),
-)
-def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data):
-    if "selected-bb.data" in ctx.triggered_prop_ids:
-        return no_update, {"visibility": False}
-    if selected_atoms and selected_bb:
-        bb_mol_data = bb_data[int(selected_bb)]["mol"]
-        if bb_mol_data:
-            bb = mol_from_dict(bb_mol_data)
-            all_positions = bb.get_position_matrix()
-            if any(id >= len(all_positions) for id in selected_atoms):
-                return no_update, {"visibility": False}
-            positions = [all_positions[id] for id in selected_atoms]
-            return (
-                highlight_spheres_mesh_state(positions, sphere_radius * 3),
-                {"visibility": True},
-            )
-    return no_update, {"visibility": False}
-
-
+# Edit functional groups modal
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("edit-fgs-button", "n_clicks"),
@@ -121,18 +69,13 @@ def set_selected_bb_fgs(bb_data, selected_bb):
             return bb_mol_data["functional_groups"]
     return []
 
+
 @callback(
     Output("fg-select", "data"),
     Input("selected-bb-fgs", "data"),
 )
 def change_fg_options(fgs):
     return fg_options(fgs)
-
-
-def fg_options(fgs):
-    if fgs:
-        return [{"label": str(fg), "value": str(i)} for i, fg in enumerate(fgs)]
-    return []
 
 
 @callback(
@@ -213,6 +156,7 @@ def save_fgs(n_clicks, fgs, selected_bb, bb_data):
     return bb_patch
 
 
+# Atom selection
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("selected-bb", "data"),
@@ -221,6 +165,7 @@ def save_fgs(n_clicks, fgs, selected_bb, bb_data):
 )
 def reset_selected_atoms(selected_bb, selected_fg):
     return None
+
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
@@ -285,6 +230,7 @@ def enable_deselect_fg_atoms(selected):
     return True
 
 
+# Functional group factory modal
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("add-fg-factory-button", "n_clicks"),
@@ -375,6 +321,29 @@ def set_factory_atom_options(fg_string):
 
 
 @callback(
+    Output("fg-factory-image", "src"),
+    Input("fg-string-input", "value"),
+    Input("color-mode-switch", "checked"),
+)
+def draw_smarts(fg_string, color_mode_switch):
+    if fg_string:
+        fg_rdkit = Chem.MolFromSmarts(fg_string)
+        if fg_rdkit:
+            return draw_png(fg_rdkit, 300, 300, color_mode_switch)
+    return ""
+
+
+@callback(
+     Output("fg-factory-image-card", "data-status"),
+     Input("fg-factory-image", "src"),
+)
+def set_fg_factory_card_color(src):
+    if src:
+        return "primary"
+    return "danger"
+
+
+@callback(
     Output("add-fg-factory-save-button", "disabled"),
     Output("add-fg-factory-save-tooltip", "label"),
     Input("fg-factory-select", "value"),
@@ -436,40 +405,7 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
     return "add-fg-factory-modal", all_fgs, fg_options(all_fgs), selected_fg, None
 
 
-@callback(
-     Output("fg-factory-image-card", "data-status"),
-     Input("fg-factory-image", "src"),
-)
-def set_fg_factory_card_color(src):
-    if src:
-        return "primary"
-    return "danger"
-
-
-@callback(
-    Output("fg-factory-image", "src"),
-    Input("fg-string-input", "value"),
-    Input("color-mode-switch", "checked"),
-)
-def draw_smarts(fg_string, color_mode_switch):
-    if fg_string:
-        fg_rdkit = Chem.MolFromSmarts(fg_string)
-        if fg_rdkit:
-            AllChem.Compute2DCoords(fg_rdkit, clearConfs=True)
-            drawer = Draw.MolDraw2DCairo(300, 300)
-            opts = drawer.drawOptions()
-            if not color_mode_switch:
-                Draw.SetDarkMode(opts)
-            # After SetDarkMode, which replaces the palette
-            opts.setAtomPalette(get_rdkit_atom_palette(color_mode_switch))
-            opts.clearBackground = False  # transparent background
-            drawer.DrawMolecule(fg_rdkit)
-            drawer.FinishDrawing()
-            src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
-            return src
-    return ""
-
-
+# Single atom functional group modal
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
     Input("add-single-atom-fg-button", "n_clicks"),
@@ -477,32 +413,6 @@ def draw_smarts(fg_string, color_mode_switch):
 )
 def open_add_single_atom_fg_modal(n_clicks):
     return "add-single-atom-fg-modal"
-
-
-@callback(
-     Output("single-atom-fg-image-card", "data-status"),
-     Input("single-atom-fg-image", "src"),
-)
-def set_single_atom_fg_card_color(src):
-    if src:
-        return "primary"
-    return "danger"
-
-
-@callback(
-    Output("add-single-atom-fg-save-button", "disabled"),
-    Output("add-single-atom-fg-save-tooltip", "label"),
-    Input("single-atom-fg-select", "value"),
-    Input("single-atom-fg-quantity-input", "value"),
-)
-def enable_add_single_atom_fg_button(atom, quantity):
-    if atom and quantity:
-        return False, no_update
-    if atom:
-        return True, "Enter quantity to add single atom functional group(s)"
-    if quantity:
-        return True, "Select atom to add single atom functional group(s)"
-    return True, "Select atom and enter quantity to add single atom functional group(s)"
 
 
 @callback(
@@ -538,27 +448,41 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
-            bb_rdkit = rdkit_mol_from_dict(bb_mol_data)
-            AllChem.Compute2DCoords(bb_rdkit, clearConfs=True)
-            drawer = Draw.MolDraw2DCairo(1000, 600)
-            opts = drawer.drawOptions()
-            if not color_mode_switch:
-                Draw.SetDarkMode(opts)
-            # After SetDarkMode, which replaces the palette
-            opts.setAtomPalette(get_rdkit_atom_palette(color_mode_switch))
-            opts.clearBackground = False  # transparent background
-            opts.addAtomIndices = True # label with atom ids
-            if selected_atom:
-                drawer.DrawMolecule(
-                    bb_rdkit,
-                    highlightAtoms=[int(selected_atom)], # TODO: change highlight atom color/style
-                )
-            else:
-                drawer.DrawMolecule(bb_rdkit)
-            drawer.FinishDrawing()
-            src = "data:image/png;base64," + base64.b64encode(drawer.GetDrawingText()).decode()
-            return src
+            return draw_png(
+                rdkit_mol_from_dict(bb_mol_data),
+                1000,
+                600,
+                color_mode_switch,
+                add_atom_indices=True,
+                highlight_atoms=[int(selected_atom)] if selected_atom else None,
+            )
     return ""
+
+
+@callback(
+     Output("single-atom-fg-image-card", "data-status"),
+     Input("single-atom-fg-image", "src"),
+)
+def set_single_atom_fg_card_color(src):
+    if src:
+        return "primary"
+    return "danger"
+
+
+@callback(
+    Output("add-single-atom-fg-save-button", "disabled"),
+    Output("add-single-atom-fg-save-tooltip", "label"),
+    Input("single-atom-fg-select", "value"),
+    Input("single-atom-fg-quantity-input", "value"),
+)
+def enable_add_single_atom_fg_button(atom, quantity):
+    if atom and quantity:
+        return False, no_update
+    if atom:
+        return True, "Enter quantity to add single atom functional group(s)"
+    if quantity:
+        return True, "Select atom to add single atom functional group(s)"
+    return True, "Select atom and enter quantity to add single atom functional group(s)"
 
 
 @callback(
@@ -593,3 +517,67 @@ def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
     # Select the first of the new fgs (or clear the selection)
     selected_fg = str(len(fgs)) if new_fgs else None
     return "add-single-atom-fg-modal", all_fgs, fg_options(all_fgs), selected_fg, None, 1
+
+
+# Rendering
+@callback(
+    Output("fg-bonds-mesh", "state"),
+    Output("fg-atoms-mesh", "state"),
+    Output("functional-group-view", "triggerResetCamera"),
+    Input("selected-bb", "data"),
+    Input("tube-radius", "data"),
+    Input("sphere-radius", "data"),
+    Input("building-blocks", "data"),
+    Input("color-mode-switch", "checked"),
+    Input("functional-group-view-settled", "data"),
+)
+def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, vtk_settled):
+    # Keep the camera when only the atom colors change
+    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
+    if selected_bb:
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            return (
+                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
+                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
+                reset,
+            )
+    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
+
+
+@callback(
+    Output("fg-highlight-atom-mesh", "state"),
+    Output("fg-highlight-atom-rep", "actor"),
+    Input("selected-bb-atoms", "data"),
+    Input("sphere-radius", "data"),
+    Input("selected-bb", "data"),
+    Input("building-blocks", "data"),
+)
+def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data):
+    if "selected-bb.data" in ctx.triggered_prop_ids:
+        return no_update, {"visibility": False}
+    if selected_atoms and selected_bb:
+        bb_mol_data = bb_data[int(selected_bb)]["mol"]
+        if bb_mol_data:
+            bb = mol_from_dict(bb_mol_data)
+            all_positions = bb.get_position_matrix()
+            if any(id >= len(all_positions) for id in selected_atoms):
+                return no_update, {"visibility": False}
+            positions = [all_positions[id] for id in selected_atoms]
+            return (
+                highlight_spheres_mesh_state(positions, sphere_radius * 3),
+                {"visibility": True},
+            )
+    return no_update, {"visibility": False}
+
+
+@callback(
+     Output("functional-group-card", "data-status"),
+     Input("fg-bonds-mesh", "state"),
+     Input("fg-atoms-mesh", "state"),
+)
+def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
+    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
+        return "danger"
+    return "primary"

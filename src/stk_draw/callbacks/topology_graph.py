@@ -13,6 +13,7 @@ Sections:
     - Editing
     - Vertex colors
     - Rendering
+    - stk code
 """
 
 
@@ -642,6 +643,7 @@ def enable_color_modal(graph_data):
         return False
     return True
 
+
 @callback(
     Output("vertex-colors-modal", "opened", allow_duplicate=True),
     Output("vertex-colors-selector", "children", allow_duplicate=True),
@@ -688,7 +690,6 @@ def save_colors_on_exit(is_open, n_clicks):
 
 
 # Rendering
-
 @callback(
     Output("edges-mesh", "state"),
     Output("vertices-mesh", "state"),
@@ -776,7 +777,7 @@ def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
     return "primary"
 
 
-# stk Code
+# stk code
 @callback(
     Output("stk-code-modal", "opened"),
     Input("stk-code-button", "n_clicks"),

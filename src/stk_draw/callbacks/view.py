@@ -3,7 +3,8 @@ View Callbacks
 ==============
 
 
-Callbacks shared by both views: sizes, cameras, selection, and notifications.
+Callbacks shared by all views: layout, sizes, cameras, selection,
+notifications, and color mode.
 
 Sections:
     - Layout
@@ -12,6 +13,7 @@ Sections:
     - Cameras
     - Selection
     - Notifications
+    - Color mode
 """
 
 import time
@@ -259,12 +261,12 @@ def export_graphics_message(export_data):
     )
 
 
-
 # Color mode
 clientside_callback(
     ClientsideFunction(namespace="color", function_name="change_color_mode"),
     Input("color-mode-switch", "checked"),
 )
+
 
 @callback(
     Output("topology-graph-view", "background"),
