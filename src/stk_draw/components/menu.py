@@ -131,7 +131,7 @@ graph_menu = dmc.Group(
         ),
         dmc.Button(
             "Clean up",
-            id="clean-up-button",
+            id="clean-up-layout-button",
             n_clicks=0,
         ),
         dmc.Button(
