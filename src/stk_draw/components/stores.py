@@ -44,6 +44,7 @@ def view_stores(initial_tube_radius, initial_sphere_radius):
             dcc.Store(id="building-block-view-settled"),
             # Last seen building blocks modal tab/open state (determine which tab was just left)
             dcc.Store(id="bb-modal-previous-state"),
+            dcc.Store(id="last-notification", data=None),
         ]
     )
 

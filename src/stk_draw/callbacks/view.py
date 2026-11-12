@@ -181,6 +181,14 @@ clientside_callback(
 
 
 # Notifications
+clientside_callback(
+    ClientsideFunction(namespace="notification", function_name="save_last_notification"),
+    Output("last-notification", "data"),
+    Input("notifications", "sendNotifications"),
+    prevent_initial_call=True,
+)
+
+
 @callback(
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("download-graphics", "data"),

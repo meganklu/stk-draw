@@ -53,7 +53,7 @@ from mesh_states.stk_molecule import (
 )
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from utils.rdkit_drawing import draw_png
-from components.notification import notify
+from components.notification import notify, update_notification
 
 
 def apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs):

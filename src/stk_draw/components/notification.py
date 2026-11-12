@@ -16,6 +16,27 @@ def notify(message: str, color: str = "info", duration: int | float = 6000):
     ]
 
 
+def update_notification(
+    notification: dict,
+    message: str,
+    color: str = "info",
+    duration: bool | int | float = 6000,
+    loading: bool = False,
+):
+    """Update an already shown notification (e.g. the `last-notification` store)
+    in place, keeping its id and restarting its auto-close timer."""
+    return [
+        {
+            **notification,
+            "action": "update",
+            "message": message,
+            "color": COLORS[color],
+            "autoClose": duration,
+            "loading": loading,
+        }
+    ]
+
+
 def loading(
     message: str, color: str = "info"
 ):  # TODO: use this when loading optimization
