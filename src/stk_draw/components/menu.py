@@ -93,6 +93,59 @@ view_menu = html.Div(
     ]
 )
 
+
+stk_code_modal = dmc.Modal(
+    [
+        dmc.CodeHighlight(
+            code="""
+import numpy as np
+
+from stk._internal.topology_graphs.cage.cage import Cage
+from stk._internal.topology_graphs.cage.vertices import (
+    LinearVertex,
+    NonLinearVertex,
+)
+from stk._internal.topology_graphs.edge import Edge
+
+class TwoPlusFour(Cage):
+    _vertex_prototypes = (
+        NonLinearVertex(0, np.array([0, 0, -1])),
+        NonLinearVertex(1, np.array([0, 0, 1])),
+        LinearVertex(2, np.array([2, 0, 0]), False),
+        LinearVertex(3, np.array([-2, 0, 0]), False),
+        LinearVertex(4, np.array([0, 2, 0]), False),
+        LinearVertex(5, np.array([0, -2, 0]), False),
+    )
+
+    _edge_prototypes = (
+        Edge(0, _vertex_prototypes[2], _vertex_prototypes[0]),
+        Edge(1, _vertex_prototypes[2], _vertex_prototypes[1]),
+        Edge(2, _vertex_prototypes[3], _vertex_prototypes[0]),
+        Edge(3, _vertex_prototypes[3], _vertex_prototypes[1]),
+        Edge(4, _vertex_prototypes[4], _vertex_prototypes[0]),
+        Edge(5, _vertex_prototypes[4], _vertex_prototypes[1]),
+        Edge(6, _vertex_prototypes[5], _vertex_prototypes[0]),
+        Edge(7, _vertex_prototypes[5], _vertex_prototypes[1]),
+    )
+
+    _num_windows = 4
+    _num_window_types = 1
+            """,
+            language="python",
+            defaultExpanded=False,
+            maxCollapsedHeight=500,
+            withCopyButton=True,
+            withExpandButton=True,
+        ),
+    ],
+    id="stk-code-modal",
+    title="stk Code",
+    size=800,
+    centered=True,
+    opened=False,
+)
+
+
 graph_menu = dmc.Group(
     children=[
         html.Div("Topology graph", className="menu-label"),
@@ -119,6 +172,17 @@ graph_menu = dmc.Group(
             id="delete-tooltip",
             label="Select vertices or edges to delete",
         ),
+        dmc.Button(
+            "Clean up",
+            id="clean-up-button",
+            n_clicks=0,
+        ),
+        dmc.Button(
+            "Get stk code",
+            id="stk-code-button",
+            n_clicks=0,
+        ),
+        stk_code_modal,
     ],
     gap="sm",
     justify="center",
@@ -184,6 +248,11 @@ mol_menu = dmc.Group(
             optimize_dropdown,
             id="optimize-tooltip",
             label="Build molecule to optimize",
+        ),
+        dmc.Button(
+            "Push optimization to topology graph",
+            id="push-to-graph-button",
+            n_clicks=0,
         ),
     ],
     gap="sm",

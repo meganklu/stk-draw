@@ -774,3 +774,13 @@ def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
     if edges_mesh_state == EMPTY_MESH_STATE and vertices_mesh_state == EMPTY_COLORED_MESH_STATE:
         return "danger"
     return "primary"
+
+
+# stk Code
+@callback(
+    Output("stk-code-modal", "opened"),
+    Input("stk-code-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_stk_code_modal(n_clicks):
+    return True
