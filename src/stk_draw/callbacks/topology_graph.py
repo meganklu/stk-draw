@@ -847,3 +847,12 @@ def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
 )
 def open_stk_code_modal(n_clicks):
     return True
+
+
+@callback(
+    Output("stk-code-highlight", "code"),
+    Input("graph", "data"),
+)
+def generate_stk_code(graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    return graph.to_code_block()
