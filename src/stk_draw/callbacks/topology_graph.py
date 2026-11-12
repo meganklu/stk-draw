@@ -24,7 +24,6 @@ from dash import (
     Input,
     Output,
     State,
-    ctx,
     no_update,
     ClientsideFunction,
     Patch,
@@ -270,7 +269,7 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edge
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("topology-graph-view", "clickInfo"),
-    State("select-multiple", "children"),
+    State("select-multiple", "data"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edges", "data"),
@@ -288,7 +287,7 @@ def select_graph(
     if not info or "representationId" not in info:
         raise PreventUpdate
 
-    multiple = select_multiple == "Disable select multiple"
+    multiple = select_multiple
     # Selecting multiple keeps the selection of the other kind of object
     other = no_update if multiple else None
 
@@ -387,6 +386,61 @@ def select_graph(
     raise PreventUpdate
 
 
+@callback(
+    Output("select-multiple", "data", allow_duplicate=True),
+    Input("enable-select-multiple-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def enable_select_multiple(n_clicks):
+    return True
+
+
+@callback(
+    Output("select-multiple", "data", allow_duplicate=True),
+    Input("disable-select-multiple-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def disable_select_multiple(n_clicks):
+    return False
+
+
+@callback(
+    Output("enable-select-multiple-button", "disabled"),
+    Output("disable-select-multiple-button", "disabled"),
+    Input("select-multiple", "data"),
+)
+def select_multiple_buttons(select_multiple):
+    if select_multiple:
+        return True, False
+    return False, True
+
+
+@callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bonds", "data", allow_duplicate=True),
+    Input("deselect-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def deselect(n_clicks):
+    return None, None, None, None
+
+
+@callback(
+    Output("deselect-button", "disabled"),
+    Input("selected-vertices", "data"),
+    Input("selected-edges", "data"),
+    Input("selected-atoms", "data"),
+    Input("selected-bonds", "data"),
+)
+def enable_deselect_button(
+    selected_vertices, selected_edges, selected_atoms, selected_bonds
+):
+    if selected_vertices or selected_edges or selected_atoms or selected_bonds:
+        return False
+    return True
+
 # Hover
 @callback(
     Output("topology-graph-tooltip", "label"),
@@ -477,8 +531,6 @@ def enable_add_vertex_button(vertex_type):
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("vertex-type-select", "value", allow_duplicate=True),
     Input("delete-button", "n_clicks"),
-    Input("key-listener", "n_events"),
-    State("key-listener", "event"),
     State("graph", "data"),
     State("selected-vertices", "data"),
     State("selected-edges", "data"),
@@ -486,18 +538,10 @@ def enable_add_vertex_button(vertex_type):
 )
 def delete(
     n_clicks,
-    n_events,
-    event,
     graph_data,
     selected_vertices,
     selected_edges,
 ):
-    # Backspace in a text field edits the text instead
-    if ctx.triggered_id != "delete-button" and (
-        event.get("key") != "Backspace"
-        or event.get("target.type") in ("text", "search", "textarea")
-    ):
-        raise PreventUpdate
     if not selected_vertices and not selected_edges:
         raise PreventUpdate
 

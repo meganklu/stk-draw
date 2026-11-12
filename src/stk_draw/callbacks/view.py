@@ -27,6 +27,7 @@ from dash import (
     no_update,
     ClientsideFunction,
 )
+from dash.exceptions import PreventUpdate
 
 from components.notification import notify
 from settings.config import initial_tube_radius, initial_sphere_radius
@@ -177,70 +178,6 @@ clientside_callback(
     State("stk-molecule-view", "id"),
     prevent_initial_call=True,
 )
-
-
-# Selection
-@callback(
-    Output("select-multiple", "children", allow_duplicate=True),
-    Input("select-multiple", "n_clicks"),
-    State("select-multiple", "children"),
-    prevent_initial_call=True,
-)
-def toggle_select_multiple(n_clicks, state):
-    if state == "Enable select multiple":
-        return "Disable select multiple"
-    return "Enable select multiple"
-
-
-@callback(
-    Output("select-multiple", "children", allow_duplicate=True),
-    Input("key-listener", "n_events"),
-    State("key-listener", "event"),
-    prevent_initial_call=True,
-)
-def toggle_select_multiple_shift(n_events, event):
-    if not event or event.get("key") != "Shift":
-        return no_update
-
-    event_type = event.get("type")
-    if event_type == "keydown":
-        return "Disable select multiple"
-    return "Enable select multiple"
-
-
-@callback(
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
-    Output("selected-atoms", "data", allow_duplicate=True),
-    Output("selected-bonds", "data", allow_duplicate=True),
-    Input("deselect-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def deselect(n_clicks):
-    return None, None, None, None
-
-
-@callback(
-    Output("deselect-button", "disabled"),
-    Input("selected-vertices", "data"),
-    Input("selected-edges", "data"),
-    Input("selected-atoms", "data"),
-    Input("selected-bonds", "data"),
-)
-def enable_deselect_button(
-    selected_vertices, selected_edges, selected_atoms, selected_bonds
-):
-    if selected_vertices or selected_edges or selected_atoms or selected_bonds:
-        return False
-    return True
-
-
-@callback(
-    Output("deselect-tooltip", "disabled"),
-    Input("deselect-button", "disabled"),
-)
-def enable_deselect_tooltip(disabled):
-    return not disabled
 
 
 # Notifications

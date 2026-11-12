@@ -1,5 +1,4 @@
 dash[cloud]>=4.5
-dash-extensions>=2.0.6
 dash-vtk
 numpy
 pyvista

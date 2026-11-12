@@ -5,6 +5,7 @@ from dash_iconify import DashIconify
 from stk_utils.topology_types import topology_type_options
 from components.file_dropdown import file_dropdown, file_downloads
 from components.view_dropdown import view_dropdown, vertex_colors_modal
+from components.selection_dropdown import selection_dropdown
 from components.building_blocks import building_blocks_modal
 from components.functional_groups import add_fg_factory_modal, add_single_atom_fg_modal
 from components.tooltip import with_tooltip
@@ -20,17 +21,6 @@ interaction_mode_control = dmc.SegmentedControl(
     color="blue",
 )
 
-selection_buttons = dmc.ButtonGroup(
-    [
-        dmc.Button("Enable select multiple", id="select-multiple", n_clicks=0),
-        with_tooltip(
-            dmc.Button("Deselect", id="deselect-button", n_clicks=0),
-            id="deselect-tooltip",
-            label="No vertices/edges on the topology graph or atoms/bonds on the molecule to deselect"
-        ),
-    ],
-    id="selection-buttons",
-)
 
 optimize_dropdown = dmc.Menu(
     [
@@ -75,14 +65,13 @@ vertex_type_select = dmc.Select(
     searchable=True,
 )
 
-menu_bar = dmc.Group([file_dropdown, view_dropdown], gap=0)
+menu_bar = dmc.Group([file_dropdown, view_dropdown, selection_dropdown], gap=0)
 
 view_menu = html.Div(
     [
         dmc.Group(
             [
                 menu_bar,
-                selection_buttons,
                 dmc.Switch(id="sync-views-switch", label="Sync views", withThumbIndicator=False, checked=False),
             ],
             gap="sm",

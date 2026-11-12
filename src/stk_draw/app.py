@@ -9,7 +9,6 @@ Plotly Dash app set up, layout, callback imports, and initialization.
 import dash
 from dash import Dash, html
 import dash_mantine_components as dmc
-from dash_extensions import EventListener
 
 from stk_utils.stk_dict import mol_to_dict
 from components.stores import graph_stores, mol_stores, view_stores, bb_stores
@@ -26,9 +25,17 @@ import stk
 import json
 import pathlib
 
+scripts = [
+    "https://unpkg.com/hotkeys-js@4.1.2/dist/hotkeys-js.min.js",
+]
+
 # GUI setup
 dash._dash_renderer._set_react_version("19.2.4")
-app = Dash(__name__, title="stk-draw")
+app = Dash(
+    __name__,
+    title="stk-draw",
+    external_scripts=scripts,
+)
 dmc.pre_render_color_scheme()
 server = app.server
 
@@ -69,13 +76,6 @@ app.layout = dmc.MantineProvider(
         mol_stores(initial_bb_data),
         bb_stores(initial_bb_data),
         view_stores(initial_tube_radius, initial_sphere_radius),
-        EventListener(
-            id="key-listener",
-            events=[
-                {"event": "keydown", "props": ["type", "key", "target.type"]},
-                {"event": "keyup", "props": ["type", "key", "target.type"]},
-            ],
-        ),
         dmc.NotificationContainer(
             id="notifications",
             position="top-right",

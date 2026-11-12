@@ -8,6 +8,7 @@ def graph_stores(initial_graph_data):
             dcc.Store(id="graph", data=initial_graph_data),
             dcc.Store(id="selected-vertices", data=None),
             dcc.Store(id="selected-edges", data=None),
+            dcc.Store(id="select-multiple", data=False),
             dcc.Store(id="drag-origin", data=None),
             dcc.Store(
                 id="drag-info", data={"dragging": False, "dx": 0, "dy": 0, "dz": 0}
