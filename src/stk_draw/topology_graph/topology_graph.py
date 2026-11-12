@@ -472,6 +472,52 @@ class TopologyGraph:
             graph._adjacency_list[edge.vertex2_id][edge.vertex1_id] = edge
         return graph
 
+    @classmethod
+    def from_stk_code(
+        cls,
+        name: str,
+        type: str,
+        stk_class: abc.Callable,
+    ) -> "TopologyGraph":
+        """Create a :class:`.TopologyGraph` object from a code block."""
+
+        vps = stk_class._vertex_prototypes  # type: ignore[attr-defined] # noqa: SLF001
+        eps = stk_class._edge_prototypes  # type: ignore[attr-defined] # noqa: SLF001
+
+        vertices = []
+        for vertex in vps:
+            vertices.append(
+                {
+                    "id": vertex.get_id(),
+                    "position": vertex.get_position(),
+                    "type": vertex.__class__.__name__,
+                }
+            )
+
+        edges = {}
+        for edge in eps:
+            pair = tuple(
+                sorted((edge.get_vertex1_id(), edge.get_vertex2_id()))
+            )
+            if pair in edges:
+                edges[pair]["num_connections"] += 1
+            else:
+                edges[pair] = {
+                    "vertex1_id": pair[0],
+                    "vertex2_id": pair[1],
+                    "num_connections": 1,
+                }
+
+        dict = {
+            "name": name,
+            "type": type,
+            "next_vertex_id": len(vps),
+            "vertices": vertices,
+            "edges": list(edges.values()),
+        }
+
+        return cls.from_dict(dict)
+
     def to_code_block(self) -> str:
         """Write topology graph to string."""
 
