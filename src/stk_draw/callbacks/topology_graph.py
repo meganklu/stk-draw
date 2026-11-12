@@ -856,3 +856,16 @@ def open_stk_code_modal(n_clicks):
 def generate_stk_code(graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return graph.to_code_block()
+
+
+# Clean up
+@callback(
+    Output("graph", "data"),
+    Input("clean-up-layout-button", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def clean_up_layout(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    graph.clean_up_layout(scale=1)
+    return graph.to_dict()
