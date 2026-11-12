@@ -366,9 +366,10 @@ clientside_callback(
     State("selected-bb", "data"),
     State("building-blocks", "data"),
     State("random-seed", "data"),
+    State("last-notification", "data"),
     prevent_initial_call=True,
 )
-def new_conformer(n_clicks, selected_bb, bb_data, random_seed):
+def new_conformer(n_clicks, selected_bb, bb_data, random_seed, last_notification):
     if not selected_bb:
         raise PreventUpdate
     i = int(selected_bb)
@@ -388,9 +389,27 @@ def new_conformer(n_clicks, selected_bb, bb_data, random_seed):
 
     bb_patch = Patch()
     bb_patch[i]["mol"]["atomlite"] = atomlite.json_from_rdkit(rdkit_mol)
+
+    message = f"Generated new conformer for building block {bb_data[i]["name"]}"
+    if last_notification and message in last_notification["message"]:
+        split = last_notification["message"].split("(")
+        if len(split) <= 1:
+            count = 1
+        else:
+            count = int(split[1].strip("x)"))
+        count += 1
+        message += f" (x{count})"
+        notification = update_notification(
+            notification=last_notification,
+            message=message,
+            color="success"
+        )
+    else:
+        notification = notify(f"Generated new conformer for building block {bb_data[i]["name"]}", "success")
+
     return (
         bb_patch,
-        notify(f"Generated new conformer for building block {bb_data[i]["name"]}", "success"),
+        notification,
         random_seed + 1
     )
 
