@@ -55,12 +55,12 @@ appearance_dropdown = dmc.SubMenu(
         ),
         dmc.SubMenuDropdown(
             [
-                dmc.MenuItem("Increase tube radius", id="increase-tube-radius-button", n_clicks=0),
-                dmc.MenuItem("Decrease tube radius", id="decrease-tube-radius-button", n_clicks=0, disabled=False),
+                dmc.MenuItem("Increase tube radius", id="increase-tube-radius-button", n_clicks=0, closeMenuOnClick=False),
+                dmc.MenuItem("Decrease tube radius", id="decrease-tube-radius-button", n_clicks=0, disabled=False, closeMenuOnClick=False),
                 dmc.MenuItem("Reset tube radius", id="reset-tube-radius-button", n_clicks=0),
                 dmc.MenuDivider(),
-                dmc.MenuItem("Increase sphere radius", id="increase-sphere-radius-button", n_clicks=0),
-                dmc.MenuItem("Decrease sphere radius", id="decrease-sphere-radius-button", n_clicks=0, disabled=False),
+                dmc.MenuItem("Increase sphere radius", id="increase-sphere-radius-button", n_clicks=0, closeMenuOnClick=False),
+                dmc.MenuItem("Decrease sphere radius", id="decrease-sphere-radius-button", n_clicks=0, disabled=False, closeMenuOnClick=False),
                 dmc.MenuItem("Reset sphere radius", id="reset-sphere-radius-button", n_clicks=0),
                 dmc.MenuDivider(),
                 dmc.MenuItem("Edit vertex type colors", id="vertex-colors-modal-button", n_clicks=0),

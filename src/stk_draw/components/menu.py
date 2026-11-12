@@ -44,14 +44,48 @@ optimize_dropdown = dmc.Menu(
     position="bottom-start",
 )
 
+# TODO: reaction factory modal
+add_reaction_factory_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "Add reaction factory",
+                id="add-reaction-factory-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Add generic reaction factory", id="generic-reaction-factory-button", n_clicks=0),
+                dmc.MenuItem("Add dative reaction factory", id="dative-reaction-factory-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="add-reaction-factory-dropdown",
+    position="bottom-start",
+)
+
 
 type_select = dmc.Select(
     id="type-select",
     className="menu-select",
+    label="Topology graph type",
     data=topology_type_options(),
     placeholder="Select topology graph type",
     allowDeselect=False,
     searchable=True,
+)
+
+
+nav_drawer = dmc.Drawer(
+    title="stk-draw",
+    id="nav-drawer",
+    opened=False,
+    keepMounted=True,
+    children=[
+        type_select,
+    ],
 )
 
 
@@ -107,7 +141,6 @@ graph_menu = dmc.Group(
     children=[
         html.Div("Topology graph", className="menu-label"),
         interaction_mode_control,
-        type_select,
         vertex_type_select,
         with_tooltip(
             dmc.Button(

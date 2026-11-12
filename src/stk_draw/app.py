@@ -19,7 +19,7 @@ from components.cards import (
     stk_molecule_card,
     topology_graph_card,
 )
-from components.menu import view_menu
+from components.menu import view_menu, nav_drawer
 from components.name_row import name_row
 from components.stores import bb_stores, graph_stores, mol_stores, view_stores
 from dash import Dash, html
@@ -83,12 +83,14 @@ app.layout = dmc.MantineProvider(
             id="notifications",
             position="top-right",
             withAutoCloseProgress=True,
+            limit=3,
         ),
         dmc.Container(
             fluid=True,
             pt="xs",
             className="app-container",
             children=[
+                nav_drawer,
                 name_row,
                 view_menu,
                 # Sized in styles.css: fills the remaining window height on

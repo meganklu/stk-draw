@@ -1,9 +1,13 @@
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
-
 name_row = dmc.Group(
     children=[
+        dmc.Burger(
+            id="nav-drawer-burger-button",
+            opened=False,
+            size="md",
+        ),
         dmc.TextInput(
             id="name-input",
             placeholder="topology_graph",
@@ -13,8 +17,8 @@ name_row = dmc.Group(
             style={"flex": 1},
         ),
         dmc.ColorSchemeToggle(
-            lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun"), label="Switch to dark mode"),
-            darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon"), label="Switch to light mode"),
+            lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun", width=25), label="Switch to dark mode"),
+            darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon", width=25), label="Switch to light mode"),
             id="color-mode-toggle",
             size="xl",
         ),

@@ -863,6 +863,7 @@ def generate_stk_code(graph_data):
 # Clean up
 @callback(
     Output("graph", "data"),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("clean-up-layout-button", "n_clicks"),
     Input("clean-up-popover", "opened"),
     State("graph", "data"),
@@ -874,5 +875,5 @@ def clean_up_layout(n_clicks, opened, graph_data, scale):
         graph = TopologyGraph.from_dict(graph_data)
         scale = scale if scale else 1
         graph.clean_up_layout(scale=scale)
-        return graph.to_dict()
+        return graph.to_dict(), notify(f"Cleaned graph with scale {scale:.2f}", "success")
     raise PreventUpdate

@@ -14,6 +14,7 @@ Sections:
     - Selection
     - Notifications
     - Color mode
+    - Navigation drawer
 """
 
 import time
@@ -21,6 +22,7 @@ import time
 from dash import (
     callback,
     clientside_callback,
+    ctx,
     Input,
     Output,
     State,
@@ -222,3 +224,15 @@ def change_view_color_mode(color_mode):
     # Force render to change background color
     render = time.time()
     return color, color, color, render, render, render
+
+
+# Navigation drawer
+@callback(
+    Output("nav-drawer", "opened"),
+    Output("nav-drawer-burger-button", "opened"),
+    Input("nav-drawer", "opened"),
+    Input("nav-drawer-burger-button", "opened"),
+)
+def open_nav_drawer(drawer_opened, button_opened):
+    opened = drawer_opened if ctx.triggered_id == "nav-drawer" else button_opened
+    return opened, opened

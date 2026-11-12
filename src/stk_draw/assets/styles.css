@@ -171,6 +171,11 @@
     width: 100%;
 }
 
+/* menu tabs with tooltip fill width */
+.menu-row 	.mantine-Tabs-tab {
+    width: 100%;
+}
+
 /* wrap long text in controls instead of cutting it off */
 .mantine-Button-root {
     height: auto;

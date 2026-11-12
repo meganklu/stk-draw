@@ -99,6 +99,7 @@ bb_tabs = dmc.Tabs(
                 ),
             ],
             mb="xs",
+            className="menu-row",
         ),
         dmc.TabsPanel(view_bb_panel, value="view"),
         dmc.TabsPanel(edit_bb_panel, value="edit-bb"),
