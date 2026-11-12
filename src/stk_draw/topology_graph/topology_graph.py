@@ -290,8 +290,8 @@ class TopologyGraph:
 
     def set_vertex_positions(
         self,
-        vertex_ids: np.ndarray,
-        positions: np.ndarray,
+        vertex_ids: list[int],
+        positions: list[np.ndarray],
     ) -> None:
         """
         Set vertex positions.
@@ -485,11 +485,10 @@ class TopologyGraph:
         if self._type == "cage":
             vertex_prototypes = "    _vertex_prototypes = [\n"
             for vertex_id, vertex in self._vertices.items():
-                print(vertex)
                 vertex_prototypes += (
                     f"        stk.{self._type}.{vertex._type}(\n"
                     f"            id={vertex_id},\n"
-                    f"            position=np.ndarray({vertex._position}),\n"
+                    f"            position=np.array({vertex._position}),\n"
                     f"            use_neighbor_placement={vertex._use_neighbor_alignment},\n"
                     f"            aligner_edge={vertex._aligner_edge},\n"
                     "        ),\n"
