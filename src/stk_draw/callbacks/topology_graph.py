@@ -15,6 +15,7 @@ Sections:
     - Vertex colors
     - Rendering
     - stk code
+    - Clean up
 """
 
 
