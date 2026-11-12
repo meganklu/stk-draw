@@ -5,7 +5,7 @@ from mesh_states.empty import EMPTY_MESH_STATE, EMPTY_COLORED_MESH_STATE
 
 building_block_view = dash_vtk.View(
     id="building-block-view",
-    pickingModes=["click"],
+    pickingModes=["hover"],
     interactorSettings=navigate_interaction,
     background=[1, 1, 1],
     triggerResetCamera=0,

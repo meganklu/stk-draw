@@ -10,6 +10,7 @@ Sections:
     - Name
     - Type
     - Selection
+    - Hover
     - Editing
     - Vertex colors
     - Rendering
@@ -317,10 +318,11 @@ def select_graph(
                     no_update,
                     selected_vertices,
                     other,
-                    notify(
-                        f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                        "info",
-                    ),
+                    # notify(
+                    #     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    #     "info",
+                    # ),
+                    no_update,
                     type,
                 )
 
@@ -345,10 +347,11 @@ def select_graph(
             no_update,
             [vertex_id],
             other,
-            notify(
-                f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
-                "info",
-            ),
+            # notify(
+            #     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            #     "info",
+            # ),
+            no_update,
             vertex.type,
         )
     if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
@@ -373,16 +376,18 @@ def select_graph(
             (selected_edges or []) + [selected_edge]
             if multiple
             else [selected_edge],
-            notify(
-                f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
-                "info",
-            ),
+            # notify(
+            #     f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
+            #     "info",
+            # ),
+            no_update,
             other,
         )
 
     raise PreventUpdate
 
 
+# Hover
 @callback(
     Output("topology-graph-tooltip", "label"),
     Output("topology-graph-tooltip", "disabled"),
