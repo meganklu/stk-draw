@@ -57,6 +57,7 @@ def bb_stores(initial_bb_data):
                 data=initial_bb_data
             ),
             dcc.Store(id="selected-bb", data=""),
+            dcc.Store(id="random-seed", data=0),
             dcc.Store(id="rendered-bb-atomlite", data=None),
             dcc.Store(id="selected-bb-atoms", data=None),
             dcc.Store(id="selected-bb-fgs", data=None),
