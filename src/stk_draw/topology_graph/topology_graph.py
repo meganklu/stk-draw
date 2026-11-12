@@ -1,5 +1,6 @@
 from collections import abc
 
+import networkx as nx
 import numpy as np
 from stk_utils.topology_types import TOPOLOGY_TYPES
 from topology_graph.edge import Edge
