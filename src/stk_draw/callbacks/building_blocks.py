@@ -135,7 +135,7 @@ def save_on_exit(tab, stack_state, name, smiles, fgs, selected_bb, bb_data, prev
 @callback(
     Output("building-blocks", "data", allow_duplicate=True),
     Output("mol-building-blocks", "data", allow_duplicate=True),
-    Input("save-bb-tab-button", "n_clicks"),
+    Input("save-bbs-button", "n_clicks"),
     State("bb-tabs", "value"),
     State("bb-name-input", "value"),
     State("bb-smiles-input", "value"),
@@ -144,13 +144,45 @@ def save_on_exit(tab, stack_state, name, smiles, fgs, selected_bb, bb_data, prev
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def save_tab(n_clicks, tab, name, smiles, fgs, selected_bb, bb_data):
-    if tab == "view":
-        return no_update, bb_data
+def save_bbs(n_clicks, tab, name, smiles, fgs, selected_bb, bb_data):
+    # Save the current tab's edits, then save the building blocks to the molecule
     new_bb_data = apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs)
-    if new_bb_data is None:
-        raise PreventUpdate
-    return new_bb_data, no_update
+    return new_bb_data or no_update, new_bb_data or bb_data
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("selected-bb", "data", allow_duplicate=True),
+    Output("bb-name-input", "value", allow_duplicate=True),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("fg-select", "value", allow_duplicate=True),
+    Input("reset-bbs-button", "n_clicks"),
+    State("mol-building-blocks", "data"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def reset_bbs(n_clicks, mol_bb_data, selected_bb, bb_data):
+    # Discard every unsaved change (on any tab) by going back to the saved building blocks
+    mol_bb_data = mol_bb_data or []
+    mol_names = [bb["name"] for bb in mol_bb_data]
+    names = [bb["name"] for bb in bb_data]
+    selected = None
+    if selected_bb:
+        i = int(selected_bb)
+        # Indices can shift between versions, so find the selection again by name
+        if names[i] in mol_names:
+            selected = str(mol_names.index(names[i]))
+        # Unless it was renamed (its saved name is no longer used)
+        elif i < len(mol_bb_data) and mol_names[i] not in names:
+            selected = str(i)
+
+    if selected is None:
+        return mol_bb_data, None, "", "", [], None
+    bb = mol_bb_data[int(selected)]
+    fgs = bb["mol"]["functional_groups"] if bb["mol"] else []
+    return mol_bb_data, selected, bb["name"], smiles_from_dict(bb["mol"]), fgs, None
 
 
 @callback(
@@ -236,27 +268,6 @@ def delete_bb(n_clicks, selected_bb):
     return bb_patch, None
 
 
-@callback(
-    Output("building-blocks", "data", allow_duplicate=True),
-    Output("selected-bb", "data", allow_duplicate=True),
-    Input("reset-bb-tab-button", "n_clicks"),
-    State("bb-tabs", "value"),
-    State("mol-building-blocks", "data"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def reset_view_tab(n_clicks, tab, mol_bb_data, selected_bb, bb_data):
-    if tab != "view":
-        raise PreventUpdate
-    # Indices can shift between versions, so find the selection again by name
-    selected_name = bb_data[int(selected_bb)]["name"] if selected_bb else None
-    names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
-    if selected_name not in names:
-        return mol_bb_data, None  # selected building block no longer exists
-    return mol_bb_data, str(names.index(selected_name))
-
-
 # Edit building block tab
 @callback(
     Output("bb-name-input", "value", allow_duplicate=True),
@@ -322,24 +333,6 @@ clientside_callback(
     Input("jsme-editor", "smiles"),
     prevent_initial_call=True,
 )
-
-
-@callback(
-    Output("bb-name-input", "value", allow_duplicate=True),
-    Output("bb-smiles-input", "value", allow_duplicate=True),
-    Input("reset-bb-tab-button", "n_clicks"),
-    State("bb-tabs", "value"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def reset_edit_bb_tab(n_clicks, tab, selected_bb, bb_data):
-    if tab != "edit-bb":
-        raise PreventUpdate
-    if selected_bb:
-        bb = bb_data[int(selected_bb)]
-        return bb["name"], smiles_from_dict(bb["mol"])
-    return "", ""
 
 
 # Conformers

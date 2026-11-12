@@ -144,18 +144,18 @@ building_blocks_modal = dmc.ManagedModal(
     [
         bb_tabs,
         building_block_card,
-        # Reset/save act on the current tab
+        # Save/reset all building blocks to/from the molecule (mol-building-blocks)
         dmc.Group(
             [
                 dmc.Button(
                     "Reset",
-                    id="reset-bb-tab-button",
+                    id="reset-bbs-button",
                     variant="outline",
                     n_clicks=0,
                 ),
                 dmc.Button(
                     "Save",
-                    id="save-bb-tab-button",
+                    id="save-bbs-button",
                     n_clicks=0,
                 ),
             ],

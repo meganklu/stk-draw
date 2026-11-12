@@ -23,7 +23,6 @@ from dash import (
     no_update,
     Patch,
 )
-from dash.exceptions import PreventUpdate
 import stk
 from rdkit import Chem
 
@@ -103,25 +102,6 @@ def delete_fg(n_clicks, selected):
     fg_patch = Patch()
     del fg_patch[int(selected)]
     return fg_patch, None
-
-
-@callback(
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
-    Output("fg-select", "value", allow_duplicate=True),
-    Input("reset-bb-tab-button", "n_clicks"),
-    State("bb-tabs", "value"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def reset_edit_fg_tab(n_clicks, tab, selected_bb, bb_data):
-    if tab != "edit-fg":
-        raise PreventUpdate
-    if selected_bb:
-        bb_mol_data = bb_data[int(selected_bb)]["mol"]
-        if bb_mol_data:
-            return bb_mol_data["functional_groups"], None
-    return [], None
 
 
 # Atom selection
