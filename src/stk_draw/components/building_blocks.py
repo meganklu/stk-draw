@@ -126,6 +126,7 @@ building_block_card = dmc.Card(
                 id="building-block-tooltip",
                 disabled=True,
                 multiline=True,
+                offset=15,
                 boxWrapperProps={"w": "100%", "h": "100%"},
                 children=building_block_view,
             ),
