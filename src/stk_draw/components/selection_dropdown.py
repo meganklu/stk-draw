@@ -13,6 +13,13 @@ selection_dropdown = dmc.Menu(
         dmc.MenuDropdown(
             [
                 dmc.MenuItem(
+                    "Select all",
+                    id="select-all-button",
+                    n_clicks=0,
+                    rightSection=dmc.Kbd("⌘ + A"),
+                ),
+                dmc.MenuDivider(),
+                dmc.MenuItem(
                     "Enable select multiple",
                     id="enable-select-multiple-button",
                     n_clicks=0,
@@ -34,5 +41,6 @@ selection_dropdown = dmc.Menu(
                 ),
             ],
         ),
-    ]
+    ],
+    keepMounted=True,
 )

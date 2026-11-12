@@ -12,3 +12,10 @@ hotkeys('*', {keyup: true}, function (event, handler) {
 hotkeys('backspace,delete', function (event, handler) {
     document.getElementById('delete-button').click();
 });
+
+// Select all vertices/edges
+hotkeys('ctrl+a, cmd+a', function (event, handler){
+    event.preventDefault();
+    event.stopPropagation();
+    document.getElementById("select-all-button").click();
+});

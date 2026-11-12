@@ -387,6 +387,19 @@ def select_graph(
 
 
 @callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Input("select-all-button", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def select_all(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    vertex_ids, _, _, _ = graph.get_vertex_info()
+    edges, _ = graph.get_edge_info()
+    return vertex_ids, edges
+
+@callback(
     Output("select-multiple", "data", allow_duplicate=True),
     Input("enable-select-multiple-button", "n_clicks"),
     prevent_initial_call=True,
