@@ -46,6 +46,14 @@ class Vertex:
         """
         return self._type
 
+    @property
+    def use_neighbor_alignment(self) -> bool:
+        return self._use_neighbor_alignment
+
+    @property
+    def aligner_edge(self) -> int:
+        return self._aligner_edge
+
     @id.setter
     def id(self, id: int):
         """
@@ -66,6 +74,14 @@ class Vertex:
         Modify the vertex to a certain position.
         """
         self._type = type
+
+    @use_neighbor_alignment.setter
+    def use_neighbor_alignment(self, use_neighbor_alignment: bool):
+        self._use_neighbor_alignment = use_neighbor_alignment
+
+    @aligner_edge.setter
+    def aligner_edge(self, aligner_edge: int):
+        self._aligner_edge = aligner_edge
 
     def to_dict(self) -> dict:
         """
@@ -88,6 +104,6 @@ class Vertex:
             data["id"],
             data["position"],
             data["type"],
-            # data["use_neighbor_alignment"],
-            # data["aligner_edge"],
+            data.get("use_neighbor_alignment", False),
+            data.get("aligner_edge", 0),
         )

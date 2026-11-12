@@ -204,11 +204,6 @@ mol_menu = dmc.Group(
             id="optimize-tooltip",
             label="Build molecule to optimize",
         ),
-        dmc.Button(
-            "Push optimization to topology graph",
-            id="push-to-graph-button",
-            n_clicks=0,
-        ),
     ],
     gap="sm",
     className="menu-row",
