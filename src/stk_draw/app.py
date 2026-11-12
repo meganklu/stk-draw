@@ -6,24 +6,26 @@ App
 Plotly Dash app set up, layout, callback imports, and initialization.
 """
 
-import dash
-from dash import Dash, html
-import dash_mantine_components as dmc
-
-from stk_utils.stk_dict import mol_to_dict
-from components.stores import graph_stores, mol_stores, view_stores, bb_stores
-from components.name_row import name_row
-from components.menu import view_menu
-from components.cards import bb_menu_card, topology_graph_card, stk_molecule_card
-from settings.config import initial_tube_radius, initial_sphere_radius
-import callbacks.topology_graph  # noqa: F401
-import callbacks.stk_molecule  # noqa: F401
-import callbacks.view  # noqa: F401
 import callbacks.building_blocks  # noqa: F401
 import callbacks.functional_groups  # noqa: F401
+import callbacks.stk_molecule  # noqa: F401
+import callbacks.topology_graph  # noqa: F401
+import callbacks.view  # noqa: F401
+import dash
+import dash_mantine_components as dmc
 import stk
-import json
-import pathlib
+from components.cards import (
+    bb_menu_card,
+    stk_molecule_card,
+    topology_graph_card,
+)
+from components.menu import view_menu
+from components.name_row import name_row
+from components.stores import bb_stores, graph_stores, mol_stores, view_stores
+from dash import Dash, html
+from settings.config import initial_sphere_radius, initial_tube_radius
+from stk_utils.stk_dict import mol_to_dict
+from topology_graph.topology_graph import TopologyGraph
 
 scripts = [
     "https://unpkg.com/hotkeys-js@4.1.2/dist/hotkeys-js.min.js",
@@ -40,9 +42,10 @@ dmc.pre_render_color_scheme()
 server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
-json_file = pathlib.Path(__file__).parent / "3p6_triangle.json"
-with json_file.open("r") as f:
-    initial_graph_data = json.load(f)
+initial_graph = TopologyGraph.from_stk_code(
+    "3plus6", "cage", stk.cage.ThreePlusSix
+)
+initial_graph_data = initial_graph.to_dict()
 
 # Building block initialization
 bb1 = stk.BuildingBlock(
@@ -64,7 +67,7 @@ bb2 = stk.BuildingBlock(
 
 initial_bb_data = [
     {"name": "bb1", "mol": mol_to_dict(bb1), "vertices": None},
-    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": None}
+    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": None},
 ]
 
 
