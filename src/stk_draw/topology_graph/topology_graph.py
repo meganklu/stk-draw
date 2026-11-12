@@ -527,3 +527,29 @@ class TopologyGraph:
             string = "This is not implemented yet, sorry!"
 
         return string
+
+    def clean_up_layout(self, seed: int = 10, scale: float = 1) -> None:
+        """Change vertex positions with networkx layout."""
+
+        nx_graph = nx.MultiGraph()
+
+        for vertex in self._vertices:
+            nx_graph.add_node(vertex)
+
+        vertex_map = []
+        for vertex_ids, num_connection in zip(
+            *self.get_edge_info(),
+            strict=True,
+        ):
+            for i in range(num_connection):
+                vertex_map.append((vertex_ids[0], vertex_ids[1]))
+
+        nx_graph.add_edges_from(vertex_map)
+
+        nxpos = nx.spring_layout(nx_graph, dim=3, seed=seed)
+        nxpos = {
+            nidx: np.array(nxpos[nidx]) * float(scale)
+            for nidx in nx_graph.nodes
+        }
+
+        self.set_vertex_positions(list(nxpos.keys()), list(nxpos.values()))
