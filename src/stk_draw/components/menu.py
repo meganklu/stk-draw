@@ -86,40 +86,8 @@ view_menu = html.Div(
 stk_code_modal = dmc.Modal(
     [
         dmc.CodeHighlight(
-            code="""
-import numpy as np
-
-from stk._internal.topology_graphs.cage.cage import Cage
-from stk._internal.topology_graphs.cage.vertices import (
-    LinearVertex,
-    NonLinearVertex,
-)
-from stk._internal.topology_graphs.edge import Edge
-
-class TwoPlusFour(Cage):
-    _vertex_prototypes = (
-        NonLinearVertex(0, np.array([0, 0, -1])),
-        NonLinearVertex(1, np.array([0, 0, 1])),
-        LinearVertex(2, np.array([2, 0, 0]), False),
-        LinearVertex(3, np.array([-2, 0, 0]), False),
-        LinearVertex(4, np.array([0, 2, 0]), False),
-        LinearVertex(5, np.array([0, -2, 0]), False),
-    )
-
-    _edge_prototypes = (
-        Edge(0, _vertex_prototypes[2], _vertex_prototypes[0]),
-        Edge(1, _vertex_prototypes[2], _vertex_prototypes[1]),
-        Edge(2, _vertex_prototypes[3], _vertex_prototypes[0]),
-        Edge(3, _vertex_prototypes[3], _vertex_prototypes[1]),
-        Edge(4, _vertex_prototypes[4], _vertex_prototypes[0]),
-        Edge(5, _vertex_prototypes[4], _vertex_prototypes[1]),
-        Edge(6, _vertex_prototypes[5], _vertex_prototypes[0]),
-        Edge(7, _vertex_prototypes[5], _vertex_prototypes[1]),
-    )
-
-    _num_windows = 4
-    _num_window_types = 1
-            """,
+            code="",
+            id="stk-code-highlight",
             language="python",
             defaultExpanded=False,
             maxCollapsedHeight=500,
