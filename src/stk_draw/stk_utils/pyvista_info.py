@@ -6,7 +6,7 @@ from settings.atom_colors import get_atom_color
 
 
 def _extract_mol_info(
-    mol: stk.Molecule, color_mode_switch: bool = True
+    mol: stk.Molecule, color_mode: str = "light"
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, colors, and number of lines for a molecule.
@@ -20,7 +20,7 @@ def _extract_mol_info(
     atom_positions = clone.get_position_matrix()
 
     atom_colors = [
-        get_atom_color(atom.get_atomic_number(), color_mode_switch)
+        get_atom_color(atom.get_atomic_number(), color_mode)
         for atom in clone.get_atoms()
     ]
 
@@ -81,7 +81,7 @@ def _offset_direction(
 
 
 def get_pyvista_atom_info(
-    mol: stk.Molecule, color_mode_switch: bool = True
+    mol: stk.Molecule, color_mode: str = "light"
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Get points and colors for a PyVista PolyData object.
@@ -89,7 +89,7 @@ def get_pyvista_atom_info(
     Returns:
         A tuple of arrays for the atom positions (points) and colors.
     """
-    points, _, colors, _ = _extract_mol_info(mol, color_mode_switch)
+    points, _, colors, _ = _extract_mol_info(mol, color_mode)
     return points, colors
 
 
@@ -97,7 +97,7 @@ def get_pyvista_bond_info(
     mol: stk.Molecule,
     sphere_radius: float,
     tube_radius: float,
-    color_mode_switch: bool = True,
+    color_mode: str = "light",
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, and colors for bonds split at their midpoints.
@@ -110,7 +110,7 @@ def get_pyvista_bond_info(
         colors: (4 * n_lines, 3) uint8 RGB per point
     """
     positions, bonds, atom_colors, n_lines = _extract_mol_info(
-        mol, color_mode_switch
+        mol, color_mode
     )
     bond_atom1 = bonds[:, 0]
     bond_atom2 = bonds[:, 1]

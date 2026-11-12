@@ -12,14 +12,11 @@ name_row = dmc.Group(
             debounce=True,  # save on enter or blur
             style={"flex": 1},
         ),
-        dmc.Switch(
-            id="color-mode-switch",
-            checked=True,
-            persistence=True,
-            withThumbIndicator=False,
-            offLabel=DashIconify(icon="radix-icons:moon", width=20),
-            onLabel=DashIconify(icon="radix-icons:sun", width=20),
-            size="lg",
+        dmc.ColorSchemeToggle(
+            lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun"), label="Switch to dark mode"),
+            darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon"), label="Switch to light mode"),
+            id="color-mode-toggle",
+            size="xl",
         ),
     ],
     justify="space-between",

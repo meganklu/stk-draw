@@ -110,22 +110,22 @@ LIGHT_ATOM_COLOR_SCHEME = _make_scheme(LIGHT_BACKGROUND, LIGHT_OVERRIDES)
 DARK_ATOM_COLOR_SCHEME = _make_scheme(DARK_BACKGROUND, DARK_OVERRIDES)
 
 
-def get_atom_color_scheme(color_mode_switch: bool) -> dict[int, tuple[int, int, int]]:
+def get_atom_color_scheme(color_mode: str) -> dict[int, tuple[int, int, int]]:
     """Atom color scheme for light mode (switch on) or dark mode (switch off)."""
-    return LIGHT_ATOM_COLOR_SCHEME if color_mode_switch else DARK_ATOM_COLOR_SCHEME
+    return LIGHT_ATOM_COLOR_SCHEME if color_mode == "light" else DARK_ATOM_COLOR_SCHEME
 
 
-def get_atom_color(atomic_number: int, color_mode_switch: bool) -> tuple[int, int, int]:
+def get_atom_color(atomic_number: int, color_mode: str) -> tuple[int, int, int]:
     """RGB 0-255 color of an element, falling back to the -1 entry."""
-    scheme = get_atom_color_scheme(color_mode_switch)
+    scheme = get_atom_color_scheme(color_mode)
     return scheme.get(atomic_number, scheme[-1])
 
 
 def get_rdkit_atom_palette(
-    color_mode_switch: bool,
+    color_mode: str,
 ) -> dict[int, tuple[float, float, float]]:
     """Atom color scheme as RGB 0-1 floats for MolDrawOptions.setAtomPalette."""
     return {
         atomic_number: tuple(c / 255 for c in rgb)
-        for atomic_number, rgb in get_atom_color_scheme(color_mode_switch).items()
+        for atomic_number, rgb in get_atom_color_scheme(color_mode).items()
     }

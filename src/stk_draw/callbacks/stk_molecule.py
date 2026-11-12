@@ -377,17 +377,17 @@ def hover_mol(info, mol_data):
     Input("mol", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
-    Input("color-mode-switch", "checked"),
+    Input("color-mode-toggle", "computedColorScheme"),
     Input("stk-molecule-view-settled", "data"),
 )
-def render_mol(mol_data, tube_radius, sphere_radius, color_mode_switch, vtk_settled):
+def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
     # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
+    reset = no_update if ctx.triggered_id == "color-mode-toggle" else time.time()
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
-            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3, color_mode_switch),
-            atoms_mesh_state(mol, sphere_radius * 3, color_mode_switch),
+            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3, color_mode),
+            atoms_mesh_state(mol, sphere_radius * 3, color_mode),
             reset,
             False,
         )

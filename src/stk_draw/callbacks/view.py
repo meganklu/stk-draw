@@ -207,12 +207,6 @@ def export_graphics_message(export_data):
 
 
 # Color mode
-clientside_callback(
-    ClientsideFunction(namespace="color", function_name="change_color_mode"),
-    Input("color-mode-switch", "checked"),
-)
-
-
 @callback(
     Output("topology-graph-view", "background"),
     Output("stk-molecule-view", "background"),
@@ -220,10 +214,10 @@ clientside_callback(
     Output("topology-graph-view", "triggerRender"),
     Output("stk-molecule-view", "triggerRender"),
     Output("building-block-view", "triggerRender"),
-    Input("color-mode-switch", "checked"),
+    Input("color-mode-toggle", "computedColorScheme"),
 )
-def change_view_color_mode(switch):
-    background = LIGHT_BACKGROUND if switch else DARK_BACKGROUND
+def change_view_color_mode(color_mode):
+    background = LIGHT_BACKGROUND if color_mode == "light" else DARK_BACKGROUND
     color = [c / 255 for c in background]
     # Force render to change background color
     render = time.time()

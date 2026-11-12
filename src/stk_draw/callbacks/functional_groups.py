@@ -272,13 +272,13 @@ def set_factory_atom_options(fg_string):
 @callback(
     Output("fg-factory-image", "src"),
     Input("fg-string-input", "value"),
-    Input("color-mode-switch", "checked"),
+    Input("color-mode-toggle", "computedColorScheme"),
 )
-def draw_smarts(fg_string, color_mode_switch):
+def draw_smarts(fg_string, color_mode):
     if fg_string:
         fg_rdkit = Chem.MolFromSmarts(fg_string)
         if fg_rdkit:
-            return draw_png(fg_rdkit, 300, 300, color_mode_switch)
+            return draw_png(fg_rdkit, 300, 300, color_mode)
     return ""
 
 
@@ -390,10 +390,10 @@ def set_single_atom_fg_select(bb_data, selected_bb):
     Output("single-atom-fg-image", "src"),
     Input("selected-bb", "data"),
     Input("building-blocks", "data"),
-    Input("color-mode-switch", "checked"),
+    Input("color-mode-toggle", "computedColorScheme"),
     Input("single-atom-fg-select", "value"),
 )
-def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
+def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
@@ -401,7 +401,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode_switch, selected_atom):
                 rdkit_mol_from_dict(bb_mol_data),
                 1000,
                 600,
-                color_mode_switch,
+                color_mode,
                 add_atom_indices=True,
                 highlight_atoms=[int(selected_atom)] if selected_atom else None,
             )

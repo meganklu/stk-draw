@@ -17,22 +17,22 @@ def draw_png(
     rdkit_mol,
     width,
     height,
-    color_mode_switch,
+    color_mode,
     add_atom_indices=False,
     highlight_atoms=None,
 ):
     """Draw a 2D image of an RDKit molecule as a base64 PNG data URI.
 
     The image has a transparent background and uses the atom palette for the
-    current color mode (light if color_mode_switch is checked, else dark).
+    current color mode.
     """
     AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
     drawer = Draw.MolDraw2DCairo(width, height)
     opts = drawer.drawOptions()
-    if not color_mode_switch:
+    if color_mode == "dark":
         Draw.SetDarkMode(opts)
     # After SetDarkMode, which replaces the palette
-    opts.setAtomPalette(get_rdkit_atom_palette(color_mode_switch))
+    opts.setAtomPalette(get_rdkit_atom_palette(color_mode))
     opts.clearBackground = False  # transparent background
     opts.addAtomIndices = add_atom_indices  # label with atom ids
     if highlight_atoms:
