@@ -272,11 +272,9 @@ clientside_callback(
     Output("topology-graph-view", "background"),
     Output("stk-molecule-view", "background"),
     Output("building-block-view", "background"),
-    Output("functional-group-view", "background"),
     Output("topology-graph-view", "triggerRender"),
     Output("stk-molecule-view", "triggerRender"),
     Output("building-block-view", "triggerRender"),
-    Output("functional-group-view", "triggerRender"),
     Input("color-mode-switch", "checked"),
 )
 def change_view_color_mode(switch):
@@ -284,4 +282,4 @@ def change_view_color_mode(switch):
     color = [c / 255 for c in background]
     # Force render to change background color
     render = time.time()
-    return color, color, color, color, render, render, render, render
+    return color, color, color, render, render, render

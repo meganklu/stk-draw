@@ -6,7 +6,7 @@ Functional Groups Callbacks
 Callbacks for editing and rendering the functional groups of building blocks.
 
 Sections:
-    - Edit functional groups modal
+    - Edit functional groups tab
     - Atom selection
     - Functional group factory modal
     - Single atom functional group modal
@@ -24,18 +24,12 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-import time
 import stk
 from rdkit import Chem
 
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
-from mesh_states.stk_molecule import (
-    atoms_mesh_state,
-    bonds_mesh_state,
-)
 from mesh_states.selection import highlight_spheres_mesh_state
-from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from utils.rdkit_drawing import draw_png
 
 
@@ -46,16 +40,7 @@ def fg_options(fgs):
     return []
 
 
-# Edit functional groups modal
-@callback(
-    Output("bb-modal-stack", "open", allow_duplicate=True),
-    Input("edit-fgs-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def open_edit_fg_modal(n_clicks):
-    return "edit-fg-modal"
-
-
+# Edit functional groups tab
 @callback(
     Output("selected-bb-fgs", "data", allow_duplicate=True),
     Input("building-blocks", "data"),
@@ -123,12 +108,15 @@ def delete_fg(n_clicks, selected):
 @callback(
     Output("selected-bb-fgs", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
-    Input("reset-edit-fg-button", "n_clicks"),
+    Input("reset-bb-tab-button", "n_clicks"),
+    State("bb-tabs", "value"),
     State("selected-bb", "data"),
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def reset_edit_fg_modal(n_clicks, selected_bb, bb_data):
+def reset_edit_fg_tab(n_clicks, tab, selected_bb, bb_data):
+    if tab != "edit-fg":
+        raise PreventUpdate
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
@@ -136,34 +124,15 @@ def reset_edit_fg_modal(n_clicks, selected_bb, bb_data):
     return [], None
 
 
-@callback(
-    Output("building-blocks", "data", allow_duplicate=True),
-    Input("save-edit-fg-button", "n_clicks"),
-    State("selected-bb-fgs", "data"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def save_fgs(n_clicks, fgs, selected_bb, bb_data):
-    if not selected_bb:
-        raise PreventUpdate
-    i = int(selected_bb)
-    if not bb_data[i]["mol"]:
-        raise PreventUpdate  # no molecule to store functional groups on
-
-    bb_patch = Patch()
-    bb_patch[i]["mol"]["functional_groups"] = fgs or []
-    return bb_patch
-
-
 # Atom selection
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
     Input("selected-bb", "data"),
     Input("fg-select", "value"),
+    Input("bb-tabs", "value"),
     prevent_initial_call=True,
 )
-def reset_selected_atoms(selected_bb, selected_fg):
+def reset_selected_atoms(selected_bb, selected_fg, tab):
     return None
 
 
@@ -521,41 +490,17 @@ def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
 
 # Rendering
 @callback(
-    Output("fg-bonds-mesh", "state"),
-    Output("fg-atoms-mesh", "state"),
-    Output("functional-group-view", "triggerResetCamera"),
-    Input("selected-bb", "data"),
-    Input("tube-radius", "data"),
-    Input("sphere-radius", "data"),
-    Input("building-blocks", "data"),
-    Input("color-mode-switch", "checked"),
-    Input("functional-group-view-settled", "data"),
-)
-def render_fg_bb(selected_bb, tube_radius, sphere_radius, bb_data, color_mode_switch, vtk_settled):
-    # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-switch" else time.time()
-    if selected_bb:
-        bb_mol_data = bb_data[int(selected_bb)]["mol"]
-        if bb_mol_data:
-            bb = mol_from_dict(bb_mol_data)
-            return (
-                bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode_switch),
-                atoms_mesh_state(bb, sphere_radius * 3, color_mode_switch),
-                reset,
-            )
-    return EMPTY_COLORED_MESH_STATE, EMPTY_COLORED_MESH_STATE, reset
-
-
-@callback(
-    Output("fg-highlight-atom-mesh", "state"),
-    Output("fg-highlight-atom-rep", "actor"),
+    Output("bb-highlight-atom-mesh", "state"),
+    Output("bb-highlight-atom-rep", "actor"),
     Input("selected-bb-atoms", "data"),
     Input("sphere-radius", "data"),
     Input("selected-bb", "data"),
     Input("building-blocks", "data"),
+    Input("bb-tabs", "value"),
 )
-def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data):
-    if "selected-bb.data" in ctx.triggered_prop_ids:
+def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data, tab):
+    # Only highlight on the edit functional groups tab (the view is shared)
+    if "selected-bb.data" in ctx.triggered_prop_ids or tab != "edit-fg":
         return no_update, {"visibility": False}
     if selected_atoms and selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
@@ -570,14 +515,3 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
                 {"visibility": True},
             )
     return no_update, {"visibility": False}
-
-
-@callback(
-     Output("functional-group-card", "data-status"),
-     Input("fg-bonds-mesh", "state"),
-     Input("fg-atoms-mesh", "state"),
-)
-def set_fg_bb_card_color(bonds_mesh_state, atoms_mesh_state):
-    if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:
-        return "danger"
-    return "primary"

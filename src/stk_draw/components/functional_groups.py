@@ -3,7 +3,6 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.tooltip import with_tooltip
-from views.functional_groups import functional_group_view
 from stk_utils.functional_group_factories import fg_factory_options
 
 
@@ -224,90 +223,54 @@ select_fg_dropdown = dmc.Menu(
 )
 
 
-edit_fg_modal = dmc.ManagedModal(
-    [
-        html.Div(
+edit_fg_panel = html.Div(
+    children=[
+        dmc.Group(
             children=[
-                dmc.Group(
-                    children=[
-                        dmc.Select(
-                            id="fg-select",
-                            className="menu-select",
-                            data=[],
-                            placeholder="Select functional group",
-                            clearable=True,
-                        ),
-                        add_fg_dropdown,
-                        with_tooltip(
-                            dmc.Button(
-                                "Delete functional group",
-                                id="delete-fg-button",
-                                n_clicks=0,
-                            ),
-                            id="delete-fg-tooltip",
-                            label="Select functional group to delete",
-                        ),
-                    ],
-                    gap="sm",
-                    justify="center",
-                    mb="xs",
-                    className="menu-row",
+                dmc.Select(
+                    id="fg-select",
+                    className="menu-select",
+                    data=[],
+                    placeholder="Select functional group",
+                    clearable=True,
                 ),
-                dmc.Group(
-                    children=[
-                        with_tooltip(
-                            select_fg_dropdown,
-                            id="select-fg-tooltip",
-                            label="Select functional group to select atoms",
-                        ),
-                        with_tooltip(
-                            dmc.Button(
-                                "Edit functional group",
-                                id="edit-fg-button",
-                                n_clicks=0,
-                            ),
-                            id="edit-fg-tooltip",
-                            label="Select a functional group to edit",
-                        ),
-                    ],
-                    gap="sm",
-                    justify="center",
-                    mb="xs",
-                    className="menu-row",
-                ),
-                dmc.Card(
-                    dmc.CardSection(
-                        functional_group_view,
-                        p="md",
-                        style={"flex": 1, "minHeight": 0},
+                add_fg_dropdown,
+                with_tooltip(
+                    dmc.Button(
+                        "Delete functional group",
+                        id="delete-fg-button",
+                        n_clicks=0,
                     ),
-                    id="functional-group-card",
-                    withBorder=True,
-                    padding=0,
-                    h="60vh",
+                    id="delete-fg-tooltip",
+                    label="Select functional group to delete",
                 ),
             ],
+            gap="sm",
+            justify="center",
+            mb="xs",
+            className="menu-row",
         ),
         dmc.Group(
-            [
-                dmc.Button(
-                    "Reset",
-                    id="reset-edit-fg-button",
-                    variant="outline",
-                    n_clicks=0,
+            children=[
+                with_tooltip(
+                    select_fg_dropdown,
+                    id="select-fg-tooltip",
+                    label="Select functional group to select atoms",
                 ),
-                dmc.Button(
-                    "Save",
-                    id="save-edit-fg-button",
-                    n_clicks=0,
+                with_tooltip(
+                    dmc.Button(
+                        "Edit functional group",
+                        id="edit-fg-button",
+                        n_clicks=0,
+                    ),
+                    id="edit-fg-tooltip",
+                    label="Select a functional group to edit",
                 ),
             ],
-            className="modal-footer",
-            justify="space-between",
+            gap="sm",
+            justify="center",
+            mb="xs",
+            className="menu-row",
         ),
     ],
-    id="edit-fg-modal",
-    title="Edit functional groups",
-    size=1140,
-    centered=True,
 )

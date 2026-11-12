@@ -29,7 +29,7 @@
     // dash_vtk drops mesh updates that arrive while its lazy components are
     // still mounting, which leaves a new view blank. Each mount adds actors, so
     // once a view's count stops changing, ask for its meshes again. The modal
-    // views mount each time their modal opens, so each view is tracked by itself.
+    // view mounts each time its modal opens, so each view is tracked by itself.
     const QUIET_MS = 1000;
     const WATCH_MS = 20000;
     const POLL_MS = 100;
@@ -37,7 +37,6 @@
         "topology-graph-view",
         "stk-molecule-view",
         "building-block-view",
-        "functional-group-view",
     ];
     const watched = new Map();
 

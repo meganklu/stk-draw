@@ -5,8 +5,8 @@ from dash_iconify import DashIconify
 from stk_utils.topology_types import topology_type_options
 from components.file_dropdown import file_dropdown, file_downloads
 from components.view_dropdown import view_dropdown, vertex_colors_modal
-from components.building_blocks import building_blocks_modal, edit_bb_modal
-from components.functional_groups import edit_fg_modal, add_fg_factory_modal, add_single_atom_fg_modal
+from components.building_blocks import building_blocks_modal
+from components.functional_groups import add_fg_factory_modal, add_single_atom_fg_modal
 from components.tooltip import with_tooltip
 
 interaction_mode_control = dmc.SegmentedControl(
@@ -193,8 +193,6 @@ graph_menu = dmc.Group(
 bb_modal_stack = dmc.ModalStack(
     [
         building_blocks_modal,
-        edit_bb_modal,
-        edit_fg_modal,
         add_fg_factory_modal,
         add_single_atom_fg_modal,
     ],

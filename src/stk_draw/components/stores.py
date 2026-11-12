@@ -41,9 +41,8 @@ def view_stores(initial_tube_radius, initial_sphere_radius):
             dcc.Store(id="topology-graph-view-settled"),
             dcc.Store(id="stk-molecule-view-settled"),
             dcc.Store(id="building-block-view-settled"),
-            dcc.Store(id="functional-group-view-settled"),
-            # Last seen modal-stack state (determine which modal just closed)
-            dcc.Store(id="bb-modal-stack-previous-state"),
+            # Last seen building blocks modal tab/open state (determine which tab was just left)
+            dcc.Store(id="bb-modal-previous-state"),
         ]
     )
 

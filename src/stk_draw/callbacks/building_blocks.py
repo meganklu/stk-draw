@@ -6,10 +6,10 @@ Building Blocks Callbacks
 Callbacks for editing and rendering the building blocks.
 
 Sections:
-    - Modals
+    - Modal and tabs
     - Selection
-    - Building blocks modal
-    - Edit building block modal
+    - View tab
+    - Edit building block tab
     - Conformers
     - Buttons
     - Rendering
@@ -18,6 +18,7 @@ Sections:
 
 from dash import (
     callback,
+    clientside_callback,
     ctx,
     Input,
     Output,
@@ -48,50 +49,110 @@ from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from utils.rdkit_drawing import draw_png
 
 
-# Modals
+def apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs):
+    """
+    Return `bb_data` with the pending edits of `tab` applied, or None if there
+    are no (valid) edits to apply.
+    """
+    if tab not in ("edit-bb", "edit-fg") or not selected_bb:
+        return None
+    i = int(selected_bb)
+    bb = bb_data[i]
+    if tab == "edit-bb":
+        if not name:
+            return None
+        names = [b["name"] for b in bb_data]
+        name_changed = name != names[i]
+        if name_changed and name in names:
+            return None  # names must be unique TODO: add warning about this
+        mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb["mol"]))
+        if not name_changed and not mol_changed:
+            return None
+        new_bb = dict(bb)
+        if name_changed:
+            new_bb["name"] = name
+        if mol_changed:
+            new_bb["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
+    else:
+        if not bb["mol"]:
+            return None  # no molecule to store functional groups on
+        fgs = fgs or []
+        if fgs == bb["mol"]["functional_groups"]:
+            return None
+        new_bb = {**bb, "mol": {**bb["mol"], "functional_groups": fgs}}
+    new_bb_data = list(bb_data)
+    new_bb_data[i] = new_bb
+    return new_bb_data
+
+
+# Modal and tabs
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
+    Output("bb-tabs", "value", allow_duplicate=True),
     Input("edit-bbs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_bbs_modal(n_clicks):
-    return "building-blocks-modal"
+    return "building-blocks-modal", "view"
 
 
 @callback(
-    Output("bb-modal-stack", "open", allow_duplicate=True),
-    Input("edit-bb-button", "n_clicks"),
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("mol-building-blocks", "data", allow_duplicate=True),
+    Output("bb-modal-previous-state", "data"),
+    Input("bb-tabs", "value"),
+    Input("bb-modal-stack", "state"),
+    State("bb-name-input", "value"),
+    State("bb-smiles-input", "value"),
+    State("selected-bb-fgs", "data"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    State("bb-modal-previous-state", "data"),
     prevent_initial_call=True,
 )
-def open_edit_bb_modal(n_clicks):
-    return "edit-bb-modal"
+def save_on_exit(tab, stack_state, name, smiles, fgs, selected_bb, bb_data, previous):
+    is_open = bool((stack_state or {}).get("building-blocks-modal", False))
+    current = {"tab": tab, "open": is_open}
+    if previous is None:
+        # On page load save the building blocks to build the molecule
+        return no_update, bb_data, current
+
+    closed = previous["open"] and not is_open
+    left_tab = previous["open"] and (closed or tab != previous["tab"])
+    # Save the edits of the tab that was just left
+    new_bb_data = apply_tab_edits(previous["tab"], bb_data, selected_bb, name, smiles, fgs) if left_tab else None
+    # Closing the modal saves the building blocks to the molecule
+    mol_bb_data = (new_bb_data or bb_data) if closed else no_update
+    return new_bb_data or no_update, mol_bb_data, current
 
 
 @callback(
-    Output("save-building-blocks-button", "n_clicks"),
-    Output("save-edit-bb-button", "n_clicks"),
-    Output("save-edit-fg-button", "n_clicks"),
-    Output("bb-modal-stack-previous-state", "data"),
-    Input("bb-modal-stack", "state"),
-    State("save-building-blocks-button", "n_clicks"),
-    State("save-edit-bb-button", "n_clicks"),
-    State("save-edit-fg-button", "n_clicks"),
-    State("bb-modal-stack-previous-state", "data"),
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("mol-building-blocks", "data", allow_duplicate=True),
+    Input("save-bb-tab-button", "n_clicks"),
+    State("bb-tabs", "value"),
+    State("bb-name-input", "value"),
+    State("bb-smiles-input", "value"),
+    State("selected-bb-fgs", "data"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
 )
-def save_modals_on_exit(state, bbs_n_clicks, edit_bb_n_clicks, edit_fg_n_clicks, previous):
-    state = state or {}
+def save_tab(n_clicks, tab, name, smiles, fgs, selected_bb, bb_data):
+    if tab == "view":
+        return no_update, bb_data
+    new_bb_data = apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs)
+    if new_bb_data is None:
+        raise PreventUpdate
+    return new_bb_data, no_update
 
-    def save_on_exit(modal, n_clicks):
-        # On page load (no previous state) save every modal to build the molecule
-        was_open = previous is None or previous.get(modal, False)
-        return n_clicks + 1 if was_open and not state.get(modal, False) else no_update
 
-    return (
-        save_on_exit("building-blocks-modal", bbs_n_clicks),
-        save_on_exit("edit-bb-modal", edit_bb_n_clicks),
-        save_on_exit("edit-fg-modal", edit_fg_n_clicks),
-        state,
-    )
+@callback(
+    Output("building-block-card", "style"),
+    Input("bb-tabs", "value"),
+)
+def show_bb_view(tab):
+    return {"display": "none"} if tab == "edit-bb" else {}
 
 
 # Selection
@@ -124,11 +185,11 @@ def sync_bb_select(selected, modal_selected, menu_selected):
     return selected, selected, selected
 
 
-# Building blocks modal
+# View tab
 @callback(
    Output("building-blocks", "data", allow_duplicate=True),
    Output("selected-bb", "data", allow_duplicate=True),
-   Output("bb-modal-stack", "open", allow_duplicate=True),
+   Output("bb-tabs", "value", allow_duplicate=True),
    Input("add-bb-button", "n_clicks"),
    State("building-blocks", "data"),
    prevent_initial_call=True,
@@ -142,7 +203,7 @@ def add_new_bb(n_clicks, bb_data):
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
-    return bb_patch, str(len(bb_data)), "edit-bb-modal"
+    return bb_patch, str(len(bb_data)), "edit-bb"
 
 
 @callback(
@@ -172,13 +233,16 @@ def delete_bb(n_clicks, selected_bb):
 @callback(
     Output("building-blocks", "data", allow_duplicate=True),
     Output("selected-bb", "data", allow_duplicate=True),
-    Input("reset-building-blocks-button", "n_clicks"),
+    Input("reset-bb-tab-button", "n_clicks"),
+    State("bb-tabs", "value"),
     State("mol-building-blocks", "data"),
     State("selected-bb", "data"),
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb, bb_data):
+def reset_view_tab(n_clicks, tab, mol_bb_data, selected_bb, bb_data):
+    if tab != "view":
+        raise PreventUpdate
     # Indices can shift between versions, so find the selection again by name
     selected_name = bb_data[int(selected_bb)]["name"] if selected_bb else None
     names = [bb["name"] for bb in mol_bb_data] if mol_bb_data else []
@@ -187,17 +251,7 @@ def reset_bbs_modal(n_clicks, mol_bb_data, selected_bb, bb_data):
     return mol_bb_data, str(names.index(selected_name))
 
 
-@callback(
-    Output("mol-building-blocks", "data"),
-    Input("save-building-blocks-button", "n_clicks"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def save_bbs(n_clicks, bb_data):
-    return bb_data
-
-
-# Edit building block modal
+# Edit building block tab
 @callback(
     Output("bb-name-input", "value", allow_duplicate=True),
     Input("selected-bb", "data"),
@@ -236,48 +290,50 @@ def sync_smiles(input, editor):
     return smiles, smiles, smiles
 
 
+clientside_callback(
+    """
+    function(tab) {
+        if (tab === "edit-bb") {
+            // Wait for the panel to be shown before measuring
+            requestAnimationFrame(() => window.stk_draw.resizeJsme("jsme-editor"));
+        }
+    }
+    """,
+    Input("bb-tabs", "value"),
+    prevent_initial_call=True,
+)
+
+
+clientside_callback(
+    """
+    function(smiles) {
+        if (!smiles) {
+            // Wait for dash_bio.Jsme to receive the new SMILES
+            requestAnimationFrame(() => window.stk_draw.clearJsmeIfEmpty("jsme-editor"));
+        }
+    }
+    """,
+    Input("jsme-editor", "smiles"),
+    prevent_initial_call=True,
+)
+
+
 @callback(
     Output("bb-name-input", "value", allow_duplicate=True),
     Output("bb-smiles-input", "value", allow_duplicate=True),
-    Input("reset-edit-bb-button", "n_clicks"),
+    Input("reset-bb-tab-button", "n_clicks"),
+    State("bb-tabs", "value"),
     State("selected-bb", "data"),
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def reset_edit_bb_modal(n_clicks, selected_bb, bb_data):
+def reset_edit_bb_tab(n_clicks, tab, selected_bb, bb_data):
+    if tab != "edit-bb":
+        raise PreventUpdate
     if selected_bb:
         bb = bb_data[int(selected_bb)]
         return bb["name"], smiles_from_dict(bb["mol"])
     return "", ""
-
-
-@callback(
-    Output("building-blocks", "data", allow_duplicate=True),
-    Input("save-edit-bb-button", "n_clicks"),
-    State("bb-name-input", "value"),
-    State("bb-smiles-input", "value"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def change_bb(n_clicks, name, smiles, selected_bb, bb_data):
-    if not name or not selected_bb:
-        raise PreventUpdate
-    i = int(selected_bb)
-    names = [bb["name"] for bb in bb_data]
-    name_changed = name != names[i]
-    if name_changed and name in names:
-        raise PreventUpdate  # names must be unique TODO: add warning about this
-    # Only update if change is made to the name/building block
-    mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb_data[i]["mol"]))
-    if not name_changed and not mol_changed:
-        raise PreventUpdate
-    bb_patch = Patch()
-    if name_changed:
-        bb_patch[i]["name"] = name
-    if mol_changed:
-        bb_patch[i]["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
-    return bb_patch
 
 
 # Conformers
@@ -292,6 +348,8 @@ def new_conformer(n_clicks, selected_bb, bb_data):
     if not selected_bb:
         raise PreventUpdate
     i = int(selected_bb)
+    if not bb_data[i]["mol"]:
+        raise PreventUpdate  # no atoms to generate a conformer for
     rdkit_mol = rdkit_mol_from_dict(bb_data[i]["mol"])
     Chem.SanitizeMol(rdkit_mol)
 
@@ -322,7 +380,7 @@ def reset_new_conformer_button(selected_bb):
 # Buttons
 @callback(
     Output("delete-bb-button", "disabled"),
-    Output("edit-bb-button", "disabled"),
+    Output("edit-bb-tab", "disabled"),
     Output("edit-fgs-tooltip", "label"),
     Output("new-conformer-tooltip", "label"),
     Input("selected-bb", "data"),
@@ -334,7 +392,7 @@ def enable_edit_bb_buttons(selected):
 
 
 @callback(
-    Output("edit-fgs-button", "disabled"),
+    Output("edit-fg-tab", "disabled"),
     Output("new-conformer-button", "disabled"),
     Input("building-block-card", "data-status"),
 )
@@ -351,8 +409,8 @@ def enable_bb_mol_buttons(card_color):
     Output("edit-fgs-tooltip", "disabled"),
     Output("new-conformer-tooltip", "disabled"),
     Input("delete-bb-button", "disabled"),
-    Input("edit-bb-button", "disabled"),
-    Input("edit-fgs-button", "disabled"),
+    Input("edit-bb-tab", "disabled"),
+    Input("edit-fg-tab", "disabled"),
     Input("new-conformer-button", "disabled"),
 )
 def enable_edit_bb_tooltips(*disabled):
