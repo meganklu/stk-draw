@@ -13,6 +13,8 @@ class Vertex:
     _id: int
     _position: abc.Sequence[tuple[float, float, float]]
     _type: str
+    _use_neighbor_alignment: bool = False
+    _aligner_edge: int = 0
 
     @property
     def id(self) -> int:
@@ -73,6 +75,8 @@ class Vertex:
             "id": int(self._id),
             "position": [float(p) for p in self._position],
             "type": self._type,
+            "use_neighbor_alignment": bool(self._use_neighbor_alignment),
+            "aligner_edge": int(self._aligner_edge),
         }
 
     @classmethod
@@ -80,4 +84,10 @@ class Vertex:
         """
         Create an :class:`.Vertex` object from a dictionary.
         """
-        return cls(data["id"], data["position"], data["type"])
+        return cls(
+            data["id"],
+            data["position"],
+            data["type"],
+            # data["use_neighbor_alignment"],
+            # data["aligner_edge"],
+        )
