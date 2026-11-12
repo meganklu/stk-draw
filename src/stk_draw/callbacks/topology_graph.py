@@ -22,6 +22,7 @@ Sections:
 from dash import (
     callback,
     clientside_callback,
+    ctx,
     Input,
     Output,
     State,
@@ -863,10 +864,15 @@ def generate_stk_code(graph_data):
 @callback(
     Output("graph", "data"),
     Input("clean-up-layout-button", "n_clicks"),
+    Input("clean-up-popover", "opened"),
     State("graph", "data"),
+    State("clean-up-scale-input", "value"),
     prevent_initial_call=True,
 )
-def clean_up_layout(n_clicks, graph_data):
-    graph = TopologyGraph.from_dict(graph_data)
-    graph.clean_up_layout(scale=1)
-    return graph.to_dict()
+def clean_up_layout(n_clicks, opened, graph_data, scale):
+    if (ctx.triggered_id == "clean-up-popover" and not opened) or ctx.triggered_id == "clean-up-layout-button":
+        graph = TopologyGraph.from_dict(graph_data)
+        scale = scale if scale else 1
+        graph.clean_up_layout(scale=scale)
+        return graph.to_dict()
+    raise PreventUpdate

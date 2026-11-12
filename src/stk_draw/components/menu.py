@@ -129,10 +129,35 @@ graph_menu = dmc.Group(
             id="delete-tooltip",
             label="Select vertices or edges to delete",
         ),
-        dmc.Button(
-            "Clean up",
-            id="clean-up-layout-button",
-            n_clicks=0,
+        dmc.Popover(
+            [
+                dmc.PopoverTarget(
+                    dmc.Button(
+                        "Clean up",
+                        id="clean-up-layout-button",
+                        n_clicks=0,
+                    ),
+                ),
+                dmc.PopoverDropdown(
+                    dmc.NumberInput(
+                        label="Scale",
+                        placeholder="Enter scale",
+                        id="clean-up-scale-input",
+                        value=1,
+                        min=0,
+                        startValue=1,
+                        step=0.05,
+                        allowNegative=False,
+                        allowDecimal=True,
+                        decimalScale=2,
+                        fixedDecimalScale=True,
+                    )
+                ),
+            ],
+            id="clean-up-popover",
+            width=200,
+            position="top",
+            withArrow=True,
         ),
         dmc.Button(
             "Get stk code",
