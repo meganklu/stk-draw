@@ -30,6 +30,7 @@ from dash import (
     no_update,
     ClientsideFunction,
     Patch,
+    ALL,
 )
 from dash.exceptions import PreventUpdate
 
@@ -725,36 +726,34 @@ def open_color_modal(n_clicks, graph_data):
 
 
 @callback(
-    Output("vertex-colors-selector", "children", allow_duplicate=True),
-    Input("reset-vertex-colors-button", "n_clicks"),
-    State("graph", "data"),
-    prevent_initial_call=True,
-)
-def reset_color_modal(n_clicks, graph_data):
-    graph = TopologyGraph.from_dict(graph_data)
-    return vertex_color_selector(graph)
-
-
-clientside_callback(
-    ClientsideFunction(
-        namespace="color", function_name="change_vertex_colors"
-    ),
     Output("graph", "data", allow_duplicate=True),
-    Input("save-vertex-colors-button", "n_clicks"),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input({"type": "vertex-color-input", "vertex_type": ALL}, "value"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
-
-
-@callback(
-    Output("save-vertex-colors-button", "n_clicks"),
-    Input("vertex-colors-modal", "opened"),
-    State("save-vertex-colors-button", "n_clicks"),
-)
-def save_colors_on_exit(is_open, n_clicks):
-    if is_open:
-        return no_update
-    return n_clicks + 1
+def change_vertex_color(values, graph_data):
+    # Only the input that changed is applied to the graph
+    if not isinstance(ctx.triggered_id, dict):
+        raise PreventUpdate
+    vertex_type = ctx.triggered_id["vertex_type"]
+    value = ctx.triggered[0]["value"] or ""
+    try:
+        # ColorInput uses format="rgb", e.g. "rgb(200, 0, 0)"
+        color = [
+            int(c)
+            for c in value.removeprefix("rgb(").removesuffix(")").split(",")
+        ]
+    except ValueError:
+        raise PreventUpdate
+    if len(color) != 3 or graph_data["vertex_type_colors"].get(vertex_type) == color:
+        raise PreventUpdate
+    graph_patch = Patch()
+    graph_patch["vertex_type_colors"][vertex_type] = color
+    r, g, b = color
+    return graph_patch, notify(
+        f"Changed {vertex_type} color to rgb({r}, {g}, {b})", "success"
+    )
 
 
 # Rendering

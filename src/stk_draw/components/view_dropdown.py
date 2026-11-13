@@ -8,7 +8,7 @@ def vertex_color_selector(graph):
     for vertex_type, (r, g, b) in graph.vertex_type_colors.items():
         children.append(
             dmc.ColorInput(
-                id=f"{vertex_type}-color",
+                id={"type": "vertex-color-input", "vertex_type": vertex_type},
                 label=vertex_type,
                 value=f"rgb({r}, {g}, {b})",
                 format="rgb",
@@ -21,28 +21,12 @@ vertex_colors_modal = dmc.Modal(
     [
         # Filled with the current graph's colors each time it opens
         html.Div(id="vertex-colors-selector", children=[]),
-        dmc.Group(
-            [
-                dmc.Button(
-                    "Reset",
-                    id="reset-vertex-colors-button",
-                    variant="outline",
-                    n_clicks=0,
-                ),
-                dmc.Button(
-                    "Save",
-                    id="save-vertex-colors-button",
-                    n_clicks=0,
-                ),
-            ],
-            className="modal-footer",
-            justify="space-between",
-        ),
     ],
     id="vertex-colors-modal",
     title="Vertex type colors",
     size=500,
     opened=False,
+    centered=True,
 )
 
 appearance_dropdown = dmc.SubMenu(
