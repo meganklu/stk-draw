@@ -11,6 +11,22 @@ file_downloads = html.Div(
     ]
 )
 
+def open_graph_file_item(index, label="Open topology graph from file"):
+    """Menu item that opens a topology graph from a .json file.
+
+    All instances share one callback via the pattern-matching id
+    ``{"type": "upload-graph-file", "index": index}``, so ``index`` must be
+    unique per instance. The containing ``dmc.Menu`` needs
+    ``keepMounted=True`` so the upload stays mounted while its file dialog
+    is open.
+    """
+    return dcc.Upload(
+        id={"type": "upload-graph-file", "index": index},
+        children=dmc.MenuItem(label, n_clicks=0),
+        accept=".json",
+    )
+
+
 export_dropdown = dmc.SubMenu(
     [
         dmc.SubMenuTarget(
@@ -48,15 +64,7 @@ file_dropdown = dmc.Menu(
             [
                 dmc.MenuItem("New", id="new-button", n_clicks=0),
                 dmc.MenuDivider(),
-                dcc.Upload(
-                    id="upload-file",
-                    children=dmc.MenuItem(
-                        "Open topology graph from file",
-                        id="open-button",
-                        n_clicks=0,
-                    ),
-                    accept=".json",
-                ),
+                open_graph_file_item("file-dropdown"),
                 dmc.MenuDivider(),
                 dmc.MenuItem("Save topology graph to file", id="save-button", n_clicks=0),
                 dmc.MenuDivider(),

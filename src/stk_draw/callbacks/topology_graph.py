@@ -86,14 +86,21 @@ def new_graph(n_clicks):
     Output("selected-vertices", "data", allow_duplicate=True),
     Output("selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("upload-file", "contents"),
-    Input("upload-file", "contents"),
-    State("upload-file", "filename"),
+    Output({"type": "upload-graph-file", "index": ALL}, "contents"),
+    Input({"type": "upload-graph-file", "index": ALL}, "contents"),
+    State({"type": "upload-graph-file", "index": ALL}, "filename"),
     prevent_initial_call=True,
 )
-def open_from_file(contents, filename):
+def open_from_file(all_contents, all_filenames):
+    """Shared by every ``open_graph_file_item`` upload."""
+    contents, filename = next(
+        ((c, f) for c, f in zip(all_contents, all_filenames) if c),
+        (None, None),
+    )
     if not contents:
         raise PreventUpdate
+    # Clear every upload so the same file can be opened again
+    cleared = [None] * len(all_contents)
     content_type, content_string = contents.split(",")
     graph_data_string = base64.b64decode(content_string)
     try:
@@ -104,7 +111,7 @@ def open_from_file(contents, filename):
             None,
             None,
             notify(f"Opened topology graph from file {filename}", "success"),
-            None,
+            cleared,
         )
     except Exception:
         return (
@@ -112,7 +119,7 @@ def open_from_file(contents, filename):
             no_update,
             no_update,
             notify(f"Unable to open file {filename}", "danger"),
-            None,
+            cleared,
         )
 
 

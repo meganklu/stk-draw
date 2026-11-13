@@ -3,7 +3,7 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from stk_utils.topology_types import topology_type_options
-from components.file_dropdown import file_dropdown, file_downloads
+from components.file_dropdown import file_dropdown, file_downloads, open_graph_file_item
 from components.view_dropdown import view_dropdown, vertex_colors_modal
 from components.selection_dropdown import selection_dropdown
 from components.building_blocks import building_blocks_modal
@@ -22,12 +22,14 @@ graph_open_dropdown = dmc.Menu(
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Open from file", id="open-from-graph-file-button", n_clicks=0), # TODO: callbacks for open from file here
+                open_graph_file_item("graph-menu", "Open from file"),
                 dmc.MenuItem("Open from stk", id="open-from-stk-button", n_clicks=0),
             ]
         ),
     ],
     id="open-graph-dropdown",
+    # dcc.Upload must stay mounted while its file dialog is open
+    keepMounted=True,
     position="bottom-start",
 )
 
