@@ -142,6 +142,11 @@
     border: 0;
 }
 
+/* match card label text size */
+.mantine-Modal-title {
+    font-size: var(--mantine-font-size-lg);
+}
+
 /* keep modal actions visible while the modal body scrolls */
 .modal-footer {
     position: sticky;

@@ -39,6 +39,6 @@ header = dmc.Group(
         ),
     ],
     justify="space-between",
-    gap="xl",
+    gap="lg",
     mb="xs",
 )
