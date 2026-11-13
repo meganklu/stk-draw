@@ -16,9 +16,9 @@ graph_open_dropdown = dmc.Menu(
             dmc.Button(
                 "Open",
                 id="open-graph-dropdown-button",
+                variant="subtle",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
-            boxWrapperProps={"w": "100%"},
         ),
         dmc.MenuDropdown(
             [
@@ -40,10 +40,10 @@ graph_export_dropdown = dmc.Menu(
         dmc.MenuTarget(
             dmc.Button(
                 "Export",
+                variant="subtle",
                 id="export-graph-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
-            boxWrapperProps={"w": "100%"},
         ),
         dmc.MenuDropdown(
             [
@@ -201,14 +201,13 @@ vertex_type_select = dmc.Select(
     searchable=True,
 )
 
-menu_bar = dmc.Group([file_dropdown, view_dropdown, selection_dropdown], gap=0)
+menu_bar = dmc.Group([file_dropdown, view_dropdown], gap=0)
 
 view_menu = html.Div(
     [
         dmc.Group(
             [
                 menu_bar,
-                dmc.Switch(id="sync-views-switch", label="Sync views", withThumbIndicator=False, checked=False),
             ],
             gap="sm",
             mb="xs",
@@ -256,13 +255,17 @@ graph_menu = html.Div(
         dmc.Group(
             children=[
                 html.Div("Topology graph", className="menu-label"),
-                graph_open_dropdown,
-                graph_export_dropdown,
+                dmc.Group(
+                    [
+                        graph_open_dropdown,
+                        graph_export_dropdown,
+                        selection_dropdown
+                    ],
+                    gap=0
+                ),
             ],
             gap="sm",
-            justify="center",
             mb="xs",
-            className="menu-row",
         ),
         dmc.Group(
             children=[
@@ -385,6 +388,14 @@ bb_menu = html.Div(
 mol_menu = dmc.Group(
     children=[
         html.Div("Molecule", className="menu-label"),
+        dmc.Switch(
+            id="sync-views-switch",
+            label="Sync views",
+            size="md",
+            withThumbIndicator=False,
+            checked=False,
+            className="menu-label",
+        ),
         with_tooltip(
             optimize_dropdown,
             id="optimize-tooltip",
