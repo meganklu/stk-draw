@@ -14,7 +14,7 @@ from topology_graph.topology_graph import TopologyGraph
 
 # stk TwoPlusFour cage
 DEFAULT_GRAPH = TopologyGraph.from_stk_code(
-    "TwoPlusFour", "cage", stk.cage.TwoPlusFour
+    "two_plus_four", "cage", stk.cage.TwoPlusFour
 ).to_dict()
 
 
