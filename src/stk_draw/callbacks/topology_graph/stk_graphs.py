@@ -39,7 +39,7 @@ def set_stk_graph_select(opened, graph_data):
     if not opened:
         raise PreventUpdate
     topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
-    return list(topology_type.stk_graphs) if topology_type else [], None
+    return topology_type.stk_graph_options if topology_type else [], None
 
 
 @callback(
@@ -50,7 +50,7 @@ def set_stk_graph_select(opened, graph_data):
 )
 def show_stk_graph_docs(stk_graph, graph_data):
     if stk_graph:
-        module = TOPOLOGY_TYPES[graph_data["type"]].stk_graphs[stk_graph]
+        module = TOPOLOGY_TYPES[graph_data["type"]].get_stk_graph(stk_graph)
         return module.__doc__, {}
     return "", {"display": "none"}
 
@@ -75,7 +75,7 @@ def enable_open_stk_button(stk_graph):
 )
 def open_stk_graph(n_clicks, stk_graph, graph_data):
     type = graph_data["type"]
-    module = TOPOLOGY_TYPES[type].stk_graphs[stk_graph]
+    module = TOPOLOGY_TYPES[type].get_stk_graph(stk_graph)
     graph = TopologyGraph.from_stk_code(stk_graph, type, module)
     return (
         graph.to_dict(),

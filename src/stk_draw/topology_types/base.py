@@ -32,8 +32,10 @@ class TopologyType:
         module: The stk subpackage (e.g., ``stk.cage``).
         base_class: The stk topology graph class custom graphs subclass
             (e.g., ``stk.cage.Cage``).
-        stk_graphs: stk topology graphs that can be opened, by snake case
-            name (e.g., ``{"two_plus_four": stk.cage.TwoPlusFour}``).
+        stk_graphs: stk topology graphs that can be opened, named in snake
+            case (e.g., ``{"linear": stk.polymer.Linear}``), or grouped by
+            section for types with many (e.g.,
+            ``{"Organic": {"two_plus_four": stk.cage.TwoPlusFour}}``).
         build_molecule: Builds the molecule of a graph of this type, or
             None if this type can't be built yet.
     """
@@ -42,8 +44,42 @@ class TopologyType:
     label: str
     module: ModuleType
     base_class: type
-    stk_graphs: dict[str, type] = field(default_factory=dict)
+    stk_graphs: dict[str, type] | dict[str, dict[str, type]] = field(
+        default_factory=dict
+    )
     build_molecule: MoleculeBuilder | None = None
+
+    @property
+    def stk_graphs_grouped(self) -> bool:
+        """Whether the stk graphs are grouped by section."""
+        return any(isinstance(graphs, dict) for graphs in self.stk_graphs.values())
+
+    @property
+    def stk_graph_options(self) -> list:
+        """The stk graphs as options for a ``dmc.Select``, in sections if
+        they are grouped."""
+        if self.stk_graphs_grouped:
+            return [
+                {"group": group, "items": list(graphs)}
+                for group, graphs in self.stk_graphs.items()
+            ]
+        return list(self.stk_graphs)
+
+    def get_stk_graph(self, name: str) -> type:
+        """Get an stk graph by its snake case name, from any section.
+
+        Raises:
+            KeyError: If this type has no stk graph called ``name``.
+        """
+        sections = (
+            self.stk_graphs.values()
+            if self.stk_graphs_grouped
+            else [self.stk_graphs]
+        )
+        for graphs in sections:
+            if name in graphs:
+                return graphs[name]
+        raise KeyError(name)
 
     @property
     def supported(self) -> bool:
