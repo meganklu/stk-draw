@@ -32,7 +32,7 @@ from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.selection import highlight_spheres_mesh_state
 from utils.rdkit_drawing import draw_png
-from components.notification import notify
+from components.common.notification import notify
 
 
 def fg_options(fgs):

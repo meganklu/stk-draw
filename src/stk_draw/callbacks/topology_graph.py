@@ -54,8 +54,8 @@ from settings.interaction_modes import (
     navigate_interaction,
     manipulate_interaction,
 )
-from components.view_dropdown import vertex_color_selector
-from components.notification import notify
+from components.topology_graph.modals import vertex_color_selector
+from components.common.notification import notify
 import numpy as np
 import json
 import base64

@@ -31,7 +31,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 
-from components.notification import notify
+from components.common.notification import notify
 from settings.config import initial_tube_radius, initial_sphere_radius
 from settings.atom_colors import LIGHT_BACKGROUND, DARK_BACKGROUND
 

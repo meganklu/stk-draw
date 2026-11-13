@@ -53,7 +53,7 @@ from mesh_states.stk_molecule import (
 )
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 from utils.rdkit_drawing import draw_png
-from components.notification import notify, update_notification
+from components.common.notification import notify, update_notification
 
 
 # Modal and tabs

@@ -15,14 +15,11 @@ import dash
 from dash import Dash, html
 import dash_mantine_components as dmc
 import stk
-from components.cards import (
-    bb_menu_card,
-    stk_molecule_card,
-    topology_graph_card,
-)
-from components.menu import view_menu, nav_drawer
-from components.name_row import name_row
-from components.stores import bb_stores, graph_stores, mol_stores, view_stores
+from components.shell.header import name_row
+from components.shell.menu_bar import menu_bar
+from components.shell.nav_drawer import nav_drawer
+from components.shell.stores import bb_stores, graph_stores, mol_stores, view_stores
+from components.workspace import workspace
 from settings.config import initial_sphere_radius, initial_tube_radius
 from settings.theme import THEME
 from stk_utils.stk_dict import mol_to_dict
@@ -106,46 +103,8 @@ app.layout = dmc.MantineProvider(
             children=[
                 nav_drawer,
                 name_row,
-                view_menu,
-                # Sized in styles.css: fills the remaining window height on
-                # desktop, replaced by stacked cards on smaller screens
-                dmc.Splitter(
-                    id="cards-container",
-                    orientation="vertical",
-                    children=[
-                        dmc.SplitterPane(
-                            bb_menu_card,
-                            # Fixed size that fits the menu at any window height
-                            defaultSize="8rem",
-                            # Height of the card's menu, below which the pane would scroll
-                            collapseThreshold="6.75rem",
-                            collapsible=True,
-                        ),
-                        dmc.SplitterPane(
-                            dmc.Splitter(
-                                id="view-container",
-                                children=[
-                                    dmc.SplitterPane(
-                                        topology_graph_card,
-                                        defaultSize=50,
-                                        collapseThreshold=20,
-                                        collapsible=True,
-                                    ),
-                                    dmc.SplitterPane(
-                                        stk_molecule_card,
-                                        defaultSize=50,
-                                        collapseThreshold=20,
-                                        collapsible=True,
-                                    ),
-                                ],
-                            ),
-                            id="view-pane",
-                            defaultSize=100, # height of the pane determined by css (fill window)
-                            min=60,
-                            collapsible=False,
-                        ),
-                    ],
-                )
+                menu_bar,
+                workspace,
             ],
         ),
     ]),

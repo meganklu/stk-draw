@@ -2,9 +2,9 @@ from dash import html
 import dash_mantine_components as dmc
 import dash_bio as dashbio
 
-from components.tooltip import with_tooltip
-from components.functional_groups import edit_fg_panel
-from views.building_blocks import building_block_view
+from components.common.tooltip import with_tooltip
+from components.building_blocks.functional_groups import edit_fg_panel
+from components.building_blocks.view import building_block_view
 
 
 view_bb_panel = html.Div(

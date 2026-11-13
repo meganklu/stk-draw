@@ -2,7 +2,7 @@ from dash import html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
-from components.tooltip import with_tooltip
+from components.common.tooltip import with_tooltip
 from stk_utils.functional_group_factories import fg_factory_options
 
 
