@@ -84,11 +84,14 @@ def closest_edge(
     ap = point - a
     ab = b - a
 
-    projected = np.zeros(a.shape)
-    for i in range(a.shape[0]):
-        projection_factor = np.dot(ap[i], ab[i]) / np.maximum(
-            np.dot(ab[i], ab[i]), 1e-12
-        )
-        projected[i] = a[i] + projection_factor * ab[i]
+    # Project onto each segment, clamped to the segment's endpoints so that
+    # an edge's infinite extension cannot be closer than the clicked edge
+    projection_factor = np.clip(
+        np.einsum("ij,ij->i", ap, ab)
+        / np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-12),
+        0.0,
+        1.0,
+    )
+    projected = a + projection_factor[:, None] * ab
     index = int(np.argmin(np.linalg.norm(projected - point, axis=1)))
     return edge_vertex_ids[index]
