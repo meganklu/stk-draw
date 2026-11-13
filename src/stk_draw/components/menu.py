@@ -10,6 +10,76 @@ from components.building_blocks import building_blocks_modal
 from components.functional_groups import add_fg_factory_modal, add_single_atom_fg_modal
 from components.tooltip import with_tooltip
 
+graph_open_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "Open",
+                id="open-graph-dropdown-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Open from file", id="open-from-graph-file-button", n_clicks=0), # TODO: callbacks for open from file here
+                dmc.MenuItem("Open from stk", id="open-from-stk-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="open-graph-dropdown",
+    position="bottom-start",
+)
+
+
+stk_graphs_menu = dmc.Group(
+    children=[
+        dmc.Select(
+            id="stk-graph-select",
+            className="menu-select",
+            data=[],
+            placeholder="Select stk topology graph",
+            clearable=True,
+            searchable=True,
+        ),
+        with_tooltip(
+            dmc.Button(
+                "Open stk graph",
+                id="open-stk-button",
+                n_clicks=0,
+            ),
+            id="open-stk-tooltip",
+            label="Select stk graph to open",
+        ),
+    ],
+    gap="sm",
+    justify="center",
+    mb="xs",
+    className="menu-row",
+)
+
+
+stk_graphs_modal = dmc.Modal(
+    [
+        stk_graphs_menu,
+        dmc.CodeHighlight( # TODO: show documentation formatted correctly and hidden when none selected
+            code="",
+            id="stk-graph-code-highlight",
+            language="python",
+            defaultExpanded=False,
+            maxCollapsedHeight=500,
+            withExpandButton=True,
+            styles={"display": "none"},
+        ),
+    ],
+    id="stk-graph-modal",
+    title="stk graph",
+    size=800,
+    centered=True,
+    opened=False,
+)
+
+
 interaction_mode_control = dmc.SegmentedControl(
     id="interaction-mode-control",
     data=[
@@ -130,7 +200,7 @@ stk_code_modal = dmc.Modal(
         ),
     ],
     id="stk-code-modal",
-    title="stk Code",
+    title="stk code",
     size=800,
     centered=True,
     opened=False,
@@ -140,6 +210,7 @@ stk_code_modal = dmc.Modal(
 graph_menu = dmc.Group(
     children=[
         html.Div("Topology graph", className="menu-label"),
+        graph_open_dropdown,
         interaction_mode_control,
         vertex_type_select,
         with_tooltip(
@@ -197,6 +268,7 @@ graph_menu = dmc.Group(
             id="stk-code-button",
             n_clicks=0,
         ),
+        stk_graphs_modal,
         stk_code_modal,
     ],
     gap="sm",

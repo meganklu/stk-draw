@@ -51,7 +51,9 @@ file_dropdown = dmc.Menu(
                 dcc.Upload(
                     id="upload-file",
                     children=dmc.MenuItem(
-                        "Open topology graph from file", id="open-button"
+                        "Open topology graph from file",
+                        id="open-button",
+                        n_clicks=0,
                     ),
                     accept=".json",
                 ),
