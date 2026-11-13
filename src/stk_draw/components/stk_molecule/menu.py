@@ -74,12 +74,12 @@ mol_downloads = html.Div(
 )
 
 
-mol_export_dropdown = dmc.Menu(
+mol_file_dropdown = dmc.Menu(
     [
-        dropdown_target("Export", "mol-export-dropdown-button"),
+        dropdown_target("File", "mol-file-dropdown-button"),
         dmc.MenuDropdown(
             [
-                dmc.MenuLabel("Molecule"),
+                dmc.MenuLabel("Export"),
                 *(
                     dmc.MenuItem(
                         label,
@@ -88,13 +88,11 @@ mol_export_dropdown = dmc.Menu(
                     )
                     for extension, label in MOL_EXPORT_FORMATS.items()
                 ),
-                dmc.MenuDivider(),
-                dmc.MenuLabel("Graphics"),
-                dmc.MenuItem("Molecule (.png)", id="mol-export-png-button", n_clicks=0),
+                dmc.MenuItem("Image (.png)", id="mol-export-png-button", n_clicks=0),
             ]
         ),
     ],
-    id="mol-export-dropdown",
+    id="mol-file-dropdown",
     # Keeps the items mounted for the callbacks that disable them
     keepMounted=True,
     position="bottom-start",
@@ -130,7 +128,7 @@ mol_menu = html.Div(
         dmc.Group(
             children=[
                 html.Div("Molecule", className="menu-label"),
-                dmc.Group([mol_export_dropdown, mol_view_dropdown], gap=0),
+                dmc.Group([mol_file_dropdown, mol_view_dropdown], gap=0),
             ],
             gap="sm",
             mb="xs",

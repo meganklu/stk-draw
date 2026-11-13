@@ -30,40 +30,27 @@ def graph_upload_item(index, label="Open topology graph from file"):
     )
 
 
-graph_open_dropdown = dmc.Menu(
+graph_file_dropdown = dmc.Menu(
     [
-        dropdown_target("Open", "graph-open-dropdown-button"),
+        dropdown_target("File", "graph-file-dropdown-button"),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Open new graph", id="graph-new-button", n_clicks=0),
-                graph_upload_item("graph-menu", "Open from file"),
-                dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
-            ]
-        ),
-    ],
-    id="graph-open-dropdown",
-    # dcc.Upload must stay mounted while its file dialog is open
-    keepMounted=True,
-    position="bottom-start",
-)
-
-
-graph_export_dropdown = dmc.Menu(
-    [
-        dropdown_target("Export", "graph-export-dropdown-button"),
-        dmc.MenuDropdown(
-            [
-                dmc.MenuLabel("Topology graph"),
-                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0),
-                dmc.MenuItem("stk code (.py)", id="graph-stk-code-modal-button", n_clicks=0),
+                dmc.MenuItem("New graph", id="graph-new-button", n_clicks=0),
                 dmc.MenuDivider(),
-                dmc.MenuLabel("Graphics"),
-                dmc.MenuItem("Topology graph (.png)", id="graph-export-png-button", n_clicks=0),
+                graph_upload_item("graph-menu", "Open from file (.json)"),
+                dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.MenuLabel("Export"),
+                dmc.MenuItem("stk code (.py)", id="graph-stk-code-modal-button", n_clicks=0),
+                dmc.MenuItem("Image (.png)", id="graph-export-png-button", n_clicks=0),
             ]
         ),
     ],
-    id="graph-export-dropdown",
-    # Keeps the items mounted for the callbacks that disable them
+    id="graph-file-dropdown",
+    # dcc.Upload must stay mounted while its file dialog is open, and the
+    # items stay mounted for the callbacks that disable them
     keepMounted=True,
     position="bottom-start",
 )
@@ -185,8 +172,7 @@ graph_menu = html.Div(
                 html.Div("Topology graph", className="menu-label"),
                 dmc.Group(
                     [
-                        graph_open_dropdown,
-                        graph_export_dropdown,
+                        graph_file_dropdown,
                         graph_selection_dropdown,
                         graph_view_dropdown,
                     ],
