@@ -7,6 +7,7 @@ from components.common.menus import (
     submenu_target,
 )
 from components.common.tooltip import with_tooltip
+from components.topology_types.panels import type_panels
 from components.topology_graph.modals import (
     graph_stk_code_modal,
     graph_stk_graph_modal,
@@ -241,6 +242,7 @@ graph_menu = html.Div(
             justify="center",
             className="menu-row",
         ),
+        type_panels,
         graph_downloads,
         graph_stk_graph_modal,
         graph_stk_code_modal,

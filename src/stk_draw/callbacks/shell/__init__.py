@@ -3,5 +3,6 @@ from . import (  # noqa: F401
     cameras,
     color_mode,
     layout,
+    navigation,
     notifications,
 )

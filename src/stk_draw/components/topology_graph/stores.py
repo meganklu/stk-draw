@@ -7,7 +7,10 @@ from settings.defaults import DEFAULT_GRAPH
 graph_stores = html.Div(
     id="graph-stores",
     children=[
+        # The open topology type's graph
         dcc.Store(id="graph", data=DEFAULT_GRAPH),
+        # The other topology types' graphs: topology type -> graph
+        dcc.Store(id="graphs", data={}),
         dcc.Store(id="graph-selected-vertices", data=None),
         dcc.Store(id="graph-selected-edges", data=None),
         dcc.Store(id="graph-select-multiple", data=False),

@@ -9,4 +9,5 @@ from . import (  # noqa: F401
     render,
     selection,
     stk_graphs,
+    type_switch,
 )

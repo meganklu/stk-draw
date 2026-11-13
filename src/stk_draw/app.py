@@ -8,7 +8,7 @@ Plotly Dash app set up, layout, callback imports, and initialization.
 
 import callbacks  # noqa: F401
 import dash
-from dash import Dash, html
+from dash import Dash, dcc, html
 import dash_mantine_components as dmc
 from components.building_blocks.stores import bb_stores
 from components.shell.header import header
@@ -16,6 +16,7 @@ from components.shell.nav_drawer import nav_drawer
 from components.shell.stores import app_stores
 from components.stk_molecule.stores import mol_stores
 from components.topology_graph.stores import graph_stores
+from components.topology_types.coming_soon import coming_soon
 from components.workspace import workspace
 from settings.theme import THEME
 
@@ -39,6 +40,8 @@ app.layout = dmc.MantineProvider(
     theme=THEME,
     defaultColorScheme="auto",
     children=html.Div([
+        # The open topology type (e.g., /cage)
+        dcc.Location(id="url", refresh=False),
         app_stores,
         graph_stores,
         mol_stores,
@@ -57,6 +60,7 @@ app.layout = dmc.MantineProvider(
                 nav_drawer,
                 header,
                 workspace,
+                coming_soon,
             ],
         ),
     ]),

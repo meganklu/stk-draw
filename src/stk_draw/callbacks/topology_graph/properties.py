@@ -3,7 +3,7 @@ Topology Graph Properties Callbacks
 ===================================
 
 
-Callbacks for the topology graph name and type.
+Callbacks for the topology graph name and vertex type options.
 """
 
 from dash import (
@@ -49,44 +49,19 @@ def change_graph_name(name, graph_data):
 
 
 @callback(
-    Output("graph-type-select", "value"),
-    Output("graph-vertex-type-select", "data", allow_duplicate=True),
-    Output("graph-vertex-type-select", "value", allow_duplicate=True),
-    Input("graph", "data"),
-    State("graph-type-select", "value"),
-    State("graph-selected-vertices", "data"),
-    prevent_initial_call=True,
-)
-def set_graph_type_select(graph_data, current_type, selected_vertices):
-    if not graph_data["type"]:
-        return None, [], None
-    if graph_data["type"] == current_type:
-        if selected_vertices:
-            raise PreventUpdate
-        return no_update, no_update, None
-    return (
-        graph_data["type"],
-        TOPOLOGY_TYPES[graph_data["type"]].vertex_types,
-        None,
-    )
-
-
-@callback(
-    Output("graph", "data", allow_duplicate=True),
     Output("graph-vertex-type-select", "data"),
     Output("graph-vertex-type-select", "value", allow_duplicate=True),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("graph-type-select", "value"),
-    prevent_initial_call=True,
+    Input("graph", "data"),
+    State("graph-vertex-type-select", "data"),
+    State("graph-selected-vertices", "data"),
+    prevent_initial_call="initial_duplicate",
 )
-def change_graph_type(type):
-    if not type:
-        raise PreventUpdate
-    graph_patch = Patch()
-    graph_patch["type"] = type
-    return (
-        graph_patch,
-        TOPOLOGY_TYPES[type].vertex_types,
-        None,
-        notify(f"Graph type changed to {type}", "success"),
-    )
+def set_vertex_type_options(graph_data, options, selected_vertices):
+    """Offer the vertex types of the graph's topology type."""
+    topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
+    types = topology_type.vertex_types if topology_type else []
+    if types == options:
+        if selected_vertices:
+            raise PreventUpdate
+        return no_update, None
+    return types, None

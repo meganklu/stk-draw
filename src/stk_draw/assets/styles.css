@@ -212,3 +212,9 @@
 .mantine-SegmentedControl-root {
     background-color: var(--mantine-color-disabled);
 }
+
+/* shown instead of the workspace for topology types that can't be built yet */
+.coming-soon {
+    min-height: 50dvh;
+    text-align: center;
+}

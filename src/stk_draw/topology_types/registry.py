@@ -45,6 +45,21 @@ TOPOLOGY_TYPES: dict[str, TopologyType] = {
 DEFAULT_TOPOLOGY_TYPE = "cage"
 
 
+def topology_type_path(topology_type: str) -> str:
+    """
+    Get the URL path of a topology type (e.g., ``"/metal-complex"``).
+    """
+    return "/" + topology_type.replace("_", "-")
+
+
+def topology_type_from_path(path: str | None) -> str | None:
+    """
+    Get the topology type of a URL path, or None if it isn't a type's path.
+    """
+    topology_type = (path or "").strip("/").replace("-", "_")
+    return topology_type if topology_type in TOPOLOGY_TYPES else None
+
+
 def topology_type_options() -> list[dict]:
     """
     Get the topology types as options for a dropdown.
