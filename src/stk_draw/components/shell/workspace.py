@@ -26,7 +26,7 @@ workspace = dmc.Splitter(
                     dmc.SplitterPane(
                         graph_card,
                         defaultSize=50,
-                        collapseThreshold=20,
+                        collapseThreshold=25,
                         collapsible=True,
                     ),
                     dmc.SplitterPane(
