@@ -24,12 +24,17 @@ scripts = [
     "https://unpkg.com/hotkeys-js@4.1.2/dist/hotkeys-js.min.js",
 ]
 
+stylesheets = [
+    "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap",
+]
+
 # GUI setup
 dash._dash_renderer._set_react_version("19.2.4")
 app = Dash(
     __name__,
     title="stk-draw",
     external_scripts=scripts,
+    external_stylesheets=stylesheets,
 )
 dmc.pre_render_color_scheme()
 server = app.server

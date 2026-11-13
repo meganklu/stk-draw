@@ -232,3 +232,56 @@
     min-height: 50dvh;
     text-align: center;
 }
+
+/* green gradient text with a black outline and a thinner white outer outline
+   for dark mode (white changed to light blue for light mode). Set data-text to
+   the same text. Three copies are stacked: the text itself with a wide white
+   stroke, ::before with a black stroke, and ::after with the gradient fill on top.
+   Strokes are centered on the glyph edges, so the fill covers their inner halves
+   and only the outer halves show. The widths scale with the font but don't go
+   below a pixel, so they don't vanish at small sizes. */
+:root {
+    --logo-outline-color: var(--mantine-color-black);
+    --logo-halo-color: var(--mantine-primary-color-0);
+
+}
+
+[data-mantine-color-scheme="dark"] {
+    --logo-outline-color: var(--mantine-color-black);
+    --logo-halo-color: var(--mantine-color-white);
+}
+
+.logo {
+    --logo-outline: max(0.06em, 2px); /* outline */
+    --logo-halo: max(0.03em, 1px); /* outer outline */
+    position: relative;
+    font-family: "Ubuntu", monospace;
+    font-weight: 700;
+    font-style: italic;
+    /* room for the outlines, which are drawn outside the glyphs */
+    padding-inline: calc(var(--logo-outline) + var(--logo-halo));
+    color: var(--logo-halo-color);
+    -webkit-text-stroke: calc(2 * (var(--logo-outline) + var(--logo-halo))) var(--logo-halo-color);
+    stroke-linejoin: round;
+}
+
+.logo::before,
+.logo::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+}
+
+.logo::before {
+    color: var(--logo-outline-color);
+    -webkit-text-stroke: calc(2 * var(--logo-outline)) var(--logo-outline-color);
+}
+
+.logo::after {
+    color: transparent;
+    -webkit-text-stroke: 0;
+    background: linear-gradient(90deg, #029e5d, #01834d);
+    background-clip: text;
+    -webkit-background-clip: text;
+}

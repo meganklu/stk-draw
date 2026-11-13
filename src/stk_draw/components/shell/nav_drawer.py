@@ -115,7 +115,12 @@ workspace_layout_card = dmc.Card(
 
 
 nav_drawer = dmc.Drawer(
-    title="stk-draw",
+    title=dmc.Title(
+        "stk-draw",
+        className="logo",
+        **{"data-text": "stk-draw"},
+        size="3.5rem",
+    ),
     id="nav-drawer",
     opened=False,
     keepMounted=True,
