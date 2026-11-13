@@ -35,18 +35,6 @@ clientside_callback(
 
 
 @callback(
-    Output("graph-reset-camera-button", "n_clicks", allow_duplicate=True),
-    Output("mol-reset-camera-button", "n_clicks", allow_duplicate=True),
-    Input("reset-cameras-button", "n_clicks"),
-    State("graph-reset-camera-button", "n_clicks"),
-    State("mol-reset-camera-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
-    return graph_n_clicks + 1, mol_n_clicks + 1
-
-
-@callback(
     Output("sync-views-switch", "disabled"),
     Input("graph-card", "data-status"),
     Input("mol-card", "data-status"),

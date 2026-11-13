@@ -31,8 +31,8 @@ import time
     Output("graph-vertices-mesh", "state"),
     Output("graph-loading-overlay", "visible"),
     Input("graph", "data"),
-    Input("tube-radius", "data"),
-    Input("sphere-radius", "data"),
+    Input("graph-tube-radius", "data"),
+    Input("graph-sphere-radius", "data"),
     Input("graph-view-settled", "data"),
 )
 def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
@@ -48,7 +48,7 @@ def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     Output("graph-highlight-vertices-mesh", "state"),
     Output("graph-highlight-vertices-rep", "actor"),
     Input("graph-selected-vertices", "data"),
-    Input("sphere-radius", "data"),
+    Input("graph-sphere-radius", "data"),
     Input("graph", "data"),
 )
 def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
@@ -67,7 +67,7 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     Output("graph-highlight-edges-mesh", "state"),
     Output("graph-highlight-edges-rep", "actor"),
     Input("graph-selected-edges", "data"),
-    Input("tube-radius", "data"),
+    Input("graph-tube-radius", "data"),
     Input("graph", "data"),
 )
 def render_selected_edges(selected_edges, tube_radius, graph_data):

@@ -10,16 +10,15 @@ import callbacks  # noqa: F401
 import dash
 from dash import Dash, html
 import dash_mantine_components as dmc
-import stk
+from components.building_blocks.stores import bb_stores
 from components.shell.header import header
 from components.shell.menu_bar import menu_bar
 from components.shell.nav_drawer import nav_drawer
-from components.shell.stores import bb_stores, graph_stores, mol_stores, app_stores
+from components.shell.stores import app_stores
+from components.stk_molecule.stores import mol_stores
+from components.topology_graph.stores import graph_stores
 from components.workspace import workspace
-from settings.config import initial_sphere_radius, initial_tube_radius
 from settings.theme import THEME
-from stk_utils.stk_dict import mol_to_dict
-from topology_graph.topology_graph import TopologyGraph
 
 scripts = [
     "https://unpkg.com/hotkeys-js@4.1.2/dist/hotkeys-js.min.js",
@@ -35,57 +34,16 @@ app = Dash(
 dmc.pre_render_color_scheme()
 server = app.server
 
-# TopologyGraph initialization with 3p6 triangle
-initial_graph = TopologyGraph.from_stk_code(
-    "TwoPlusFour", "cage", stk.cage.TwoPlusFour
-)
-initial_graph_data = initial_graph.to_dict()
-
-# Building block initialization
-bb1 = stk.BuildingBlock(
-    smiles="[Pd+2]",
-    functional_groups=(stk.SingleAtom(stk.Pd(0, charge=2)) for i in range(4)),
-    position_matrix=[[0, 0, 0]],
-)
-
-bb2 = stk.BuildingBlock(
-    smiles="N1=CC=CC(C#CC2=CC=CC(C#CC3=CC=CN=C3)=C2)=C1",
-    functional_groups=[
-        stk.SmartsFunctionalGroupFactory(
-            smarts="[#6]~[#7X2]~[#6]",
-            bonders=(1,),
-            deleters=(),
-        ),
-    ],
-)
-
-bb3 = stk.BuildingBlock(
-    smiles="N1=CC=CC(C#CC2=CN=CC=C2)=C1",
-    functional_groups=[
-        stk.SmartsFunctionalGroupFactory(
-            smarts="[#6]~[#7X2]~[#6]",
-            bonders=(1,),
-            deleters=(),
-        ),
-    ],
-)
-
-initial_bb_data = [
-    {"name": "bb1", "mol": mol_to_dict(bb1), "vertices": (0, 1)},
-    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": (2, 4)},
-    {"name": "bb3", "mol": mol_to_dict(bb3), "vertices": (3, 5)},
-]
-
 
 # App Layout
 app.layout = dmc.MantineProvider(
     theme=THEME,
     defaultColorScheme="auto",
     children=html.Div([
-        graph_stores(initial_graph_data),
-        mol_stores(),
-        bb_stores(initial_bb_data),
-        app_stores(initial_tube_radius, initial_sphere_radius),
+        app_stores,
+        graph_stores,
+        mol_stores,
+        bb_stores,
         dmc.NotificationContainer(
             id="notifications",
             position="top-right",

@@ -32,8 +32,8 @@ import time
     Output("mol-view", "triggerResetCamera"),
     Output("mol-loading-overlay", "visible"),
     Input("mol", "data"),
-    Input("tube-radius", "data"),
-    Input("sphere-radius", "data"),
+    Input("mol-tube-radius", "data"),
+    Input("mol-sphere-radius", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
     Input("mol-view-settled", "data"),
 )
@@ -43,8 +43,8 @@ def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
-            bonds_mesh_state(mol, sphere_radius * 3, tube_radius * 3, color_mode),
-            atoms_mesh_state(mol, sphere_radius * 3, color_mode),
+            bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode),
+            atoms_mesh_state(mol, sphere_radius, color_mode),
             reset,
             False,
         )
@@ -55,7 +55,7 @@ def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
     Output("mol-highlight-atoms-mesh", "state"),
     Output("mol-highlight-atoms-rep", "actor"),
     Input("mol-selected-atoms", "data"),
-    Input("sphere-radius", "data"),
+    Input("mol-sphere-radius", "data"),
     Input("mol", "data"),
 )
 def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
@@ -66,7 +66,7 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
     positions = []
     for id in selected_atoms:
         positions.append(all_positions[id])
-    return highlight_spheres_mesh_state(positions, sphere_radius * 3), {
+    return highlight_spheres_mesh_state(positions, sphere_radius), {
         "visibility": True
     }
 
@@ -75,7 +75,7 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
     Output("mol-highlight-bonds-mesh", "state"),
     Output("mol-highlight-bonds-rep", "actor"),
     Input("mol-selected-bonds", "data"),
-    Input("tube-radius", "data"),
+    Input("mol-tube-radius", "data"),
     Input("mol", "data"),
 )
 def render_selected_bonds(selected_bonds, tube_radius, mol_data):
@@ -86,7 +86,7 @@ def render_selected_bonds(selected_bonds, tube_radius, mol_data):
     return (
         highlight_tubes_mesh_state(
             [(positions[atom1], positions[atom2]) for atom1, atom2 in selected_bonds],
-            tube_radius * 3,
+            tube_radius,
         ),
         {"visibility": True},
     )

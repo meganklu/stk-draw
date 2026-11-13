@@ -35,8 +35,8 @@ from utils.rdkit_drawing import draw_png
     Output("bb-rendered-atomlite", "data"),
     Output("bb-loading-overlay", "visible"),
     Input("bb-selected", "data"),
-    Input("tube-radius", "data"),
-    Input("sphere-radius", "data"),
+    Input("mol-tube-radius", "data"),
+    Input("mol-sphere-radius", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
     Input("bb-view-settled", "data"),
     Input("bbs", "data"),
@@ -53,8 +53,8 @@ def render_bb(selected_bb, tube_radius, sphere_radius, color_mode, vtk_settled, 
     if bb_mol_data:
         bb = mol_from_dict(bb_mol_data)
         return (
-            bonds_mesh_state(bb, sphere_radius * 3, tube_radius * 3, color_mode),
-            atoms_mesh_state(bb, sphere_radius * 3, color_mode),
+            bonds_mesh_state(bb, sphere_radius, tube_radius, color_mode),
+            atoms_mesh_state(bb, sphere_radius, color_mode),
             reset,
             bb_atomlite,
             False,

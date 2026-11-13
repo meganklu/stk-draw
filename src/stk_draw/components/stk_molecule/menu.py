@@ -2,6 +2,11 @@ from dash import html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
+from components.common.menus import (
+    dropdown_target,
+    radius_menu_items,
+    submenu_target,
+)
 from components.common.tooltip import with_tooltip
 
 
@@ -60,23 +65,58 @@ mol_add_reaction_factory_dropdown = dmc.Menu(
 )
 
 
-mol_menu = dmc.Group(
-    children=[
-        html.Div("Molecule", className="menu-label"),
-        dmc.Switch(
-            id="sync-views-switch",
-            label="Sync views",
-            size="md",
-            withThumbIndicator=False,
-            checked=False,
-            className="menu-label",
-        ),
-        with_tooltip(
-            mol_optimize_dropdown,
-            id="mol-optimize-tooltip",
-            label="Build molecule to optimize",
+mol_view_dropdown = dmc.Menu(
+    [
+        dropdown_target("View", "mol-view-dropdown-button"),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Reset camera", id="mol-reset-camera-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.SubMenu(
+                    [
+                        submenu_target("Appearance"),
+                        dmc.SubMenuDropdown(radius_menu_items("mol")),
+                    ],
+                    id="mol-appearance-dropdown",
+                ),
+            ]
         ),
     ],
-    gap="sm",
-    className="menu-row",
+    id="mol-view-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
+    keepMounted=True,
+    position="bottom-start",
+)
+
+
+mol_menu = html.Div(
+    [
+        dmc.Group(
+            children=[
+                html.Div("Molecule", className="menu-label"),
+                dmc.Group([mol_view_dropdown], gap=0),
+            ],
+            gap="sm",
+            mb="xs",
+        ),
+        dmc.Group(
+            children=[
+                dmc.Switch(
+                    id="sync-views-switch",
+                    label="Sync views",
+                    size="md",
+                    withThumbIndicator=False,
+                    checked=False,
+                    className="menu-label",
+                ),
+                with_tooltip(
+                    mol_optimize_dropdown,
+                    id="mol-optimize-tooltip",
+                    label="Build molecule to optimize",
+                ),
+            ],
+            gap="sm",
+            className="menu-row",
+        ),
+    ]
 )

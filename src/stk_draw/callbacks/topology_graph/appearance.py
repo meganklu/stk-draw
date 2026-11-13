@@ -3,7 +3,8 @@ Topology Graph Appearance Callbacks
 ===================================
 
 
-Callbacks for the appearance of the topology graph view.
+Callbacks for the appearance of the topology graph view: tube and sphere
+radii, and vertex type colors.
 """
 
 from dash import (
@@ -17,8 +18,13 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
+from callbacks.common.radius import radius_callbacks
 from components.topology_graph.modals import graph_vertex_color_inputs
 from components.common.notification import notify
+from settings.config import GRAPH_RADII
+
+
+radius_callbacks("graph", GRAPH_RADII)
 
 
 @callback(

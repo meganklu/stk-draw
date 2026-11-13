@@ -172,7 +172,7 @@ def enable_deselect_fg_atoms(selected):
     Output("bb-highlight-atoms-mesh", "state"),
     Output("bb-highlight-atoms-rep", "actor"),
     Input("bb-selected-atoms", "data"),
-    Input("sphere-radius", "data"),
+    Input("mol-sphere-radius", "data"),
     Input("bb-selected", "data"),
     Input("bbs", "data"),
     Input("bb-tabs", "value"),
@@ -190,7 +190,7 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
                 return no_update, {"visibility": False}
             positions = [all_positions[id] for id in selected_atoms]
             return (
-                highlight_spheres_mesh_state(positions, sphere_radius * 3),
+                highlight_spheres_mesh_state(positions, sphere_radius),
                 {"visibility": True},
             )
     return no_update, {"visibility": False}

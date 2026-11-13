@@ -1,9 +1,17 @@
 from dash import dcc, html
 import dash_mantine_components as dmc
-from dash_iconify import DashIconify
 
+from components.common.menus import (
+    dropdown_target,
+    radius_menu_items,
+    submenu_target,
+)
 from components.common.tooltip import with_tooltip
-from components.topology_graph.modals import graph_stk_graph_modal, graph_stk_code_modal
+from components.topology_graph.modals import (
+    graph_stk_code_modal,
+    graph_stk_graph_modal,
+    graph_vertex_colors_modal,
+)
 
 
 def graph_upload_item(index, label="Open topology graph from file"):
@@ -24,14 +32,7 @@ def graph_upload_item(index, label="Open topology graph from file"):
 
 graph_open_dropdown = dmc.Menu(
     [
-        dmc.MenuTarget(
-            dmc.Button(
-                "Open",
-                id="graph-open-dropdown-button",
-                variant="subtle",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
-            ),
-        ),
+        dropdown_target("Open", "graph-open-dropdown-button"),
         dmc.MenuDropdown(
             [
                 dmc.MenuItem("Open new graph", id="graph-new-button", n_clicks=0),
@@ -49,14 +50,7 @@ graph_open_dropdown = dmc.Menu(
 
 graph_export_dropdown = dmc.Menu(
     [
-        dmc.MenuTarget(
-            dmc.Button(
-                "Export",
-                variant="subtle",
-                id="graph-export-dropdown-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
-            ),
-        ),
+        dropdown_target("Export", "graph-export-dropdown-button"),
         dmc.MenuDropdown(
             [
                 dmc.MenuItem("Export stk code", id="graph-stk-code-modal-button", n_clicks=0,),
@@ -71,13 +65,7 @@ graph_export_dropdown = dmc.Menu(
 
 graph_selection_dropdown = dmc.Menu(
     [
-        dmc.MenuTarget(
-            dmc.Button(
-                "Selection",
-                variant="subtle",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
-            )
-        ),
+        dropdown_target("Selection", "graph-selection-dropdown-button"),
         dmc.MenuDropdown(
             [
                 dmc.MenuItem(
@@ -112,6 +100,42 @@ graph_selection_dropdown = dmc.Menu(
     ],
     id="graph-selection-dropdown",
     keepMounted=True,
+    position="bottom-start",
+)
+
+
+graph_view_dropdown = dmc.Menu(
+    [
+        dropdown_target("View", "graph-view-dropdown-button"),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Reset camera", id="graph-reset-camera-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.SubMenu(
+                    [
+                        submenu_target("Appearance"),
+                        dmc.SubMenuDropdown(
+                            [
+                                *radius_menu_items("graph"),
+                                dmc.MenuDivider(),
+                                dmc.MenuLabel("Colors"),
+                                dmc.MenuItem(
+                                    "Set vertex type colors",
+                                    id="graph-vertex-colors-modal-button",
+                                    n_clicks=0,
+                                ),
+                            ]
+                        ),
+                    ],
+                    id="graph-appearance-dropdown",
+                ),
+            ]
+        ),
+    ],
+    id="graph-view-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
+    keepMounted=True,
+    position="bottom-start",
 )
 
 
@@ -154,7 +178,8 @@ graph_menu = html.Div(
                     [
                         graph_open_dropdown,
                         graph_export_dropdown,
-                        graph_selection_dropdown
+                        graph_selection_dropdown,
+                        graph_view_dropdown,
                     ],
                     gap=0
                 ),
@@ -224,6 +249,7 @@ graph_menu = html.Div(
         graph_downloads,
         graph_stk_graph_modal,
         graph_stk_code_modal,
+        graph_vertex_colors_modal,
     ]
 
 )
