@@ -146,24 +146,6 @@ building_blocks_modal = dmc.ManagedModal(
     [
         bb_tabs,
         building_block_card,
-        # Save/reset all building blocks to/from the molecule (mol-building-blocks)
-        dmc.Group(
-            [
-                dmc.Button(
-                    "Reset",
-                    id="reset-bbs-button",
-                    variant="outline",
-                    n_clicks=0,
-                ),
-                dmc.Button(
-                    "Save",
-                    id="save-bbs-button",
-                    n_clicks=0,
-                ),
-            ],
-            className="modal-footer",
-            justify="space-between",
-        ),
     ],
     id="building-blocks-modal",
     title="Building blocks",

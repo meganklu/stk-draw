@@ -56,52 +56,6 @@ from utils.rdkit_drawing import draw_png
 from components.notification import notify, update_notification
 
 
-def apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs):
-    """
-    Return `(new_bb_data, notifications)`: `bb_data` with the pending edits of
-    `tab` applied (or None if there are no valid edits to apply), and a list of
-    notifications describing the result (empty if there was nothing to report).
-    """
-    if tab not in ("edit-bb", "edit-fg") or not selected_bb:
-        return None, []
-    i = int(selected_bb)
-    bb = bb_data[i]
-    if tab == "edit-bb":
-        if not name:
-            return None, notify("Building block name cannot be empty, edits not saved", "warning")
-        names = [b["name"] for b in bb_data]
-        name_changed = name != names[i]
-        if name_changed and name in names:
-            # names must be unique
-            return None, notify(f"Building block {name} already exists, edits not saved", "warning")
-        mol_changed = canonical_smiles(smiles) != canonical_smiles(smiles_from_dict(bb["mol"]))
-        if not name_changed and not mol_changed:
-            return None, []
-        new_bb = dict(bb)
-        message = []
-        if name_changed:
-            new_bb["name"] = name
-            message.append(f"Changed building block name to {name}")
-        if mol_changed:
-            new_bb["mol"] = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
-            if smiles:
-                message.append(f"Changed building block {name} SMILES to {smiles}")
-            else:
-                message.append(f"Removed molecule from building block {name}")
-    else:
-        if not bb["mol"]:
-            return None, []  # no molecule to store functional groups on
-        fgs = fgs or []
-        old_fgs = bb["mol"]["functional_groups"]
-        if fgs == old_fgs:
-            return None, []
-        new_bb = {**bb, "mol": {**bb["mol"], "functional_groups": fgs}}
-        message = [f"Changed building block {bb['name']} functional groups"]
-    new_bb_data = list(bb_data)
-    new_bb_data[i] = new_bb
-    return new_bb_data, notify("\n".join(message), "success")
-
-
 # Modal and tabs
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
@@ -113,95 +67,69 @@ def open_bbs_modal(n_clicks):
     return "building-blocks-modal", "view"
 
 
+# Edits (applied as each input is completed)
 @callback(
     Output("building-blocks", "data", allow_duplicate=True),
-    Output("mol-building-blocks", "data", allow_duplicate=True),
-    Output("bb-modal-previous-state", "data"),
+    Output("bb-name-input", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("bb-name-input", "value"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
+    prevent_initial_call=True,
+)
+def save_bb_name(name, selected_bb, bb_data):
+    if not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    old_name = bb_data[i]["name"]
+    if name == old_name:
+        raise PreventUpdate  # set from the building block, not changed by the user
+    if not name:
+        return no_update, old_name, notify("Building block name cannot be empty", "warning")
+    if name in [bb["name"] for bb in bb_data]:
+        # names must be unique
+        return no_update, old_name, notify(f"Building block {name} already exists", "warning")
+    bb_patch = Patch()
+    bb_patch[i]["name"] = name
+    return bb_patch, no_update, notify(f"Renamed building block {old_name} to {name}", "success")
+
+
+@callback(
+    Output("building-blocks", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    # Typed SMILES save on enter or blur. JSME edits only update the input's
+    # value, so they save when leaving the edit tab or closing the modal.
+    Input("bb-smiles-input", "n_submit"),
+    Input("bb-smiles-input", "n_blur"),
     Input("bb-tabs", "value"),
     Input("bb-modal-stack", "state"),
-    State("bb-name-input", "value"),
     State("bb-smiles-input", "value"),
-    State("selected-bb-fgs", "data"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    State("bb-modal-previous-state", "data"),
-    prevent_initial_call=True,
-)
-def save_on_exit(tab, stack_state, name, smiles, fgs, selected_bb, bb_data, previous):
-    is_open = bool((stack_state or {}).get("building-blocks-modal", False))
-    current = {"tab": tab, "open": is_open}
-    if previous is None:
-        # On page load save the building blocks to build the molecule
-        return no_update, bb_data, current, no_update
-
-    closed = previous["open"] and not is_open
-    left_tab = previous["open"] and (closed or tab != previous["tab"])
-    # Save the edits of the tab that was just left
-    new_bb_data, notifications = (
-        apply_tab_edits(previous["tab"], bb_data, selected_bb, name, smiles, fgs) if left_tab else (None, [])
-    )
-    # Closing the modal saves the building blocks to the molecule
-    mol_bb_data = (new_bb_data or bb_data) if closed else no_update
-    if closed:
-        notifications = notifications + notify("Saved building blocks", "success")
-    return new_bb_data or no_update, mol_bb_data, current, notifications or no_update
-
-
-@callback(
-    Output("building-blocks", "data", allow_duplicate=True),
-    Output("mol-building-blocks", "data", allow_duplicate=True),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("save-bbs-button", "n_clicks"),
-    State("bb-tabs", "value"),
-    State("bb-name-input", "value"),
-    State("bb-smiles-input", "value"),
-    State("selected-bb-fgs", "data"),
     State("selected-bb", "data"),
     State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def save_bbs(n_clicks, tab, name, smiles, fgs, selected_bb, bb_data):
-    # Save the current tab's edits, then save the building blocks to the molecule
-    new_bb_data, notifications = apply_tab_edits(tab, bb_data, selected_bb, name, smiles, fgs)
-    notifications = notifications + notify("Building blocks saved", "success")
-    return new_bb_data or no_update, new_bb_data or bb_data, notifications
+def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_data):
+    if not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    bb = bb_data[i]
+    try:
+        unchanged = canonical_smiles(smiles) == canonical_smiles(smiles_from_dict(bb["mol"]))
+        if not unchanged:
+            mol = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
+    except Exception:
+        return no_update, notify(f"Invalid SMILES {smiles}", "warning")
+    if unchanged:
+        raise PreventUpdate  # same molecule (e.g. set from the building block)
+    bb_patch = Patch()
+    bb_patch[i]["mol"] = mol
+    if smiles:
+        message = f"Changed building block {bb['name']} SMILES to {smiles}"
+    else:
+        message = f"Removed molecule from building block {bb['name']}"
+    return bb_patch, notify(message, "success")
 
 
-@callback(
-    Output("building-blocks", "data", allow_duplicate=True),
-    Output("selected-bb", "data", allow_duplicate=True),
-    Output("bb-name-input", "value", allow_duplicate=True),
-    Output("bb-smiles-input", "value", allow_duplicate=True),
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
-    Output("fg-select", "value", allow_duplicate=True),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("reset-bbs-button", "n_clicks"),
-    State("mol-building-blocks", "data"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    prevent_initial_call=True,
-)
-def reset_bbs(n_clicks, mol_bb_data, selected_bb, bb_data):
-    # Discard every unsaved change (on any tab) by going back to the saved building blocks
-    mol_bb_data = mol_bb_data or []
-    mol_names = [bb["name"] for bb in mol_bb_data]
-    names = [bb["name"] for bb in bb_data]
-    selected = None
-    if selected_bb:
-        i = int(selected_bb)
-        # Indices can shift between versions, so find the selection again by name
-        if names[i] in mol_names:
-            selected = str(mol_names.index(names[i]))
-        # Unless it was renamed (its saved name is no longer used)
-        elif i < len(mol_bb_data) and mol_names[i] not in names:
-            selected = str(i)
-
-    if selected is None:
-        return mol_bb_data, None, "", "", [], None, notify("Reset building blocks", "success")
-    bb = mol_bb_data[int(selected)]
-    fgs = bb["mol"]["functional_groups"] if bb["mol"] else []
-    return mol_bb_data, selected, bb["name"], smiles_from_dict(bb["mol"]), fgs, None, notify("Building blocks reset", "success")
 
 
 @callback(

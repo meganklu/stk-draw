@@ -22,7 +22,9 @@ from dash import (
     State,
     no_update,
     Patch,
+    ALL,
 )
+from dash.exceptions import PreventUpdate
 import stk
 from rdkit import Chem
 
@@ -30,6 +32,7 @@ from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
 from mesh_states.selection import highlight_spheres_mesh_state
 from utils.rdkit_drawing import draw_png
+from components.notification import notify
 
 
 def fg_options(fgs):
@@ -39,27 +42,23 @@ def fg_options(fgs):
     return []
 
 
-# Edit functional groups tab
-@callback(
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
-    Input("building-blocks", "data"),
-    Input("selected-bb", "data"),
-    prevent_initial_call=True,
-)
-def set_selected_bb_fgs(bb_data, selected_bb):
+def selected_bb_fgs(bb_data, selected_bb):
+    """The functional groups of the selected building block."""
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
-            return bb_mol_data["functional_groups"]
+            return bb_mol_data["functional_groups"] or []
     return []
 
 
+# Edit functional groups tab
 @callback(
     Output("fg-select", "data"),
-    Input("selected-bb-fgs", "data"),
+    Input("building-blocks", "data"),
+    Input("selected-bb", "data"),
 )
-def change_fg_options(fgs):
-    return fg_options(fgs)
+def change_fg_options(bb_data, selected_bb):
+    return fg_options(selected_bb_fgs(bb_data, selected_bb))
 
 
 @callback(
@@ -92,16 +91,48 @@ def enable_fg_tooltips(*disabled):
 
 
 @callback(
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("building-blocks", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("delete-fg-button", "n_clicks"),
     State("fg-select", "value"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def delete_fg(n_clicks, selected):
-    fg_patch = Patch()
-    del fg_patch[int(selected)]
-    return fg_patch, None
+def delete_fg(n_clicks, selected, selected_bb, bb_data):
+    if not selected or not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    bb_patch = Patch()
+    del bb_patch[i]["mol"]["functional_groups"][int(selected)]
+    return bb_patch, None, notify(
+        f"Deleted functional group {selected} from building block {bb_data[i]['name']}",
+        "success",
+    )
+
+
+def save_new_fgs(bb_data, selected_bb, new_fgs, description):
+    """
+    Return `(bb_patch, fg_options, selected_fg, notification)` for adding
+    `new_fgs` to the selected building block.
+    """
+    i = int(selected_bb)
+    name = bb_data[i]["name"]
+    if not new_fgs:
+        return no_update, no_update, no_update, notify(
+            f"No {description} functional groups found in building block {name}", "warning"
+        )
+    fgs = bb_data[i]["mol"]["functional_groups"] or []
+    all_fgs = fgs + new_fgs
+    bb_patch = Patch()
+    bb_patch[i]["mol"]["functional_groups"] = all_fgs
+    count = len(new_fgs)
+    # Select the first of the new fgs
+    return bb_patch, fg_options(all_fgs), str(len(fgs)), notify(
+        f"Added {count} {description} functional group{'s' if count > 1 else ''} to building block {name}",
+        "success",
+    )
 
 
 # Atom selection
@@ -118,46 +149,18 @@ def reset_selected_atoms(selected_bb, selected_fg, tab):
 
 @callback(
     Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("select-fg-atoms-button", "n_clicks"),
+    Input({"type": "select-fg-atoms-button", "key": ALL}, "n_clicks"),
     State("fg-select", "value"),
-    State("selected-bb-fgs", "data"),
+    State("selected-bb", "data"),
+    State("building-blocks", "data"),
     prevent_initial_call=True,
 )
-def select_fg_atoms(n_clicks, selected, fgs):
-    return fgs[int(selected)]["atoms"]
-
-
-@callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("select-fg-bonders-button", "n_clicks"),
-    State("fg-select", "value"),
-    State("selected-bb-fgs", "data"),
-    prevent_initial_call=True,
-)
-def select_fg_bonders(n_clicks, selected, fgs):
-    return fgs[int(selected)]["bonders"]
-
-
-@callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("select-fg-deleters-button", "n_clicks"),
-    State("fg-select", "value"),
-    State("selected-bb-fgs", "data"),
-    prevent_initial_call=True,
-)
-def select_fg_deleters(n_clicks, selected, fgs):
-    return fgs[int(selected)]["deleters"]
-
-
-@callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("select-fg-placers-button", "n_clicks"),
-    State("fg-select", "value"),
-    State("selected-bb-fgs", "data"),
-    prevent_initial_call=True,
-)
-def select_fg_placers(n_clicks, selected, fgs):
-    return fgs[int(selected)]["placers"]
+def select_fg_atoms(n_clicks, selected, selected_bb, bb_data):
+    if not selected or not any(n_clicks):
+        raise PreventUpdate
+    # "atoms", "bonders", "deleters" or "placers"
+    key = ctx.triggered_id["key"]
+    return selected_bb_fgs(bb_data, selected_bb)[int(selected)][key]
 
 
 @callback(
@@ -311,14 +314,14 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 
 @callback(
     Output("bb-modal-stack", "close", allow_duplicate=True),
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("building-blocks", "data", allow_duplicate=True),
     Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("add-fg-factory-save-button", "n_clicks"),
     State("building-blocks", "data"),
     State("selected-bb", "data"),
-    State("selected-bb-fgs", "data"),
     State("fg-factory-select", "value"),
     State("fg-string-input", "value"),
     State("bonders-select", "value"),
@@ -326,7 +329,7 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
     State("placers-select", "value"),
     prevent_initial_call=True,
 )
-def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, bonders, deleters, placers):
+def add_fg_factory(n_clicks, bb_data, selected_bb, fg_factory, fg_string, bonders, deleters, placers):
     bb_mol_data = bb_data[int(selected_bb)]["mol"]
     bb_mol = mol_from_dict(bb_mol_data)
 
@@ -346,12 +349,10 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fgs, fg_factory, fg_string, b
                 [int(i) for i in placers] or None,
             ),
         )
-    fgs = fgs or []
-    new_fgs = mol_to_dict(new_mol)["functional_groups"]
-    all_fgs = fgs + new_fgs
-    # Select the first of the new fgs (or clear the selection)
-    selected_fg = str(len(fgs)) if new_fgs else None
-    return "add-fg-factory-modal", all_fgs, fg_options(all_fgs), selected_fg, None
+    new_fgs = mol_to_dict(new_mol)["functional_groups"] or []
+    description = "ring amine" if fg_factory == "Ring amine factory" else f"SMARTS {fg_string}"
+    bb_patch, options, selected_fg, notification = save_new_fgs(bb_data, selected_bb, new_fgs, description)
+    return "add-fg-factory-modal", bb_patch, options, selected_fg, None, notification
 
 
 # Single atom functional group modal
@@ -436,20 +437,20 @@ def enable_add_single_atom_fg_button(atom, quantity):
 
 @callback(
     Output("bb-modal-stack", "close", allow_duplicate=True),
-    Output("selected-bb-fgs", "data", allow_duplicate=True),
+    Output("building-blocks", "data", allow_duplicate=True),
     Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
     Output("single-atom-fg-select", "value", allow_duplicate=True),
     Output("single-atom-fg-quantity-input", "value"),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("add-single-atom-fg-save-button", "n_clicks"),
     State("building-blocks", "data"),
     State("selected-bb", "data"),
-    State("selected-bb-fgs", "data"),
     State("single-atom-fg-select", "value"),
     State("single-atom-fg-quantity-input", "value"),
     prevent_initial_call=True,
 )
-def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
+def add_single_atom_fg(n_clicks, bb_data, selected_bb, atom_id, quantity):
     bb_mol_data = bb_data[int(selected_bb)]["mol"]
     bb_mol = mol_from_dict(bb_mol_data)
 
@@ -460,12 +461,10 @@ def add_single_atom_fg(n_clicks, bb_data, selected_bb, fgs, atom_id, quantity):
             stk.SingleAtom(atom) for i in range(quantity)
         )
     )
-    fgs = fgs or []
-    new_fgs = mol_to_dict(new_mol)["functional_groups"]
-    all_fgs = fgs + new_fgs
-    # Select the first of the new fgs (or clear the selection)
-    selected_fg = str(len(fgs)) if new_fgs else None
-    return "add-single-atom-fg-modal", all_fgs, fg_options(all_fgs), selected_fg, None, 1
+    new_fgs = mol_to_dict(new_mol)["functional_groups"] or []
+    description = f"single atom (atom {atom_id}: {atom.__class__.__name__})"
+    bb_patch, options, selected_fg, notification = save_new_fgs(bb_data, selected_bb, new_fgs, description)
+    return "add-single-atom-fg-modal", bb_patch, options, selected_fg, None, 1, notification
 
 
 # Rendering

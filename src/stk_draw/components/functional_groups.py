@@ -209,10 +209,14 @@ select_fg_dropdown = dmc.Menu(
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Select atoms", id="select-fg-atoms-button", n_clicks=0),
-                dmc.MenuItem("Select bonders", id="select-fg-bonders-button", n_clicks=0),
-                dmc.MenuItem("Select deleters", id="select-fg-deleters-button", n_clicks=0),
-                dmc.MenuItem("Select placers", id="select-fg-placers-button", n_clicks=0),
+                *[
+                    dmc.MenuItem(
+                        f"Select {key}",
+                        id={"type": "select-fg-atoms-button", "key": key},
+                        n_clicks=0,
+                    )
+                    for key in ("atoms", "bonders", "deleters", "placers")
+                ],
                 dmc.MenuDivider(),
                 dmc.MenuItem("Deselect", id="deselect-fg-atoms-button", n_clicks=0),
             ]

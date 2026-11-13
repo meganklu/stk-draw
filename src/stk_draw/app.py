@@ -88,7 +88,7 @@ app.layout = dmc.MantineProvider(
     defaultColorScheme="auto",
     children=html.Div([
         graph_stores(initial_graph_data),
-        mol_stores(initial_bb_data),
+        mol_stores(),
         bb_stores(initial_bb_data),
         view_stores(initial_tube_radius, initial_sphere_radius),
         dmc.NotificationContainer(

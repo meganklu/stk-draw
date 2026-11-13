@@ -16,15 +16,11 @@ def graph_stores(initial_graph_data):
         ]
     )
 
-def mol_stores(initial_bb_data):
+def mol_stores():
     return html.Div(
         id="mol-stores",
         children=[
             dcc.Store(id="mol", data=None),
-            dcc.Store(
-                id="mol-building-blocks",
-                data=initial_bb_data
-            ),
             dcc.Store(id="selected-atoms", data=None),
             dcc.Store(id="selected-bonds", data=None),
             dcc.Store(id="optimizer", data=None),
@@ -42,8 +38,6 @@ def view_stores(initial_tube_radius, initial_sphere_radius):
             dcc.Store(id="topology-graph-view-settled"),
             dcc.Store(id="stk-molecule-view-settled"),
             dcc.Store(id="building-block-view-settled"),
-            # Last seen building blocks modal tab/open state (determine which tab was just left)
-            dcc.Store(id="bb-modal-previous-state"),
             dcc.Store(id="last-notification", data=None),
         ]
     )
@@ -61,6 +55,5 @@ def bb_stores(initial_bb_data):
             dcc.Store(id="random-seed", data=0),
             dcc.Store(id="rendered-bb-atomlite", data=None),
             dcc.Store(id="selected-bb-atoms", data=None),
-            dcc.Store(id="selected-bb-fgs", data=None),
         ]
     )
