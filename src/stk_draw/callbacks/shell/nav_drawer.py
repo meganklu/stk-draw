@@ -1,9 +1,9 @@
 """
-Layout Callbacks
-================
+Navigation Drawer Callbacks
+===========================
 
 
-Callbacks for the window layout and navigation drawer.
+Callbacks for opening and closing the navigation drawer.
 """
 
 from dash import (
@@ -12,15 +12,6 @@ from dash import (
     Input,
     Output,
 )
-
-
-@callback(
-    Output("workspace", "sizes"),
-    Output("views-splitter", "sizes"),
-    Input("reset-window-layout-button", "n_clicks")
-)
-def reset_window_layout(n_clicks):
-    return ["8rem", 100], [50, 50]
 
 
 @callback(

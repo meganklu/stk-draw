@@ -74,6 +74,42 @@ graph_type_card = dmc.Card(
 )
 
 
+workspace_layout_menu = html.Div(
+    [
+        dmc.Group(
+            children=[
+                html.Div("Workspace layout", className="menu-label"),
+                with_tooltip(
+                    dmc.Button(
+                        "Reset workspace layout",
+                        id="reset-workspace-layout-button",
+                        n_clicks=0,
+                    ),
+                    id="reset-workspace-style-tooltip",
+                    label="Select topology graph with workspace",
+                ),
+            ],
+            gap="sm",
+            justify="center",
+            className="menu-row",
+        ),
+    ]
+)
+
+
+workspace_layout_card = dmc.Card(
+    [
+        html.Div(
+            workspace_layout_menu,
+            className="menu-card-header"
+        ),
+    ],
+    id="workspace-layout-card",
+    withBorder=True,
+    padding=0,
+)
+
+
 nav_drawer = dmc.Drawer(
     title="stk-draw",
     id="nav-drawer",
@@ -82,12 +118,7 @@ nav_drawer = dmc.Drawer(
     children=dmc.Stack(
         [
             graph_type_card,
-            dmc.Button(
-                "Reset window layout",
-                id="reset-window-layout-button",
-                variant="light",
-                n_clicks=0,
-            ),
+            workspace_layout_card,
         ],
         gap="md",
     ),

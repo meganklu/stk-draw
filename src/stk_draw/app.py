@@ -17,7 +17,7 @@ from components.shell.stores import app_stores
 from components.stk_molecule.stores import mol_stores
 from components.topology_graph.stores import graph_stores
 from components.topology_types.coming_soon import coming_soon
-from components.workspace import workspace
+from components.shell.workspace import workspace
 from settings.theme import THEME
 
 scripts = [
