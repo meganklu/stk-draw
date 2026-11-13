@@ -69,9 +69,10 @@ import time
     Output("selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("new-button", "n_clicks"),
+    Input("open-new-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def new_graph(n_clicks):
+def new_graph(file_n_clicks, open_n_clicks):
     graph = TopologyGraph("")
     return (
         graph.to_dict(),

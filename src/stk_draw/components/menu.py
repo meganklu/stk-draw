@@ -22,6 +22,7 @@ graph_open_dropdown = dmc.Menu(
         ),
         dmc.MenuDropdown(
             [
+                dmc.MenuItem("Open new graph", id="open-new-button", n_clicks=0),
                 open_graph_file_item("graph-menu", "Open from file"),
                 dmc.MenuItem("Open from stk", id="open-from-stk-button", n_clicks=0),
             ]
