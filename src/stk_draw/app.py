@@ -43,7 +43,7 @@ server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
 initial_graph = TopologyGraph.from_stk_code(
-    "TwoPlusfour", "cage", stk.cage.TwoPlusFour
+    "TwoPlusFour", "cage", stk.cage.TwoPlusFour
 )
 initial_graph_data = initial_graph.to_dict()
 
