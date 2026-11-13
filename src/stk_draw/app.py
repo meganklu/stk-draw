@@ -43,7 +43,7 @@ server = app.server
 
 # TopologyGraph initialization with 3p6 triangle
 initial_graph = TopologyGraph.from_stk_code(
-    "ThreePlusSix", "cage", stk.cage.ThreePlusSix
+    "TwoPlusfour", "cage", stk.cage.TwoPlusFour
 )
 initial_graph_data = initial_graph.to_dict()
 
@@ -55,7 +55,18 @@ bb1 = stk.BuildingBlock(
 )
 
 bb2 = stk.BuildingBlock(
-    smiles="C1=NC=CC(C2=CC=CC(C3=CC=NC=C3)=C2)=C1",
+    smiles="N1=CC=CC(C#CC2=CC=CC(C#CC3=CC=CN=C3)=C2)=C1",
+    functional_groups=[
+        stk.SmartsFunctionalGroupFactory(
+            smarts="[#6]~[#7X2]~[#6]",
+            bonders=(1,),
+            deleters=(),
+        ),
+    ],
+)
+
+bb3 = stk.BuildingBlock(
+    smiles="N1=CC=CC(C#CC2=CN=CC=C2)=C1",
     functional_groups=[
         stk.SmartsFunctionalGroupFactory(
             smarts="[#6]~[#7X2]~[#6]",
@@ -66,8 +77,9 @@ bb2 = stk.BuildingBlock(
 )
 
 initial_bb_data = [
-    {"name": "bb1", "mol": mol_to_dict(bb1), "vertices": None},
-    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": None},
+    {"name": "bb1", "mol": mol_to_dict(bb1), "vertices": (0, 1)},
+    {"name": "bb2", "mol": mol_to_dict(bb2), "vertices": (2, 4)},
+    {"name": "bb3", "mol": mol_to_dict(bb3), "vertices": (3, 5)},
 ]
 
 
