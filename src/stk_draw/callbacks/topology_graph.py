@@ -872,6 +872,32 @@ def generate_stk_code(graph_data):
     return graph.to_code_block()
 
 
+@callback(
+    Output("download-stk-code", "data"),
+    Input("export-stk-code-button", "n_clicks"),
+    State("stk-code-highlight", "code"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def export_stk_code(n_clicks, stk_code, graph_data):
+    return dict(
+        content=stk_code,
+        filename=f"{graph_data['name']}_code.py",
+    )
+
+
+@callback(
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("download-stk-code", "data"),
+    prevent_initial_call=True,
+)
+def export_stk_code_message(export_data):
+    return notify(
+        f"Exported topology graph stk code to file {export_data['filename']}",
+        "success",
+    )
+
+
 # Clean up
 @callback(
     Output("graph", "data"),

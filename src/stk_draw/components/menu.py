@@ -1,4 +1,4 @@
-from dash import html
+from dash import dcc, html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
@@ -32,6 +32,35 @@ graph_open_dropdown = dmc.Menu(
     # dcc.Upload must stay mounted while its file dialog is open
     keepMounted=True,
     position="bottom-start",
+)
+
+
+graph_export_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "Export",
+                id="export-graph-dropdown-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Export stk code", id="stk-code-button", n_clicks=0,),
+            ]
+        ),
+    ],
+    id="export-graph-dropdown",
+    keepMounted=True,
+    position="bottom-start",
+)
+
+
+graph_downloads = html.Div(
+    [
+        dcc.Download(id="download-stk-code"),
+    ]
 )
 
 
@@ -117,7 +146,7 @@ optimize_dropdown = dmc.Menu(
     position="bottom-start",
 )
 
-# TODO: reaction factory modal
+# TODO: reaction factory modal (add and edit reaction factories)
 add_reaction_factory_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
@@ -192,6 +221,18 @@ view_menu = html.Div(
 
 stk_code_modal = dmc.Modal(
     [
+        dmc.Group(
+            children=[
+                dmc.Button(
+                    "Export stk code (.py)",
+                    id="export-stk-code-button",
+                    n_clicks=0,
+                ),
+            ],
+            justify="center",
+            mb="xs",
+            className="menu-row",
+        ),
         dmc.CodeHighlight(
             code="",
             id="stk-code-highlight",
@@ -210,74 +251,86 @@ stk_code_modal = dmc.Modal(
 )
 
 
-graph_menu = dmc.Group(
-    children=[
-        html.Div("Topology graph", className="menu-label"),
-        graph_open_dropdown,
-        interaction_mode_control,
-        vertex_type_select,
-        with_tooltip(
-            dmc.Button(
-                "Add vertex",
-                id="add-vertex-button",
-                n_clicks=0,
-                disabled=True,
-            ),
-            id="add-vertex-tooltip",
-            label="Select vertex type",
+graph_menu = html.Div(
+    [
+        dmc.Group(
+            children=[
+                html.Div("Topology graph", className="menu-label"),
+                graph_open_dropdown,
+                graph_export_dropdown,
+            ],
+            gap="sm",
+            justify="center",
+            mb="xs",
+            className="menu-row",
         ),
-        with_tooltip(
-            dmc.Button(
-                "Delete",
-                id="delete-button",
-                n_clicks=0,
-                disabled=True,
-            ),
-            id="delete-tooltip",
-            label="Select vertices or edges to delete",
-        ),
-        dmc.Popover(
-            [
-                dmc.PopoverTarget(
+        dmc.Group(
+            children=[
+                interaction_mode_control,
+                vertex_type_select,
+                with_tooltip(
                     dmc.Button(
-                        "Clean up",
-                        id="clean-up-layout-button",
+                        "Add vertex",
+                        id="add-vertex-button",
                         n_clicks=0,
+                        disabled=True,
                     ),
+                    id="add-vertex-tooltip",
+                    label="Select vertex type",
                 ),
-                dmc.PopoverDropdown(
-                    dmc.NumberInput(
-                        label="Scale",
-                        placeholder="Enter scale",
-                        id="clean-up-scale-input",
-                        value=1,
-                        min=0,
-                        startValue=1,
-                        step=0.1,
-                        allowNegative=False,
-                        allowDecimal=True,
-                        decimalScale=2,
-                        fixedDecimalScale=True,
-                    )
+                with_tooltip(
+                    dmc.Button(
+                        "Delete",
+                        id="delete-button",
+                        n_clicks=0,
+                        disabled=True,
+                    ),
+                    id="delete-tooltip",
+                    label="Select vertices or edges to delete",
+                ),
+                dmc.Popover(
+                    [
+                        dmc.PopoverTarget(
+                            dmc.Button(
+                                "Clean up",
+                                id="clean-up-layout-button",
+                                n_clicks=0,
+                            ),
+                        ),
+                        dmc.PopoverDropdown(
+                            dmc.NumberInput(
+                                label="Scale",
+                                placeholder="Enter scale",
+                                id="clean-up-scale-input",
+                                value=1,
+                                min=0,
+                                startValue=1,
+                                step=0.1,
+                                allowNegative=False,
+                                allowDecimal=True,
+                                decimalScale=2,
+                                fixedDecimalScale=True,
+                            )
+                        ),
+                    ],
+                    id="clean-up-popover",
+                    width=200,
+                    position="top",
+                    withArrow=True,
                 ),
             ],
-            id="clean-up-popover",
-            width=200,
-            position="top",
-            withArrow=True,
+            gap="sm",
+            justify="center",
+            className="menu-row",
         ),
-        dmc.Button(
-            "Get stk code",
-            id="stk-code-button",
-            n_clicks=0,
-        ),
+        graph_downloads,
         stk_graphs_modal,
         stk_code_modal,
-    ],
-    gap="sm",
-    justify="center",
-    className="menu-row",
+    ]
+
 )
+
+
 
 
 bb_modal_stack = dmc.ModalStack(
