@@ -15,7 +15,7 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-from stk_utils.topology_types import vertex_types
+from topology_types import TOPOLOGY_TYPES
 from components.common.notification import notify
 
 
@@ -66,7 +66,7 @@ def set_graph_type_select(graph_data, current_type, selected_vertices):
         return no_update, no_update, None
     return (
         graph_data["type"],
-        vertex_types(graph_data["type"]),
+        TOPOLOGY_TYPES[graph_data["type"]].vertex_types,
         None,
     )
 
@@ -86,7 +86,7 @@ def change_graph_type(type):
     graph_patch["type"] = type
     return (
         graph_patch,
-        vertex_types(type),
+        TOPOLOGY_TYPES[type].vertex_types,
         None,
         notify(f"Graph type changed to {type}", "success"),
     )

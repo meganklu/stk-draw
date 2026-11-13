@@ -12,8 +12,9 @@ from dash import (
     Output,
     State,
 )
+from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
-from stk_utils.topology_graphs import TOPOLOGY_GRAPHS, topology_graph_options
+from topology_types import TOPOLOGY_TYPES
 from components.common.notification import notify
 
 
@@ -29,22 +30,27 @@ def open_stk_graph_modal(n_clicks):
 @callback(
     Output("graph-stk-graph-select", "data"),
     Output("graph-stk-graph-select", "value", allow_duplicate=True),
-    Input("graph-type-select", "value"),
+    Input("graph-stk-graph-modal", "opened"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def set_stk_graph_select(type):
-    return topology_graph_options(type), None
+def set_stk_graph_select(opened, graph_data):
+    """Offer the stk graphs of the current graph's topology type."""
+    if not opened:
+        raise PreventUpdate
+    topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
+    return list(topology_type.stk_graphs) if topology_type else [], None
 
 
 @callback(
     Output("graph-stk-graph-code-highlight", "code"),
     Output("graph-stk-graph-code-highlight", "styles"),
     Input("graph-stk-graph-select", "value"),
-    State("graph-type-select", "value"),
+    State("graph", "data"),
 )
-def show_stk_graph_docs(stk_graph, type):
+def show_stk_graph_docs(stk_graph, graph_data):
     if stk_graph:
-        module = TOPOLOGY_GRAPHS[type][stk_graph]
+        module = TOPOLOGY_TYPES[graph_data["type"]].stk_graphs[stk_graph]
         return module.__doc__, {}
     return "", {"display": "none"}
 
@@ -64,11 +70,12 @@ def enable_open_stk_button(stk_graph):
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("graph-open-stk-graph-button", "n_clicks"),
     State("graph-stk-graph-select", "value"),
-    State("graph-type-select", "value"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def open_stk_graph(n_clicks, stk_graph, type):
-    module = TOPOLOGY_GRAPHS[type][stk_graph]
+def open_stk_graph(n_clicks, stk_graph, graph_data):
+    type = graph_data["type"]
+    module = TOPOLOGY_TYPES[type].stk_graphs[stk_graph]
     graph = TopologyGraph.from_stk_code(stk_graph, type, module)
     return (
         graph.to_dict(),

@@ -1,6 +1,6 @@
 import dash_mantine_components as dmc
 
-from stk_utils.topology_types import topology_type_options
+from topology_types import topology_type_options
 
 
 graph_type_select = dmc.Select(

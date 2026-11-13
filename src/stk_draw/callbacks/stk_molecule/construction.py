@@ -16,9 +16,8 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from stk_utils.stk_dict import mol_to_dict
-from stk_utils.topology_types import vertex_classes
-from stk_utils.custom_topology import CustomTopology
 from stk_utils.building_blocks import bbs_from_data
+from topology_types import TOPOLOGY_TYPES
 from components.common.notification import notify
 import stk
 
@@ -42,51 +41,18 @@ def build_mol(graph_data, bb_data, optimizer, drag):
     except ValueError as e:
         return None, notify(str(e), "danger"), no_update
 
-    if not graph_data["type"]:
+    topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
+    if topology_type is None:
         return (
             None,
             notify("Select a topology graph type", "danger"),
             no_update,
         )
+    if not topology_type.supported:
+        # Nothing to build until the type has a molecule builder
+        return None, no_update, no_update
     if not graph_data["vertices"]:
         return None, notify("Add vertices to the graph", "warning"), no_update
-
-    vertex_mapping = vertex_classes(graph_data["type"])
-    try:
-        vertex_prototypes = [
-            vertex_mapping[k["type"]](
-                id=k["id"],
-                position=k["position"],
-                use_neighbor_placement=False,
-                aligner_edge=0,
-            )
-            for k in graph_data["vertices"]
-        ]
-    except KeyError:
-        return (
-            None,
-            notify(
-                f"Change vertex types for graph type {graph_data['type']}",
-                "danger",
-            ),
-            no_update,
-        )
-    id_mapping: dict[int, stk.Vertex] = {
-        i.get_id(): i for i in vertex_prototypes
-    }
-
-    edge_prototypes = []
-    for edge in graph_data["edges"]:
-        for _ in range(edge["num_connections"]):
-            edge_prototypes.append(
-                stk.Edge(
-                    id=len(edge_prototypes),
-                    vertex1=id_mapping[edge["vertex1_id"]],
-                    vertex2=id_mapping[edge["vertex2_id"]],
-                    periodicity=(0, 0, 0),
-                    position=None,
-                )
-            )
 
     stk_optimizer = stk.NullOptimizer()
     notification = no_update
@@ -98,32 +64,11 @@ def build_mol(graph_data, bb_data, optimizer, drag):
         notification = notify("Molecule optimized with MCHammer", "success")
 
     try:
-        mol = stk.ConstructedMolecule(
-            topology_graph=CustomTopology(
-                topology_type="cage",
-                building_blocks=building_blocks,
-                vertex_prototypes=vertex_prototypes,
-                edge_prototypes=edge_prototypes,
-                # vertex_alignments=vertex_alignments,
-                # vertex_positions=vertex_positions,
-                reaction_factory=stk.DativeReactionFactory(
-                    stk.GenericReactionFactory(
-                        bond_orders={
-                            frozenset(
-                                {
-                                    stk.GenericFunctionalGroup,
-                                    stk.SingleAtom,
-                                }
-                            ): 9,
-                        },
-                    ),
-                ),
-                # num_processes: int = 1,
-                # optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
-                # scale_multiplier: float = 1.0,
-                optimizer=stk_optimizer,
-            ),
+        mol = topology_type.build_molecule(
+            graph_data, building_blocks, stk_optimizer
         )
+    except ValueError as e:
+        return None, notify(str(e), "danger"), no_update
     except Exception as e:
         return (
             None,

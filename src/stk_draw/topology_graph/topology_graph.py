@@ -2,7 +2,7 @@ from collections import abc
 
 import networkx as nx
 import numpy as np
-from stk_utils.topology_types import TOPOLOGY_TYPES
+from topology_types import TOPOLOGY_TYPES
 from topology_graph.edge import Edge
 from topology_graph.vertex import Vertex
 
@@ -527,7 +527,7 @@ class TopologyGraph:
         name = ''.join(word.capitalize() for word in self._name.split("_"))
 
         parent = (
-            str(TOPOLOGY_TYPES[self._type][2])
+            str(TOPOLOGY_TYPES[self._type].base_class)
             .replace("._internal.topology_graphs", "")
             .replace("<class '", "")
             .replace("'>", "")
