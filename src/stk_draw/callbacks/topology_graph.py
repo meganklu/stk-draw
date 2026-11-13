@@ -173,7 +173,8 @@ def rename(graph_data):
     prevent_initial_call=True,
 )
 def save_name(name, graph_data):
-    if name == graph_data["name"]:
+    old_name = graph_data["name"]
+    if name == old_name:
         # The input was set from the graph, not changed by the user
         raise PreventUpdate
     # Change graph name
@@ -181,7 +182,7 @@ def save_name(name, graph_data):
     graph_patch["name"] = name
     return (
         graph_patch,
-        notify(f"Changed topology graph name to {name}", "success"),
+        notify(f"Renamed topology graph {old_name} to {name}", "success"),
     )
 
 
