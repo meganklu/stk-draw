@@ -20,6 +20,7 @@ header = dmc.Group(
             lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun", width=25), label="Switch to dark mode"),
             darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon", width=25), label="Switch to light mode"),
             id="color-mode-toggle",
+            variant="filled",
             size="xl",
         ),
     ],

@@ -167,8 +167,22 @@
     min-width: 0;
 }
 
+/* stretch buttons to the tallest in their line, so a button whose text
+   wraps doesn't stand taller than its neighbours (!important overrides the
+   alignment Group sets inline) */
+.menu-row {
+    align-items: stretch !important;
+}
+
+/* keep the other controls (labels, selects, switches) centered at their own height */
+.menu-row > :not(.mantine-Button-root, :has(> .mantine-Button-root)) {
+    align-self: center;
+}
+
+/* fill the stretched tooltip wrapper */
 .menu-row .mantine-Button-root {
     width: 100%;
+    height: 100%;
 }
 
 /* menu tabs with tooltip fill width */

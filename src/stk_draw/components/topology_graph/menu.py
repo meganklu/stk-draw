@@ -170,7 +170,7 @@ graph_menu = html.Div(
     [
         dmc.Group(
             children=[
-                html.Div("Topology graph", className="menu-label"),
+                dmc.Text("Topology graph", size="lg", className="menu-label"),
                 dmc.Group(
                     [
                         graph_file_dropdown,

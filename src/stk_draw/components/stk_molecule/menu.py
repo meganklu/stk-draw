@@ -127,7 +127,7 @@ mol_menu = html.Div(
     [
         dmc.Group(
             children=[
-                html.Div("Molecule", className="menu-label"),
+                dmc.Text("Molecule", size="lg", className="menu-label"),
                 dmc.Group([mol_file_dropdown, mol_view_dropdown], gap=0),
             ],
             gap="sm",
