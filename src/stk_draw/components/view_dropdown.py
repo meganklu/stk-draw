@@ -93,4 +93,5 @@ view_dropdown = dmc.Menu(
     ],
     id="view-dropdown",
     position="bottom-start",
+    keepMounted=True,
 )
