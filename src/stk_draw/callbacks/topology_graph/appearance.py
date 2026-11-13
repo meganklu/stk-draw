@@ -17,12 +17,12 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
-from components.topology_graph.modals import vertex_color_selector
+from components.topology_graph.modals import graph_vertex_color_inputs
 from components.common.notification import notify
 
 
 @callback(
-    Output("vertex-colors-modal-button", "disabled"),
+    Output("graph-vertex-colors-modal-button", "disabled"),
     Input("graph", "data"),
 )
 def enable_color_modal(graph_data):
@@ -32,21 +32,21 @@ def enable_color_modal(graph_data):
 
 
 @callback(
-    Output("vertex-colors-modal", "opened", allow_duplicate=True),
-    Output("vertex-colors-selector", "children", allow_duplicate=True),
-    Input("vertex-colors-modal-button", "n_clicks"),
+    Output("graph-vertex-colors-modal", "opened", allow_duplicate=True),
+    Output("graph-vertex-colors-selector", "children", allow_duplicate=True),
+    Input("graph-vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
 def open_color_modal(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
-    return True, vertex_color_selector(graph)
+    return True, graph_vertex_color_inputs(graph)
 
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input({"type": "vertex-color-input", "vertex_type": ALL}, "value"),
+    Input({"type": "graph-vertex-color-input", "vertex_type": ALL}, "value"),
     State("graph", "data"),
     prevent_initial_call=True,
 )

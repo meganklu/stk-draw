@@ -21,16 +21,16 @@ from components.common.notification import notify
 
 clientside_callback(
     ClientsideFunction(namespace="export", function_name="export_graphics"),
-    Input("graph-to-png-button", "n_clicks"),
-    State("topology-graph-view", "id"),
+    Input("graph-export-png-button", "n_clicks"),
+    State("graph-view", "id"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
 
 
 @callback(
-    Output("stk-code-modal", "opened"),
-    Input("stk-code-button", "n_clicks"),
+    Output("graph-stk-code-modal", "opened"),
+    Input("graph-stk-code-modal-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_stk_code_modal(n_clicks):
@@ -38,7 +38,7 @@ def open_stk_code_modal(n_clicks):
 
 
 @callback(
-    Output("stk-code-highlight", "code"),
+    Output("graph-stk-code-highlight", "code"),
     Input("graph", "data"),
 )
 def generate_stk_code(graph_data):
@@ -47,9 +47,9 @@ def generate_stk_code(graph_data):
 
 
 @callback(
-    Output("download-stk-code", "data"),
-    Input("export-stk-code-button", "n_clicks"),
-    State("stk-code-highlight", "code"),
+    Output("graph-stk-code-download", "data"),
+    Input("graph-export-stk-code-button", "n_clicks"),
+    State("graph-stk-code-highlight", "code"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
@@ -62,7 +62,7 @@ def export_stk_code(n_clicks, stk_code, graph_data):
 
 @callback(
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("download-stk-code", "data"),
+    Input("graph-stk-code-download", "data"),
     prevent_initial_call=True,
 )
 def export_stk_code_message(export_data):

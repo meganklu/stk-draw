@@ -26,7 +26,7 @@ clientside_callback(
 
 @callback(
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("download-graphics", "data"),
+    Input("graphics-download", "data"),
     prevent_initial_call=True,
 )
 def export_graphics_message(export_data):

@@ -1,18 +1,18 @@
 from dash import html
 import dash_mantine_components as dmc
 
-from components.building_blocks.modal import building_blocks_modal
+from components.building_blocks.modal import bb_modal
 from components.building_blocks.functional_groups import (
-    add_fg_factory_modal,
-    add_single_atom_fg_modal,
+    fg_factory_modal,
+    fg_single_atom_modal,
 )
 
 
 bb_modal_stack = dmc.ModalStack(
     [
-        building_blocks_modal,
-        add_fg_factory_modal,
-        add_single_atom_fg_modal,
+        bb_modal,
+        fg_factory_modal,
+        fg_single_atom_modal,
     ],
     id="bb-modal-stack",
 )
@@ -23,7 +23,7 @@ bb_menu = html.Div(
             children=[
                 html.Div("Building blocks", className="menu-label"),
                 dmc.Select(
-                    id="menu-bb-select",
+                    id="bb-menu-select",
                     className="menu-select",
                     data=[],
                     value=None,
@@ -40,12 +40,12 @@ bb_menu = html.Div(
             children=[
                 dmc.Button(
                     "Edit building blocks",
-                    id="edit-bbs-button",
+                    id="bb-modal-button",
                     n_clicks=0,
                 ),
                 dmc.Button(
                     "Add new building block",
-                    id="menu-add-bb-button",
+                    id="bb-menu-add-button",
                     n_clicks=0,
                 ),
             ],

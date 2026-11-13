@@ -3,8 +3,8 @@ import dash_mantine_components as dmc
 from stk_utils.topology_types import topology_type_options
 
 
-type_select = dmc.Select(
-    id="type-select",
+graph_type_select = dmc.Select(
+    id="graph-type-select",
     className="menu-select",
     label="Topology graph type",
     data=topology_type_options(),
@@ -20,6 +20,6 @@ nav_drawer = dmc.Drawer(
     opened=False,
     keepMounted=True,
     children=[
-        type_select,
+        graph_type_select,
     ],
 )

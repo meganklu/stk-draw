@@ -20,7 +20,7 @@ def atom_role_select(label, select_id, placeholder, mb=None, required=False):
     )
 
 
-add_fg_factory_menu = html.Div(
+fg_factory_menu = html.Div(
     children=[
         dmc.Box(
             dmc.Select(
@@ -67,12 +67,12 @@ fg_factory_card = dmc.Card(
 )
 
 
-add_fg_factory_modal = dmc.ManagedModal(
+fg_factory_modal = dmc.ManagedModal(
     [
         html.Div(
             children=dmc.Grid(
                 [
-                    dmc.GridCol(add_fg_factory_menu, span={"base": 12, "sm": 7}),
+                    dmc.GridCol(fg_factory_menu, span={"base": 12, "sm": 7}),
                     dmc.GridCol(fg_factory_card, span={"base": 12, "sm": 5}),
                 ],
                 align="center",
@@ -83,31 +83,31 @@ add_fg_factory_modal = dmc.ManagedModal(
             with_tooltip(
                 dmc.Button(
                     "Add",
-                    id="add-fg-factory-save-button",
+                    id="fg-factory-add-button",
                     n_clicks=0,
                 ),
-                id="add-fg-factory-save-tooltip",
+                id="fg-factory-add-tooltip",
                 label="Input SMARTS string and select bonders to add functional group factory",
             ),
             className="modal-footer",
             justify="flex-end",
         ),
     ],
-    id="add-fg-factory-modal",
+    id="fg-factory-modal",
     title="Add functional group factory",
     size=800,
     centered=True,
 )
 
 
-add_single_atom_fg_menu = dmc.Group(
+fg_single_atom_menu = dmc.Group(
     # Updated with the current building blocks
     children=[
         dmc.Select(
             label="Atom",
             required=True,
             placeholder="Select atom",
-            id="single-atom-fg-select",
+            id="fg-single-atom-select",
             className="menu-select",
             data=[],
             value=None,
@@ -118,7 +118,7 @@ add_single_atom_fg_menu = dmc.Group(
             label="Quantity",
             required=True,
             placeholder="Enter number of functional groups",
-            id="single-atom-fg-quantity-input",
+            id="fg-single-atom-quantity-input",
             value=1,
             min=1,
             startValue=1,
@@ -132,77 +132,77 @@ add_single_atom_fg_menu = dmc.Group(
 )
 
 
-add_single_atom_fg_card = dmc.Card(
+fg_single_atom_card = dmc.Card(
     html.Div(
-        dmc.Image(id="single-atom-fg-image", src="", fit="contain"),
+        dmc.Image(id="fg-single-atom-image", src="", fit="contain"),
         className="card-body card-image-body",
         style={"aspectRatio": "5 / 3"},
     ),
-    id="single-atom-fg-image-card",
+    id="fg-single-atom-image-card",
     withBorder=True,
     padding=0,
 )
 
 
-add_single_atom_fg_modal = dmc.ManagedModal(
+fg_single_atom_modal = dmc.ManagedModal(
     [
         html.Div(
             children=[
-                add_single_atom_fg_menu,
-                add_single_atom_fg_card
+                fg_single_atom_menu,
+                fg_single_atom_card
             ],
         ),
         dmc.Group(
             with_tooltip(
                 dmc.Button(
                     "Add",
-                    id="add-single-atom-fg-save-button",
+                    id="fg-single-atom-add-button",
                     n_clicks=0,
                 ),
-                id="add-single-atom-fg-save-tooltip",
+                id="fg-single-atom-add-tooltip",
                 label="Select atom and enter quantity to add single atom functional group(s)",
             ),
             className="modal-footer",
             justify="flex-end",
         ),
     ],
-    id="add-single-atom-fg-modal",
+    id="fg-single-atom-modal",
     title="Add single atom functional group",
     size=800,
     centered=True,
 )
 
 
-add_fg_dropdown = dmc.Menu(
+fg_add_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
             dmc.Button(
                 "Add new functional group",
-                id="add-fg-dropdown-button",
+                id="fg-add-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
             boxWrapperProps={"w": "100%"},
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Add functional group factory", id="add-fg-factory-button", n_clicks=0),
-                dmc.MenuItem("Add SMARTS functional group factory", id="add-smarts-fg-factory-button", n_clicks=0),
+                dmc.MenuItem("Add functional group factory", id="fg-factory-modal-button", n_clicks=0),
+                dmc.MenuItem("Add SMARTS functional group factory", id="fg-smarts-factory-modal-button", n_clicks=0),
                 dmc.MenuDivider(),
-                dmc.MenuItem("Add single atom functional group", id="add-single-atom-fg-button", n_clicks=0),
+                dmc.MenuItem("Add single atom functional group", id="fg-single-atom-modal-button", n_clicks=0),
             ],
         ),
     ],
-    id="add-fg-dropdown",
+    id="fg-add-dropdown",
     position="bottom-start",
 )
 
 
-select_fg_dropdown = dmc.Menu(
+fg_select_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
             dmc.Button(
                 "Select functional group atoms",
-                id="select-fg-dropdown-button",
+                id="fg-select-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
             boxWrapperProps={"w": "100%"},
@@ -212,22 +212,22 @@ select_fg_dropdown = dmc.Menu(
                 *[
                     dmc.MenuItem(
                         f"Select {key}",
-                        id={"type": "select-fg-atoms-button", "key": key},
+                        id={"type": "fg-select-atoms-button", "key": key},
                         n_clicks=0,
                     )
                     for key in ("atoms", "bonders", "deleters", "placers")
                 ],
                 dmc.MenuDivider(),
-                dmc.MenuItem("Deselect", id="deselect-fg-atoms-button", n_clicks=0),
+                dmc.MenuItem("Deselect", id="fg-deselect-atoms-button", n_clicks=0),
             ]
         ),
     ],
-    id="select-fg-dropdown",
+    id="fg-select-dropdown",
     position="bottom-start",
 )
 
 
-edit_fg_panel = html.Div(
+fg_edit_panel = html.Div(
     children=[
         dmc.Group(
             children=[
@@ -238,14 +238,14 @@ edit_fg_panel = html.Div(
                     placeholder="Select functional group",
                     clearable=True,
                 ),
-                add_fg_dropdown,
+                fg_add_dropdown,
                 with_tooltip(
                     dmc.Button(
                         "Delete functional group",
-                        id="delete-fg-button",
+                        id="fg-delete-button",
                         n_clicks=0,
                     ),
-                    id="delete-fg-tooltip",
+                    id="fg-delete-tooltip",
                     label="Select functional group to delete",
                 ),
             ],
@@ -257,17 +257,17 @@ edit_fg_panel = html.Div(
         dmc.Group(
             children=[
                 with_tooltip(
-                    select_fg_dropdown,
-                    id="select-fg-tooltip",
+                    fg_select_dropdown,
+                    id="fg-select-tooltip",
                     label="Select functional group to select atoms",
                 ),
                 with_tooltip(
                     dmc.Button(
                         "Edit functional group",
-                        id="edit-fg-button",
+                        id="fg-edit-button",
                         n_clicks=0,
                     ),
-                    id="edit-fg-tooltip",
+                    id="fg-edit-tooltip",
                     label="Select a functional group to edit",
                 ),
             ],

@@ -34,9 +34,9 @@
     const WATCH_MS = 20000;
     const POLL_MS = 100;
     const views = [
-        "topology-graph-view",
-        "stk-molecule-view",
-        "building-block-view",
+        "graph-view",
+        "mol-view",
+        "bb-view",
     ];
     const watched = new Map();
 

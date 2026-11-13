@@ -20,21 +20,21 @@ from components.common.notification import notify
 
 
 @callback(
-    Output("name-input", "value"),
+    Output("graph-name-input", "value"),
     Input("graph", "data"),
 )
-def rename(graph_data):
+def set_graph_name_input(graph_data):
     return graph_data["name"]
 
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("name-input", "value"),
+    Input("graph-name-input", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
-def save_name(name, graph_data):
+def change_graph_name(name, graph_data):
     old_name = graph_data["name"]
     if name == old_name:
         # The input was set from the graph, not changed by the user
@@ -49,15 +49,15 @@ def save_name(name, graph_data):
 
 
 @callback(
-    Output("type-select", "value"),
-    Output("vertex-type-select", "data", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
+    Output("graph-type-select", "value"),
+    Output("graph-vertex-type-select", "data", allow_duplicate=True),
+    Output("graph-vertex-type-select", "value", allow_duplicate=True),
     Input("graph", "data"),
-    State("type-select", "value"),
-    State("selected-vertices", "data"),
+    State("graph-type-select", "value"),
+    State("graph-selected-vertices", "data"),
     prevent_initial_call=True,
 )
-def set_type(graph_data, current_type, selected_vertices):
+def set_graph_type_select(graph_data, current_type, selected_vertices):
     if not graph_data["type"]:
         return None, [], None
     if graph_data["type"] == current_type:
@@ -73,13 +73,13 @@ def set_type(graph_data, current_type, selected_vertices):
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("vertex-type-select", "data"),
-    Output("vertex-type-select", "value", allow_duplicate=True),
+    Output("graph-vertex-type-select", "data"),
+    Output("graph-vertex-type-select", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("type-select", "value"),
+    Input("graph-type-select", "value"),
     prevent_initial_call=True,
 )
-def change_type(type):
+def change_graph_type(type):
     if not type:
         raise PreventUpdate
     graph_patch = Patch()

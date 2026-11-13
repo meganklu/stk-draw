@@ -27,13 +27,13 @@ import time
 
 
 @callback(
-    Output("edges-mesh", "state"),
-    Output("vertices-mesh", "state"),
-    Output("topology-graph-loading-overlay", "visible"),
+    Output("graph-edges-mesh", "state"),
+    Output("graph-vertices-mesh", "state"),
+    Output("graph-loading-overlay", "visible"),
     Input("graph", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
-    Input("topology-graph-view-settled", "data"),
+    Input("graph-view-settled", "data"),
 )
 def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     graph = TopologyGraph.from_dict(graph_data)
@@ -45,9 +45,9 @@ def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
 
 
 @callback(
-    Output("highlight-vertex-mesh", "state"),
-    Output("highlight-vertex-rep", "actor"),
-    Input("selected-vertices", "data"),
+    Output("graph-highlight-vertices-mesh", "state"),
+    Output("graph-highlight-vertices-rep", "actor"),
+    Input("graph-selected-vertices", "data"),
     Input("sphere-radius", "data"),
     Input("graph", "data"),
 )
@@ -64,9 +64,9 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
 
 
 @callback(
-    Output("highlight-edge-mesh", "state"),
-    Output("highlight-edge-rep", "actor"),
-    Input("selected-edges", "data"),
+    Output("graph-highlight-edges-mesh", "state"),
+    Output("graph-highlight-edges-rep", "actor"),
+    Input("graph-selected-edges", "data"),
     Input("tube-radius", "data"),
     Input("graph", "data"),
 )
@@ -90,10 +90,10 @@ def render_selected_edges(selected_edges, tube_radius, graph_data):
 
 
 @callback(
-     Output("topology-graph-view", "triggerResetCamera"),
-     Input("edges-mesh", "state"),
-     Input("vertices-mesh", "state"),
-     State("drag-info", "data"),
+     Output("graph-view", "triggerResetCamera"),
+     Input("graph-edges-mesh", "state"),
+     Input("graph-vertices-mesh", "state"),
+     State("graph-drag-info", "data"),
      prevent_initial_call=True,
 )
 def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, drag):
@@ -103,9 +103,9 @@ def reset_graph_camera_rendered(edges_mesh_state, vertices_mesh_state, drag):
 
 
 @callback(
-     Output("topology-graph-card", "data-status"),
-     Input("edges-mesh", "state"),
-     Input("vertices-mesh", "state"),
+     Output("graph-card", "data-status"),
+     Input("graph-edges-mesh", "state"),
+     Input("graph-vertices-mesh", "state"),
 )
 def set_graph_card_color(edges_mesh_state, vertices_mesh_state):
     if edges_mesh_state == EMPTY_MESH_STATE and vertices_mesh_state == EMPTY_COLORED_MESH_STATE:

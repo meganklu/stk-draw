@@ -7,7 +7,7 @@ from components.common.tooltip import with_tooltip
 
 # Molecule export formats: file extension -> menu label.
 # The extension is the button's pattern-matching index; the callback in
-# callbacks/stk_molecule.py maps it to an stk writer.
+# callbacks/stk_molecule/export.py maps it to an stk writer.
 MOL_EXPORT_FORMATS = {
     "mol": "MDL V3000 MOL file (.mol)",
     "xyz": "XYZ file (.xyz)",
@@ -15,47 +15,47 @@ MOL_EXPORT_FORMATS = {
 }
 
 
-optimize_dropdown = dmc.Menu(
+mol_optimize_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
             dmc.Button(
                 "Optimize",
-                id="optimize-dropdown-button",
+                id="mol-optimize-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
             boxWrapperProps={"w": "100%"},
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Collapser", id="collapser-button", n_clicks=0),
-                dmc.MenuItem("MCHammer", id="mchammer-button", n_clicks=0),
-                dmc.MenuItem("GFN-FF", id="gfnff-button", n_clicks=0),
+                dmc.MenuItem("Collapser", id="mol-collapser-button", n_clicks=0),
+                dmc.MenuItem("MCHammer", id="mol-mchammer-button", n_clicks=0),
+                dmc.MenuItem("GFN-FF", id="mol-gfnff-button", n_clicks=0),
             ]
         ),
     ],
-    id="optimize-dropdown",
+    id="mol-optimize-dropdown",
     position="bottom-start",
 )
 
 # TODO: reaction factory modal (add and edit reaction factories)
-add_reaction_factory_dropdown = dmc.Menu(
+mol_add_reaction_factory_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
             dmc.Button(
                 "Add reaction factory",
-                id="add-reaction-factory-button",
+                id="mol-add-reaction-factory-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
             boxWrapperProps={"w": "100%"},
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Add generic reaction factory", id="generic-reaction-factory-button", n_clicks=0),
-                dmc.MenuItem("Add dative reaction factory", id="dative-reaction-factory-button", n_clicks=0),
+                dmc.MenuItem("Add generic reaction factory", id="mol-generic-reaction-factory-button", n_clicks=0),
+                dmc.MenuItem("Add dative reaction factory", id="mol-dative-reaction-factory-button", n_clicks=0),
             ]
         ),
     ],
-    id="add-reaction-factory-dropdown",
+    id="mol-add-reaction-factory-dropdown",
     position="bottom-start",
 )
 
@@ -72,8 +72,8 @@ mol_menu = dmc.Group(
             className="menu-label",
         ),
         with_tooltip(
-            optimize_dropdown,
-            id="optimize-tooltip",
+            mol_optimize_dropdown,
+            id="mol-optimize-tooltip",
             label="Build molecule to optimize",
         ),
     ],

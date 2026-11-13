@@ -21,9 +21,9 @@ import numpy as np
 
 
 @callback(
-    Output("topology-graph-tooltip", "label"),
-    Output("topology-graph-tooltip", "disabled"),
-    Input("topology-graph-view", "hoverInfo"),
+    Output("graph-view-tooltip", "label"),
+    Output("graph-view-tooltip", "disabled"),
+    Input("graph-view", "hoverInfo"),
     State("graph", "data"),
 )
 def hover_graph(info, graph_data):
@@ -34,7 +34,7 @@ def hover_graph(info, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
-    if info["representationId"] in ("vertices-rep", "highlight-vertex-rep"):
+    if info["representationId"] in ("graph-vertices-rep", "graph-highlight-vertices-rep"):
         # Select index of the vertex closest to the mouse click position
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
@@ -44,7 +44,7 @@ def hover_graph(info, graph_data):
             False
         )
 
-    if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
+    if info["representationId"] in ("graph-edges-rep", "graph-highlight-edges-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
         vertex1_id, vertex2_id = sorted(
             int(vertex_id)

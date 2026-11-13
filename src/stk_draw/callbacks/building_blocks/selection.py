@@ -15,9 +15,9 @@ from dash import (
 
 
 @callback(
-    Output("bb-select", "data"),
-    Output("menu-bb-select", "data"),
-    Input("building-blocks", "data"),
+    Output("bb-modal-select", "data"),
+    Output("bb-menu-select", "data"),
+    Input("bbs", "data"),
 )
 def change_bb_options(bb_data):
     if bb_data:
@@ -27,17 +27,17 @@ def change_bb_options(bb_data):
 
 
 @callback(
-    Output("selected-bb", "data", allow_duplicate=True),
-    Output("bb-select", "value"),
-    Output("menu-bb-select", "value"),
-    Input("selected-bb", "data"),
-    Input("bb-select", "value"),
-    Input("menu-bb-select", "value"),
+    Output("bb-selected", "data", allow_duplicate=True),
+    Output("bb-modal-select", "value"),
+    Output("bb-menu-select", "value"),
+    Input("bb-selected", "data"),
+    Input("bb-modal-select", "value"),
+    Input("bb-menu-select", "value"),
     prevent_initial_call=True,
 )
 def sync_bb_select(selected, modal_selected, menu_selected):
-    if ctx.triggered_id == "bb-select":
+    if ctx.triggered_id == "bb-modal-select":
         selected = modal_selected
-    elif ctx.triggered_id == "menu-bb-select":
+    elif ctx.triggered_id == "bb-menu-select":
         selected = menu_selected
     return selected, selected, selected

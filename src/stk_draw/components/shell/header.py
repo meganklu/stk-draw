@@ -1,7 +1,7 @@
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
-name_row = dmc.Group(
+header = dmc.Group(
     children=[
         dmc.Burger(
             id="nav-drawer-burger-button",
@@ -9,7 +9,7 @@ name_row = dmc.Group(
             size="md",
         ),
         dmc.TextInput(
-            id="name-input",
+            id="graph-name-input",
             placeholder="topology_graph",
             value="",
             size="lg",

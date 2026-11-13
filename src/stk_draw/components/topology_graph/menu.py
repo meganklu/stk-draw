@@ -3,20 +3,20 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.tooltip import with_tooltip
-from components.topology_graph.modals import stk_graphs_modal, stk_code_modal
+from components.topology_graph.modals import graph_stk_graph_modal, graph_stk_code_modal
 
 
-def open_graph_file_item(index, label="Open topology graph from file"):
+def graph_upload_item(index, label="Open topology graph from file"):
     """Menu item that opens a topology graph from a .json file.
 
     All instances share one callback via the pattern-matching id
-    ``{"type": "upload-graph-file", "index": index}``, so ``index`` must be
+    ``{"type": "graph-upload", "index": index}``, so ``index`` must be
     unique per instance. The containing ``dmc.Menu`` needs
     ``keepMounted=True`` so the upload stays mounted while its file dialog
     is open.
     """
     return dcc.Upload(
-        id={"type": "upload-graph-file", "index": index},
+        id={"type": "graph-upload", "index": index},
         children=dmc.MenuItem(label, n_clicks=0),
         accept=".json",
     )
@@ -27,20 +27,20 @@ graph_open_dropdown = dmc.Menu(
         dmc.MenuTarget(
             dmc.Button(
                 "Open",
-                id="open-graph-dropdown-button",
+                id="graph-open-dropdown-button",
                 variant="subtle",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Open new graph", id="open-new-button", n_clicks=0),
-                open_graph_file_item("graph-menu", "Open from file"),
-                dmc.MenuItem("Open from stk", id="open-from-stk-button", n_clicks=0),
+                dmc.MenuItem("Open new graph", id="graph-new-button", n_clicks=0),
+                graph_upload_item("graph-menu", "Open from file"),
+                dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
             ]
         ),
     ],
-    id="open-graph-dropdown",
+    id="graph-open-dropdown",
     # dcc.Upload must stay mounted while its file dialog is open
     keepMounted=True,
     position="bottom-start",
@@ -53,23 +53,23 @@ graph_export_dropdown = dmc.Menu(
             dmc.Button(
                 "Export",
                 variant="subtle",
-                id="export-graph-dropdown-button",
+                id="graph-export-dropdown-button",
                 rightSection=DashIconify(icon="radix-icons:chevron-down"),
             ),
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Export stk code", id="stk-code-button", n_clicks=0,),
+                dmc.MenuItem("Export stk code", id="graph-stk-code-modal-button", n_clicks=0,),
             ]
         ),
     ],
-    id="export-graph-dropdown",
+    id="graph-export-dropdown",
     keepMounted=True,
     position="bottom-start",
 )
 
 
-selection_dropdown = dmc.Menu(
+graph_selection_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
             dmc.Button(
@@ -82,47 +82,48 @@ selection_dropdown = dmc.Menu(
             [
                 dmc.MenuItem(
                     "Select all",
-                    id="select-all-button",
+                    id="graph-select-all-button",
                     n_clicks=0,
                     rightSection=dmc.Kbd("⌘ + A"),
                 ),
                 dmc.MenuDivider(),
                 dmc.MenuItem(
                     "Enable select multiple",
-                    id="enable-select-multiple-button",
+                    id="graph-enable-select-multiple-button",
                     n_clicks=0,
                     disabled=False,
                     rightSection=dmc.Kbd("shift"),
                 ),
                 dmc.MenuItem(
                     "Disable select multiple",
-                    id="disable-select-multiple-button",
+                    id="graph-disable-select-multiple-button",
                     n_clicks=0,
                     disabled=True,
                 ),
                 dmc.MenuDivider(),
                 dmc.MenuItem(
                     "Deselect",
-                    id="deselect-button",
+                    id="graph-deselect-button",
                     n_clicks=0,
                     disabled=True,
                 ),
             ],
         ),
     ],
+    id="graph-selection-dropdown",
     keepMounted=True,
 )
 
 
 graph_downloads = html.Div(
     [
-        dcc.Download(id="download-stk-code"),
+        dcc.Download(id="graph-stk-code-download"),
     ]
 )
 
 
-interaction_mode_control = dmc.SegmentedControl(
-    id="interaction-mode-control",
+graph_interaction_mode_control = dmc.SegmentedControl(
+    id="graph-interaction-mode-control",
     data=[
         {"label": "Navigate", "value": "1"},
         {"label": "Manipulate", "value": "2"},
@@ -133,8 +134,8 @@ interaction_mode_control = dmc.SegmentedControl(
 )
 
 
-vertex_type_select = dmc.Select(
-    id="vertex-type-select",
+graph_vertex_type_select = dmc.Select(
+    id="graph-vertex-type-select",
     className="menu-select",
     data=[],
     value=None,
@@ -153,7 +154,7 @@ graph_menu = html.Div(
                     [
                         graph_open_dropdown,
                         graph_export_dropdown,
-                        selection_dropdown
+                        graph_selection_dropdown
                     ],
                     gap=0
                 ),
@@ -163,26 +164,26 @@ graph_menu = html.Div(
         ),
         dmc.Group(
             children=[
-                interaction_mode_control,
-                vertex_type_select,
+                graph_interaction_mode_control,
+                graph_vertex_type_select,
                 with_tooltip(
                     dmc.Button(
                         "Add vertex",
-                        id="add-vertex-button",
+                        id="graph-add-vertex-button",
                         n_clicks=0,
                         disabled=True,
                     ),
-                    id="add-vertex-tooltip",
+                    id="graph-add-vertex-tooltip",
                     label="Select vertex type",
                 ),
                 with_tooltip(
                     dmc.Button(
                         "Delete",
-                        id="delete-button",
+                        id="graph-delete-button",
                         n_clicks=0,
                         disabled=True,
                     ),
-                    id="delete-tooltip",
+                    id="graph-delete-tooltip",
                     label="Select vertices or edges to delete",
                 ),
                 dmc.Popover(
@@ -190,7 +191,7 @@ graph_menu = html.Div(
                         dmc.PopoverTarget(
                             dmc.Button(
                                 "Clean up",
-                                id="clean-up-layout-button",
+                                id="graph-clean-up-button",
                                 n_clicks=0,
                             ),
                         ),
@@ -198,7 +199,7 @@ graph_menu = html.Div(
                             dmc.NumberInput(
                                 label="Scale",
                                 placeholder="Enter scale",
-                                id="clean-up-scale-input",
+                                id="graph-clean-up-scale-input",
                                 value=1,
                                 min=0,
                                 startValue=1,
@@ -210,7 +211,7 @@ graph_menu = html.Div(
                             )
                         ),
                     ],
-                    id="clean-up-popover",
+                    id="graph-clean-up-popover",
                     width=200,
                     position="top",
                     withArrow=True,
@@ -221,8 +222,8 @@ graph_menu = html.Div(
             className="menu-row",
         ),
         graph_downloads,
-        stk_graphs_modal,
-        stk_code_modal,
+        graph_stk_graph_modal,
+        graph_stk_code_modal,
     ]
 
 )

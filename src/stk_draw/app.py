@@ -11,10 +11,10 @@ import dash
 from dash import Dash, html
 import dash_mantine_components as dmc
 import stk
-from components.shell.header import name_row
+from components.shell.header import header
 from components.shell.menu_bar import menu_bar
 from components.shell.nav_drawer import nav_drawer
-from components.shell.stores import bb_stores, graph_stores, mol_stores, view_stores
+from components.shell.stores import bb_stores, graph_stores, mol_stores, app_stores
 from components.workspace import workspace
 from settings.config import initial_sphere_radius, initial_tube_radius
 from settings.theme import THEME
@@ -85,7 +85,7 @@ app.layout = dmc.MantineProvider(
         graph_stores(initial_graph_data),
         mol_stores(),
         bb_stores(initial_bb_data),
-        view_stores(initial_tube_radius, initial_sphere_radius),
+        app_stores(initial_tube_radius, initial_sphere_radius),
         dmc.NotificationContainer(
             id="notifications",
             position="top-right",
@@ -98,7 +98,7 @@ app.layout = dmc.MantineProvider(
             className="app-container",
             children=[
                 nav_drawer,
-                name_row,
+                header,
                 menu_bar,
                 workspace,
             ],

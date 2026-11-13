@@ -46,12 +46,12 @@
         padding-bottom: var(--mantine-spacing-xs);
     }
 
-    #cards-container {
+    #workspace {
         flex: 1 1 0;
         min-height: 0;
     }
 
-    #view-container {
+    #views-splitter {
         height: 100%;
     }
 
@@ -102,23 +102,23 @@
 
 /* smaller screens: no splitters, all cards stack vertically */
 @media not all and (min-width: 48em) {
-    #cards-container {
+    #workspace {
         display: block;
     }
 
-    #cards-container .mantine-Splitter-pane {
+    #workspace .mantine-Splitter-pane {
         display: contents;
     }
 
-    #cards-container .mantine-Splitter-handle {
+    #workspace .mantine-Splitter-handle {
         display: none;
     }
 
-    #bb-menu-card {
+    #bb-card {
         margin-bottom: var(--mantine-spacing-xs);
     }
 
-    #view-container {
+    #views-splitter {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--mantine-spacing-xs);
@@ -126,7 +126,7 @@
 
     /* same size as the building block image, which is drawn at 500x300 in
        draw_bb; !important overrides dash_vtk's inline height */
-    #view-container .mantine-Card-section > * {
+    #views-splitter .mantine-Card-section > * {
         height: auto !important;
         aspect-ratio: 5 / 3;
     }

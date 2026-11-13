@@ -23,11 +23,11 @@ from stk_utils.stk_dict import (
 
 
 @callback(
-    Output("building-block-tooltip", "label"),
-    Output("building-block-tooltip", "disabled"),
-    Input("building-block-view", "hoverInfo"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
+    Output("bb-view-tooltip", "label"),
+    Output("bb-view-tooltip", "disabled"),
+    Input("bb-view", "hoverInfo"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
     prevent_initial_call=True,
 )
 def hover_bb(info, selected_bb, bb_data):
@@ -44,7 +44,7 @@ def hover_bb(info, selected_bb, bb_data):
             atom_ids = np.array(list(atoms.keys()))
             atom_positions = mol.get_position_matrix()
 
-            if info["representationId"] in ("bb-atoms-rep", "bb-highlight-atom-rep"):
+            if info["representationId"] in ("bb-atoms-rep", "bb-highlight-atoms-rep"):
                 # Select index of the atom closest to the mouse click position
                 atom_id = int(closest_vertex(point, atom_ids, atom_positions))
                 atom = atoms[atom_id]

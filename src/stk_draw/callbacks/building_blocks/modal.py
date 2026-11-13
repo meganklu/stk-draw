@@ -16,15 +16,15 @@ from dash import (
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
     Output("bb-tabs", "value", allow_duplicate=True),
-    Input("edit-bbs-button", "n_clicks"),
+    Input("bb-modal-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_bbs_modal(n_clicks):
-    return "building-blocks-modal", "view"
+    return "bb-modal", "view"
 
 
 @callback(
-    Output("building-block-card", "style"),
+    Output("bb-view-card", "style"),
     Input("bb-tabs", "value"),
 )
 def show_bb_view(tab):

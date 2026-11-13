@@ -25,16 +25,16 @@ import numpy as np
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
-    Input("topology-graph-view", "clickInfo"),
-    State("select-multiple", "data"),
+    Output("graph-vertex-type-select", "value", allow_duplicate=True),
+    Input("graph-view", "clickInfo"),
+    State("graph-select-multiple", "data"),
     State("graph", "data"),
-    State("selected-vertices", "data"),
-    State("selected-edges", "data"),
-    State("vertex-type-select", "value"),
+    State("graph-selected-vertices", "data"),
+    State("graph-selected-edges", "data"),
+    State("graph-vertex-type-select", "value"),
     prevent_initial_call=True,
 )
 def select_graph(
@@ -56,7 +56,7 @@ def select_graph(
     graph = TopologyGraph.from_dict(graph_data)
     vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
 
-    if info["representationId"] in ("vertices-rep", "highlight-vertex-rep"):
+    if info["representationId"] in ("graph-vertices-rep", "graph-highlight-vertices-rep"):
         # Select index of the vertex closest to the mouse click position
         vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
         vertex = graph.get_vertex(vertex_id)
@@ -114,7 +114,7 @@ def select_graph(
             no_update,
             vertex.type,
         )
-    if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
+    if info["representationId"] in ("graph-edges-rep", "graph-highlight-edges-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
         vertex1_id, vertex2_id = sorted(
             int(vertex_id)
@@ -148,9 +148,9 @@ def select_graph(
 
 
 @callback(
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
-    Input("select-all-button", "n_clicks"),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
+    Input("graph-select-all-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
@@ -162,8 +162,8 @@ def select_all(n_clicks, graph_data):
 
 
 @callback(
-    Output("select-multiple", "data", allow_duplicate=True),
-    Input("enable-select-multiple-button", "n_clicks"),
+    Output("graph-select-multiple", "data", allow_duplicate=True),
+    Input("graph-enable-select-multiple-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def enable_select_multiple(n_clicks):
@@ -171,8 +171,8 @@ def enable_select_multiple(n_clicks):
 
 
 @callback(
-    Output("select-multiple", "data", allow_duplicate=True),
-    Input("disable-select-multiple-button", "n_clicks"),
+    Output("graph-select-multiple", "data", allow_duplicate=True),
+    Input("graph-disable-select-multiple-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def disable_select_multiple(n_clicks):
@@ -180,9 +180,9 @@ def disable_select_multiple(n_clicks):
 
 
 @callback(
-    Output("enable-select-multiple-button", "disabled"),
-    Output("disable-select-multiple-button", "disabled"),
-    Input("select-multiple", "data"),
+    Output("graph-enable-select-multiple-button", "disabled"),
+    Output("graph-disable-select-multiple-button", "disabled"),
+    Input("graph-select-multiple", "data"),
 )
 def select_multiple_buttons(select_multiple):
     if select_multiple:
@@ -191,11 +191,11 @@ def select_multiple_buttons(select_multiple):
 
 
 @callback(
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
-    Output("selected-atoms", "data", allow_duplicate=True),
-    Output("selected-bonds", "data", allow_duplicate=True),
-    Input("deselect-button", "n_clicks"),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
+    Output("mol-selected-atoms", "data", allow_duplicate=True),
+    Output("mol-selected-bonds", "data", allow_duplicate=True),
+    Input("graph-deselect-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def deselect(n_clicks):
@@ -203,11 +203,11 @@ def deselect(n_clicks):
 
 
 @callback(
-    Output("deselect-button", "disabled"),
-    Input("selected-vertices", "data"),
-    Input("selected-edges", "data"),
-    Input("selected-atoms", "data"),
-    Input("selected-bonds", "data"),
+    Output("graph-deselect-button", "disabled"),
+    Input("graph-selected-vertices", "data"),
+    Input("graph-selected-edges", "data"),
+    Input("mol-selected-atoms", "data"),
+    Input("mol-selected-bonds", "data"),
 )
 def enable_deselect_button(
     selected_vertices, selected_edges, selected_atoms, selected_bonds

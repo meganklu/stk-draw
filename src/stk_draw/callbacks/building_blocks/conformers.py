@@ -24,13 +24,13 @@ from components.common.notification import notify, update_notification
 
 
 @callback(
-    Output("building-blocks", "data", allow_duplicate=True),
+    Output("bbs", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("random-seed", "data", allow_duplicate=True),
-    Input("new-conformer-button", "n_clicks"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
-    State("random-seed", "data"),
+    Output("bb-random-seed", "data", allow_duplicate=True),
+    Input("bb-new-conformer-button", "n_clicks"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
+    State("bb-random-seed", "data"),
     State("last-notification", "data"),
     prevent_initial_call=True,
 )
@@ -80,8 +80,8 @@ def new_conformer(n_clicks, selected_bb, bb_data, random_seed, last_notification
 
 
 @callback(
-    Output("random-seed", "data", allow_duplicate=True),
-    Input("selected-bb", "data"),
+    Output("bb-random-seed", "data", allow_duplicate=True),
+    Input("bb-selected", "data"),
     prevent_initial_call=True,
 )
 def reset_random_seed(selected_bb):

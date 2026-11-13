@@ -4,10 +4,10 @@ import dash_mantine_components as dmc
 from components.common.tooltip import with_tooltip
 
 
-stk_graphs_menu = dmc.Group(
+graph_stk_graph_menu = dmc.Group(
     children=[
         dmc.Select(
-            id="stk-graph-select",
+            id="graph-stk-graph-select",
             className="menu-select",
             data=[],
             placeholder="Select stk topology graph",
@@ -17,10 +17,10 @@ stk_graphs_menu = dmc.Group(
         with_tooltip(
             dmc.Button(
                 "Open stk graph",
-                id="open-stk-button",
+                id="graph-open-stk-graph-button",
                 n_clicks=0,
             ),
-            id="open-stk-tooltip",
+            id="graph-open-stk-graph-tooltip",
             label="Select stk graph to open",
         ),
     ],
@@ -31,12 +31,12 @@ stk_graphs_menu = dmc.Group(
 )
 
 
-stk_graphs_modal = dmc.Modal(
+graph_stk_graph_modal = dmc.Modal(
     [
-        stk_graphs_menu,
+        graph_stk_graph_menu,
         dmc.CodeHighlight( # TODO: show documentation formatted correctly and hidden when none selected
             code="",
-            id="stk-graph-code-highlight",
+            id="graph-stk-graph-code-highlight",
             language="python",
             defaultExpanded=False,
             maxCollapsedHeight=500,
@@ -44,7 +44,7 @@ stk_graphs_modal = dmc.Modal(
             styles={"display": "none"},
         ),
     ],
-    id="stk-graph-modal",
+    id="graph-stk-graph-modal",
     title="stk graph",
     size=800,
     centered=True,
@@ -52,13 +52,13 @@ stk_graphs_modal = dmc.Modal(
 )
 
 
-stk_code_modal = dmc.Modal(
+graph_stk_code_modal = dmc.Modal(
     [
         dmc.Group(
             children=[
                 dmc.Button(
                     "Export stk code (.py)",
-                    id="export-stk-code-button",
+                    id="graph-export-stk-code-button",
                     n_clicks=0,
                 ),
             ],
@@ -68,7 +68,7 @@ stk_code_modal = dmc.Modal(
         ),
         dmc.CodeHighlight(
             code="",
-            id="stk-code-highlight",
+            id="graph-stk-code-highlight",
             language="python",
             defaultExpanded=False,
             maxCollapsedHeight=500,
@@ -76,7 +76,7 @@ stk_code_modal = dmc.Modal(
             withExpandButton=True,
         ),
     ],
-    id="stk-code-modal",
+    id="graph-stk-code-modal",
     title="stk code",
     size=800,
     centered=True,
@@ -84,12 +84,12 @@ stk_code_modal = dmc.Modal(
 )
 
 
-def vertex_color_selector(graph):
+def graph_vertex_color_inputs(graph):
     children = []
     for vertex_type, (r, g, b) in graph.vertex_type_colors.items():
         children.append(
             dmc.ColorInput(
-                id={"type": "vertex-color-input", "vertex_type": vertex_type},
+                id={"type": "graph-vertex-color-input", "vertex_type": vertex_type},
                 label=vertex_type,
                 value=f"rgb({r}, {g}, {b})",
                 format="rgb",
@@ -98,12 +98,12 @@ def vertex_color_selector(graph):
     return dmc.SimpleGrid(children, cols={"base": 1, "sm": 2})
 
 
-vertex_colors_modal = dmc.Modal(
+graph_vertex_colors_modal = dmc.Modal(
     [
         # Filled with the current graph's colors each time it opens
-        html.Div(id="vertex-colors-selector", children=[]),
+        html.Div(id="graph-vertex-colors-selector", children=[]),
     ],
-    id="vertex-colors-modal",
+    id="graph-vertex-colors-modal",
     title="Vertex type colors",
     size=500,
     opened=False,

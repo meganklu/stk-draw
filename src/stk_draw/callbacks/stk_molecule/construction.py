@@ -26,14 +26,14 @@ import stk
 @callback(
     Output("mol", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("optimizer", "data", allow_duplicate=True),
+    Output("mol-optimizer", "data", allow_duplicate=True),
     Input("graph", "data"),
-    Input("building-blocks", "data"),
-    Input("optimizer", "data"),
-    State("drag-info", "data"),
+    Input("bbs", "data"),
+    Input("mol-optimizer", "data"),
+    State("graph-drag-info", "data"),
     prevent_initial_call=True,
 )
-def graph_to_mol(graph_data, bb_data, optimizer, drag):
+def build_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 

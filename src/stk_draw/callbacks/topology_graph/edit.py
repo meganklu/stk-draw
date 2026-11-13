@@ -33,13 +33,13 @@ import numpy as np
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("vertex-type-select", "value"),
+    Input("graph-vertex-type-select", "value"),
     State("graph", "data"),
-    State("selected-vertices", "data"),
-    State("selected-edges", "data"),
+    State("graph-selected-vertices", "data"),
+    State("graph-selected-edges", "data"),
     prevent_initial_call=True,
 )
 def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edges):
@@ -69,10 +69,10 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edge
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("add-vertex-button", "n_clicks"),
-    State("vertex-type-select", "value"),
+    Input("graph-add-vertex-button", "n_clicks"),
+    State("graph-vertex-type-select", "value"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
@@ -96,8 +96,8 @@ def add_vertex(n_clicks, vertex_type, graph_data):
 
 
 @callback(
-    Output("add-vertex-button", "disabled"),
-    Input("vertex-type-select", "value"),
+    Output("graph-add-vertex-button", "disabled"),
+    Input("graph-vertex-type-select", "value"),
 )
 def enable_add_vertex_button(vertex_type):
     if vertex_type:
@@ -107,17 +107,17 @@ def enable_add_vertex_button(vertex_type):
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
-    Input("delete-button", "n_clicks"),
+    Output("graph-vertex-type-select", "value", allow_duplicate=True),
+    Input("graph-delete-button", "n_clicks"),
     State("graph", "data"),
-    State("selected-vertices", "data"),
-    State("selected-edges", "data"),
+    State("graph-selected-vertices", "data"),
+    State("graph-selected-edges", "data"),
     prevent_initial_call=True,
 )
-def delete(
+def delete_selection(
     n_clicks,
     graph_data,
     selected_vertices,
@@ -148,9 +148,9 @@ def delete(
 
 
 @callback(
-    Output("delete-button", "disabled"),
-    Input("selected-vertices", "data"),
-    Input("selected-edges", "data"),
+    Output("graph-delete-button", "disabled"),
+    Input("graph-selected-vertices", "data"),
+    Input("graph-selected-edges", "data"),
 )
 def enable_delete(selected_vertices, selected_edges):
     if selected_vertices or selected_edges:
@@ -159,22 +159,22 @@ def enable_delete(selected_vertices, selected_edges):
 
 
 @callback(
-    Output("add-vertex-tooltip", "disabled"),
-    Output("delete-tooltip", "disabled"),
-    Output("open-stk-tooltip", "disabled"),
-    Input("add-vertex-button", "disabled"),
-    Input("delete-button", "disabled"),
-    Input("open-stk-button", "disabled"),
+    Output("graph-add-vertex-tooltip", "disabled"),
+    Output("graph-delete-tooltip", "disabled"),
+    Output("graph-open-stk-graph-tooltip", "disabled"),
+    Input("graph-add-vertex-button", "disabled"),
+    Input("graph-delete-button", "disabled"),
+    Input("graph-open-stk-graph-button", "disabled"),
 )
 def enable_graph_tooltips(*disabled):
     return [not d for d in disabled]
 
 
 @callback(
-    Output("topology-graph-view", "interactorSettings"),
-    Input("interaction-mode-control", "value"),
+    Output("graph-view", "interactorSettings"),
+    Input("graph-interaction-mode-control", "value"),
 )
-def update_interaction_mode(mode):
+def set_interaction_mode(mode):
     if mode == "1":
         return navigate_interaction
     return manipulate_interaction
@@ -182,22 +182,22 @@ def update_interaction_mode(mode):
 
 clientside_callback(
     ClientsideFunction(namespace="drag", function_name="set_drag_info"),
-    Input("topology-graph-view", "id"),
-    Input("interaction-mode-control", "value"),
+    Input("graph-view", "id"),
+    Input("graph-interaction-mode-control", "value"),
     prevent_initial_call=True,
 )
 
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("drag-origin", "data"),
-    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("graph-drag-origin", "data"),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output("vertex-type-select", "value", allow_duplicate=True),
-    Input("drag-info", "data"),
-    State("drag-origin", "data"),
+    Output("graph-vertex-type-select", "value", allow_duplicate=True),
+    Input("graph-drag-info", "data"),
+    State("graph-drag-origin", "data"),
     State("graph", "data"),
-    State("selected-vertices", "data"),
+    State("graph-selected-vertices", "data"),
     prevent_initial_call=True,
 )
 def move_vertex(drag, origin, graph_data, selected_vertices):
@@ -268,14 +268,14 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 @callback(
     Output("graph", "data"),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("clean-up-layout-button", "n_clicks"),
-    Input("clean-up-popover", "opened"),
+    Input("graph-clean-up-button", "n_clicks"),
+    Input("graph-clean-up-popover", "opened"),
     State("graph", "data"),
-    State("clean-up-scale-input", "value"),
+    State("graph-clean-up-scale-input", "value"),
     prevent_initial_call=True,
 )
 def clean_up_layout(n_clicks, opened, graph_data, scale):
-    if (ctx.triggered_id == "clean-up-popover" and not opened) or ctx.triggered_id == "clean-up-layout-button":
+    if (ctx.triggered_id == "graph-clean-up-popover" and not opened) or ctx.triggered_id == "graph-clean-up-button":
         graph = TopologyGraph.from_dict(graph_data)
         scale = scale if scale else 1
         graph.clean_up_layout(scale=scale)

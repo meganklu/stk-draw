@@ -27,15 +27,15 @@ import time
 
 
 @callback(
-    Output("bonds-mesh", "state"),
-    Output("atoms-mesh", "state"),
-    Output("stk-molecule-view", "triggerResetCamera"),
-    Output("stk-molecule-loading-overlay", "visible"),
+    Output("mol-bonds-mesh", "state"),
+    Output("mol-atoms-mesh", "state"),
+    Output("mol-view", "triggerResetCamera"),
+    Output("mol-loading-overlay", "visible"),
     Input("mol", "data"),
     Input("tube-radius", "data"),
     Input("sphere-radius", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
-    Input("stk-molecule-view-settled", "data"),
+    Input("mol-view-settled", "data"),
 )
 def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
     # Keep the camera when only the atom colors change
@@ -52,9 +52,9 @@ def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
 
 
 @callback(
-    Output("highlight-atom-mesh", "state"),
-    Output("highlight-atom-rep", "actor"),
-    Input("selected-atoms", "data"),
+    Output("mol-highlight-atoms-mesh", "state"),
+    Output("mol-highlight-atoms-rep", "actor"),
+    Input("mol-selected-atoms", "data"),
     Input("sphere-radius", "data"),
     Input("mol", "data"),
 )
@@ -72,9 +72,9 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
 
 
 @callback(
-    Output("highlight-bond-mesh", "state"),
-    Output("highlight-bond-rep", "actor"),
-    Input("selected-bonds", "data"),
+    Output("mol-highlight-bonds-mesh", "state"),
+    Output("mol-highlight-bonds-rep", "actor"),
+    Input("mol-selected-bonds", "data"),
     Input("tube-radius", "data"),
     Input("mol", "data"),
 )
@@ -93,9 +93,9 @@ def render_selected_bonds(selected_bonds, tube_radius, mol_data):
 
 
 @callback(
-     Output("stk-molecule-card", "data-status"),
-     Input("bonds-mesh", "state"),
-     Input("atoms-mesh", "state"),
+     Output("mol-card", "data-status"),
+     Input("mol-bonds-mesh", "state"),
+     Input("mol-atoms-mesh", "state"),
 )
 def set_mol_card_color(bonds_mesh_state, atoms_mesh_state):
     if bonds_mesh_state == EMPTY_COLORED_MESH_STATE and atoms_mesh_state == EMPTY_COLORED_MESH_STATE:

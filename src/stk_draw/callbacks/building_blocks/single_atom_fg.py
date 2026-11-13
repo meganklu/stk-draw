@@ -22,18 +22,18 @@ from callbacks.building_blocks.functional_groups import save_new_fgs
 
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
-    Input("add-single-atom-fg-button", "n_clicks"),
+    Input("fg-single-atom-modal-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_add_single_atom_fg_modal(n_clicks):
-    return "add-single-atom-fg-modal"
+    return "fg-single-atom-modal"
 
 
 @callback(
-    Output("single-atom-fg-select", "data"),
-    Output("single-atom-fg-select", "value"),
-    Input("building-blocks", "data"),
-    Input("selected-bb", "data"),
+    Output("fg-single-atom-select", "data"),
+    Output("fg-single-atom-select", "value"),
+    Input("bbs", "data"),
+    Input("bb-selected", "data"),
 )
 def set_single_atom_fg_select(bb_data, selected_bb):
     if selected_bb:
@@ -52,11 +52,11 @@ def set_single_atom_fg_select(bb_data, selected_bb):
 
 
 @callback(
-    Output("single-atom-fg-image", "src"),
-    Input("selected-bb", "data"),
-    Input("building-blocks", "data"),
+    Output("fg-single-atom-image", "src"),
+    Input("bb-selected", "data"),
+    Input("bbs", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
-    Input("single-atom-fg-select", "value"),
+    Input("fg-single-atom-select", "value"),
 )
 def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
     if selected_bb:
@@ -74,8 +74,8 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
 
 
 @callback(
-     Output("single-atom-fg-image-card", "data-status"),
-     Input("single-atom-fg-image", "src"),
+     Output("fg-single-atom-image-card", "data-status"),
+     Input("fg-single-atom-image", "src"),
 )
 def set_single_atom_fg_card_color(src):
     if src:
@@ -84,10 +84,10 @@ def set_single_atom_fg_card_color(src):
 
 
 @callback(
-    Output("add-single-atom-fg-save-button", "disabled"),
-    Output("add-single-atom-fg-save-tooltip", "label"),
-    Input("single-atom-fg-select", "value"),
-    Input("single-atom-fg-quantity-input", "value"),
+    Output("fg-single-atom-add-button", "disabled"),
+    Output("fg-single-atom-add-tooltip", "label"),
+    Input("fg-single-atom-select", "value"),
+    Input("fg-single-atom-quantity-input", "value"),
 )
 def enable_add_single_atom_fg_button(atom, quantity):
     if atom and quantity:
@@ -101,17 +101,17 @@ def enable_add_single_atom_fg_button(atom, quantity):
 
 @callback(
     Output("bb-modal-stack", "close", allow_duplicate=True),
-    Output("building-blocks", "data", allow_duplicate=True),
+    Output("bbs", "data", allow_duplicate=True),
     Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
-    Output("single-atom-fg-select", "value", allow_duplicate=True),
-    Output("single-atom-fg-quantity-input", "value"),
+    Output("fg-single-atom-select", "value", allow_duplicate=True),
+    Output("fg-single-atom-quantity-input", "value"),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("add-single-atom-fg-save-button", "n_clicks"),
-    State("building-blocks", "data"),
-    State("selected-bb", "data"),
-    State("single-atom-fg-select", "value"),
-    State("single-atom-fg-quantity-input", "value"),
+    Input("fg-single-atom-add-button", "n_clicks"),
+    State("bbs", "data"),
+    State("bb-selected", "data"),
+    State("fg-single-atom-select", "value"),
+    State("fg-single-atom-quantity-input", "value"),
     prevent_initial_call=True,
 )
 def add_single_atom_fg(n_clicks, bb_data, selected_bb, atom_id, quantity):
@@ -128,4 +128,4 @@ def add_single_atom_fg(n_clicks, bb_data, selected_bb, atom_id, quantity):
     new_fgs = mol_to_dict(new_mol)["functional_groups"] or []
     description = f"single atom (atom {atom_id}: {atom.__class__.__name__})"
     bb_patch, options, selected_fg, notification = save_new_fgs(bb_data, selected_bb, new_fgs, description)
-    return "add-single-atom-fg-modal", bb_patch, options, selected_fg, None, 1, notification
+    return "fg-single-atom-modal", bb_patch, options, selected_fg, None, 1, notification

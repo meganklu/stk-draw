@@ -7,14 +7,14 @@ Callbacks for selecting atoms and bonds (disabled).
 """
 
 # @callback(
-#     Output("selected-atoms", "data", allow_duplicate=True),
-#     Output("selected-bonds", "data", allow_duplicate=True),
+#     Output("mol-selected-atoms", "data", allow_duplicate=True),
+#     Output("mol-selected-bonds", "data", allow_duplicate=True),
 #     Output("notifications", "sendNotifications", allow_duplicate=True),
-#     Input("stk-molecule-view", "clickInfo"),
-#     State("select-multiple", "children"),
+#     Input("mol-view", "clickInfo"),
+#     State("graph-select-multiple", "children"),
 #     State("mol", "data"),
-#     State("selected-atoms", "data"),
-#     State("selected-bonds", "data"),
+#     State("mol-selected-atoms", "data"),
+#     State("mol-selected-bonds", "data"),
 #     prevent_initial_call=True,
 # )
 # def select_mol(info, select_multiple, mol_data, selected_atoms, selected_bonds):
@@ -31,7 +31,7 @@ Callbacks for selecting atoms and bonds (disabled).
 #     atom_ids = np.array(list(atoms.keys()))
 #     atom_positions = mol.get_position_matrix()
 #
-#     if info["representationId"] in ("atoms-rep", "highlight-atom-rep"):
+#     if info["representationId"] in ("mol-atoms-rep", "mol-highlight-atoms-rep"):
 #         # Select index of the atom closest to the mouse click position
 #         atom_id = int(closest_vertex(point, atom_ids, atom_positions))
 #         atom = atoms[atom_id]
@@ -49,7 +49,7 @@ Callbacks for selecting atoms and bonds (disabled).
 #             ),
 #         )
 #
-#     if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
+#     if info["representationId"] in ("mol-bonds-rep", "mol-highlight-bonds-rep"):
 #         bonds = {}
 #         for bond in mol.get_bonds():
 #             atom1 = bond.get_atom1().get_id()

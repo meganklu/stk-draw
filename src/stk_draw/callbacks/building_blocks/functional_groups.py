@@ -64,18 +64,18 @@ def save_new_fgs(bb_data, selected_bb, new_fgs, description):
 
 @callback(
     Output("fg-select", "data"),
-    Input("building-blocks", "data"),
-    Input("selected-bb", "data"),
+    Input("bbs", "data"),
+    Input("bb-selected", "data"),
 )
 def change_fg_options(bb_data, selected_bb):
     return fg_options(selected_bb_fgs(bb_data, selected_bb))
 
 
 @callback(
-    Output("select-fg-dropdown", "disabled"),
-    Output("select-fg-dropdown-button", "disabled"),
-    Output("edit-fg-button", "disabled"),
-    Output("delete-fg-button", "disabled"),
+    Output("fg-select-dropdown", "disabled"),
+    Output("fg-select-dropdown-button", "disabled"),
+    Output("fg-edit-button", "disabled"),
+    Output("fg-delete-button", "disabled"),
     Input("fg-select", "value"),
 )
 def enable_edit_fg_buttons(selected):
@@ -85,29 +85,29 @@ def enable_edit_fg_buttons(selected):
 
 
 @callback(
-    Output("select-fg-tooltip", "disabled"),
-    Output("edit-fg-tooltip", "disabled"),
-    Output("delete-fg-tooltip", "disabled"),
-    Output("add-fg-factory-save-tooltip", "disabled"),
-    Output("add-single-atom-fg-save-tooltip", "disabled"),
-    Input("select-fg-dropdown", "disabled"),
-    Input("edit-fg-button", "disabled"),
-    Input("delete-fg-button", "disabled"),
-    Input("add-fg-factory-save-button", "disabled"),
-    Input("add-single-atom-fg-save-button", "disabled"),
+    Output("fg-select-tooltip", "disabled"),
+    Output("fg-edit-tooltip", "disabled"),
+    Output("fg-delete-tooltip", "disabled"),
+    Output("fg-factory-add-tooltip", "disabled"),
+    Output("fg-single-atom-add-tooltip", "disabled"),
+    Input("fg-select-dropdown", "disabled"),
+    Input("fg-edit-button", "disabled"),
+    Input("fg-delete-button", "disabled"),
+    Input("fg-factory-add-button", "disabled"),
+    Input("fg-single-atom-add-button", "disabled"),
 )
 def enable_fg_tooltips(*disabled):
     return [not d for d in disabled]
 
 
 @callback(
-    Output("building-blocks", "data", allow_duplicate=True),
+    Output("bbs", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("delete-fg-button", "n_clicks"),
+    Input("fg-delete-button", "n_clicks"),
     State("fg-select", "value"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
     prevent_initial_call=True,
 )
 def delete_fg(n_clicks, selected, selected_bb, bb_data):
@@ -123,8 +123,8 @@ def delete_fg(n_clicks, selected, selected_bb, bb_data):
 
 
 @callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("selected-bb", "data"),
+    Output("bb-selected-atoms", "data", allow_duplicate=True),
+    Input("bb-selected", "data"),
     Input("fg-select", "value"),
     Input("bb-tabs", "value"),
     prevent_initial_call=True,
@@ -134,11 +134,11 @@ def reset_selected_atoms(selected_bb, selected_fg, tab):
 
 
 @callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input({"type": "select-fg-atoms-button", "key": ALL}, "n_clicks"),
+    Output("bb-selected-atoms", "data", allow_duplicate=True),
+    Input({"type": "fg-select-atoms-button", "key": ALL}, "n_clicks"),
     State("fg-select", "value"),
-    State("selected-bb", "data"),
-    State("building-blocks", "data"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
     prevent_initial_call=True,
 )
 def select_fg_atoms(n_clicks, selected, selected_bb, bb_data):
@@ -150,8 +150,8 @@ def select_fg_atoms(n_clicks, selected, selected_bb, bb_data):
 
 
 @callback(
-    Output("selected-bb-atoms", "data", allow_duplicate=True),
-    Input("deselect-fg-atoms-button", "n_clicks"),
+    Output("bb-selected-atoms", "data", allow_duplicate=True),
+    Input("fg-deselect-atoms-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def deselect_fg_atoms(n_clicks):
@@ -159,8 +159,8 @@ def deselect_fg_atoms(n_clicks):
 
 
 @callback(
-    Output("deselect-fg-atoms-button", "disabled"),
-    Input("selected-bb-atoms", "data"),
+    Output("fg-deselect-atoms-button", "disabled"),
+    Input("bb-selected-atoms", "data"),
 )
 def enable_deselect_fg_atoms(selected):
     if selected:
@@ -169,17 +169,17 @@ def enable_deselect_fg_atoms(selected):
 
 
 @callback(
-    Output("bb-highlight-atom-mesh", "state"),
-    Output("bb-highlight-atom-rep", "actor"),
-    Input("selected-bb-atoms", "data"),
+    Output("bb-highlight-atoms-mesh", "state"),
+    Output("bb-highlight-atoms-rep", "actor"),
+    Input("bb-selected-atoms", "data"),
     Input("sphere-radius", "data"),
-    Input("selected-bb", "data"),
-    Input("building-blocks", "data"),
+    Input("bb-selected", "data"),
+    Input("bbs", "data"),
     Input("bb-tabs", "value"),
 )
 def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data, tab):
     # Only highlight on the edit functional groups tab (the view is shared)
-    if "selected-bb.data" in ctx.triggered_prop_ids or tab != "edit-fg":
+    if "bb-selected.data" in ctx.triggered_prop_ids or tab != "edit-fg":
         return no_update, {"visibility": False}
     if selected_atoms and selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]

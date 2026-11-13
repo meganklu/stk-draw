@@ -20,26 +20,26 @@ from dash import (
 # rebuild use triggerResetCamera and don't move the other view
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="reset_camera"),
-    Input("reset-graph-camera-button", "n_clicks"),
-    State("topology-graph-view", "id"),
+    Input("graph-reset-camera-button", "n_clicks"),
+    State("graph-view", "id"),
     prevent_initial_call=True,
 )
 
 
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="reset_camera"),
-    Input("reset-mol-camera-button", "n_clicks"),
-    State("stk-molecule-view", "id"),
+    Input("mol-reset-camera-button", "n_clicks"),
+    State("mol-view", "id"),
     prevent_initial_call=True,
 )
 
 
 @callback(
-    Output("reset-graph-camera-button", "n_clicks", allow_duplicate=True),
-    Output("reset-mol-camera-button", "n_clicks", allow_duplicate=True),
+    Output("graph-reset-camera-button", "n_clicks", allow_duplicate=True),
+    Output("mol-reset-camera-button", "n_clicks", allow_duplicate=True),
     Input("reset-cameras-button", "n_clicks"),
-    State("reset-graph-camera-button", "n_clicks"),
-    State("reset-mol-camera-button", "n_clicks"),
+    State("graph-reset-camera-button", "n_clicks"),
+    State("mol-reset-camera-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
@@ -48,8 +48,8 @@ def reset_cameras(cameras_n_clicks, graph_n_clicks, mol_n_clicks):
 
 @callback(
     Output("sync-views-switch", "disabled"),
-    Input("topology-graph-card", "data-status"),
-    Input("stk-molecule-card", "data-status"),
+    Input("graph-card", "data-status"),
+    Input("mol-card", "data-status"),
 )
 def enable_sync_views_switch(graph_card_color, mol_card_color):
     if graph_card_color == "primary" and mol_card_color == "primary":
@@ -60,7 +60,7 @@ def enable_sync_views_switch(graph_card_color, mol_card_color):
 clientside_callback(
     ClientsideFunction(namespace="camera", function_name="sync_cameras"),
     Input("sync-views-switch", "checked"),
-    State("topology-graph-view", "id"),
-    State("stk-molecule-view", "id"),
+    State("graph-view", "id"),
+    State("mol-view", "id"),
     prevent_initial_call=True,
 )

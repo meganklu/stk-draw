@@ -9,9 +9,9 @@
         if (!view) {
           return window.dash_clientside.no_update;
         }
-        const suffix = viewId.includes("molecule") ? "molecule" : "graph";
+        const suffix = viewId.startsWith("mol") ? "molecule" : "graph";
         Promise.all(view.renderWindow.captureImages("image/png")).then(([dataUrl]) => {
-            window.dash_clientside.set_props("download-graphics", {
+            window.dash_clientside.set_props("graphics-download", {
                 data: {
                     content: dataUrl.split(",")[1],
                     filename: `${graphData.name}_${suffix}.png`,

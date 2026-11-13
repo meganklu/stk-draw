@@ -24,21 +24,21 @@ from callbacks.building_blocks.functional_groups import save_new_fgs
 
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
-    Input("add-fg-factory-button", "n_clicks"),
+    Input("fg-factory-modal-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_add_fg_factory_modal(n_clicks):
-    return "add-fg-factory-modal"
+    return "fg-factory-modal"
 
 
 @callback(
     Output("bb-modal-stack", "open", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
-    Input("add-smarts-fg-factory-button", "n_clicks"),
+    Input("fg-smarts-factory-modal-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_add_smarts_fg_factory_modal(n_clicks):
-    return "add-fg-factory-modal", "SMARTS functional group factory"
+    return "fg-factory-modal", "SMARTS functional group factory"
 
 
 @callback(
@@ -135,8 +135,8 @@ def set_fg_factory_card_color(src):
 
 
 @callback(
-    Output("add-fg-factory-save-button", "disabled"),
-    Output("add-fg-factory-save-tooltip", "label"),
+    Output("fg-factory-add-button", "disabled"),
+    Output("fg-factory-add-tooltip", "label"),
     Input("fg-factory-select", "value"),
     Input("fg-string-input", "value"),
     Input("bonders-select", "value"),
@@ -153,14 +153,14 @@ def enable_add_fg_button(fg_factory, fg_string, bonders):
 
 @callback(
     Output("bb-modal-stack", "close", allow_duplicate=True),
-    Output("building-blocks", "data", allow_duplicate=True),
+    Output("bbs", "data", allow_duplicate=True),
     Output("fg-select", "data", allow_duplicate=True),
     Output("fg-select", "value", allow_duplicate=True),
     Output("fg-factory-select", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("add-fg-factory-save-button", "n_clicks"),
-    State("building-blocks", "data"),
-    State("selected-bb", "data"),
+    Input("fg-factory-add-button", "n_clicks"),
+    State("bbs", "data"),
+    State("bb-selected", "data"),
     State("fg-factory-select", "value"),
     State("fg-string-input", "value"),
     State("bonders-select", "value"),
@@ -191,4 +191,4 @@ def add_fg_factory(n_clicks, bb_data, selected_bb, fg_factory, fg_string, bonder
     new_fgs = mol_to_dict(new_mol)["functional_groups"] or []
     description = "ring amine" if fg_factory == "Ring amine factory" else f"SMARTS {fg_string}"
     bb_patch, options, selected_fg, notification = save_new_fgs(bb_data, selected_bb, new_fgs, description)
-    return "add-fg-factory-modal", bb_patch, options, selected_fg, None, notification
+    return "fg-factory-modal", bb_patch, options, selected_fg, None, notification

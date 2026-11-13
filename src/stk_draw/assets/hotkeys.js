@@ -4,18 +4,18 @@
 // from text fields (input, textarea, select, contenteditable).
 hotkeys('*', {keyup: true}, function (event, handler) {
     if (event.key === 'Shift') {
-        dash_clientside.set_props('select-multiple', {data: event.type === 'keydown'});
+        dash_clientside.set_props('graph-select-multiple', {data: event.type === 'keydown'});
     }
 });
 
 // Delete selected vertices/edges.
 hotkeys('backspace,delete', function (event, handler) {
-    document.getElementById('delete-button').click();
+    document.getElementById('graph-delete-button').click();
 });
 
 // Select all vertices/edges
 hotkeys('ctrl+a, cmd+a', function (event, handler){
     event.preventDefault();
     event.stopPropagation();
-    document.getElementById("select-all-button").click();
+    document.getElementById("graph-select-all-button").click();
 });

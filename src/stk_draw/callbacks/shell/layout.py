@@ -15,8 +15,8 @@ from dash import (
 
 
 @callback(
-    Output("cards-container", "sizes"),
-    Output("view-container", "sizes"),
+    Output("workspace", "sizes"),
+    Output("views-splitter", "sizes"),
     Input("reset-window-layout-button", "n_clicks")
 )
 def reset_window_layout(n_clicks):

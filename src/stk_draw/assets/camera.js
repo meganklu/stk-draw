@@ -11,7 +11,7 @@
     let lastMovedId = null;
 
     function trackMoves(e) {
-        const view = e.target.closest && e.target.closest("#topology-graph-view, #stk-molecule-view");
+        const view = e.target.closest && e.target.closest("#graph-view, #mol-view");
         if (view) {
             lastMovedId = view.id;
         }

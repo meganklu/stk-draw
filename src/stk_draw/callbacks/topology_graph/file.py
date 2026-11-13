@@ -23,11 +23,11 @@ import base64
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("new-button", "n_clicks"),
-    Input("open-new-button", "n_clicks"),
+    Input("file-new-graph-button", "n_clicks"),
+    Input("graph-new-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def new_graph(file_n_clicks, open_n_clicks):
@@ -42,16 +42,16 @@ def new_graph(file_n_clicks, open_n_clicks):
 
 @callback(
     Output("graph", "data", allow_duplicate=True),
-    Output("selected-vertices", "data", allow_duplicate=True),
-    Output("selected-edges", "data", allow_duplicate=True),
+    Output("graph-selected-vertices", "data", allow_duplicate=True),
+    Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output({"type": "upload-graph-file", "index": ALL}, "contents"),
-    Input({"type": "upload-graph-file", "index": ALL}, "contents"),
-    State({"type": "upload-graph-file", "index": ALL}, "filename"),
+    Output({"type": "graph-upload", "index": ALL}, "contents"),
+    Input({"type": "graph-upload", "index": ALL}, "contents"),
+    State({"type": "graph-upload", "index": ALL}, "filename"),
     prevent_initial_call=True,
 )
 def open_from_file(all_contents, all_filenames):
-    """Shared by every ``open_graph_file_item`` upload."""
+    """Shared by every ``graph_upload_item`` upload."""
     contents, filename = next(
         ((c, f) for c, f in zip(all_contents, all_filenames) if c),
         (None, None),
@@ -83,9 +83,9 @@ def open_from_file(all_contents, all_filenames):
 
 
 @callback(
-    Output("download-file", "data"),
+    Output("graph-file-download", "data"),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("save-button", "n_clicks"),
+    Input("graph-save-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
@@ -103,8 +103,8 @@ def save_to_file(n_clicks, graph_data):
 
 
 @callback(
-    Output("save-button", "disabled"),
-    Output("graph-to-png-button", "disabled"),
+    Output("graph-save-button", "disabled"),
+    Output("graph-export-png-button", "disabled"),
     Input("graph", "data"),
 )
 def enable_export_graph(graph_data):

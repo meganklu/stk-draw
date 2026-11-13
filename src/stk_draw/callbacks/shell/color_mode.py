@@ -16,12 +16,12 @@ from settings.atom_colors import LIGHT_BACKGROUND, DARK_BACKGROUND
 
 
 @callback(
-    Output("topology-graph-view", "background"),
-    Output("stk-molecule-view", "background"),
-    Output("building-block-view", "background"),
-    Output("topology-graph-view", "triggerRender"),
-    Output("stk-molecule-view", "triggerRender"),
-    Output("building-block-view", "triggerRender"),
+    Output("graph-view", "background"),
+    Output("mol-view", "background"),
+    Output("bb-view", "background"),
+    Output("graph-view", "triggerRender"),
+    Output("mol-view", "triggerRender"),
+    Output("bb-view", "triggerRender"),
     Input("color-mode-toggle", "computedColorScheme"),
 )
 def change_view_color_mode(color_mode):

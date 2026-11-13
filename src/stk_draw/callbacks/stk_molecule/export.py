@@ -22,7 +22,7 @@ from components.common.notification import notify
 import stk
 
 
-# Keys must match MOL_EXPORT_FORMATS in components/file_dropdown.py
+# Keys must match MOL_EXPORT_FORMATS in components/stk_molecule/menu.py
 MOL_WRITERS = {
     "mol": stk.MolWriter,
     "xyz": stk.XyzWriter,
@@ -31,10 +31,10 @@ MOL_WRITERS = {
 
 
 @callback(
-    Output({"type": "export-mol-button", "index": ALL}, "disabled"),
-    Output("mol-to-png-button", "disabled"),
+    Output({"type": "mol-export-button", "index": ALL}, "disabled"),
+    Output("mol-export-png-button", "disabled"),
     Input("mol", "data"),
-    State({"type": "export-mol-button", "index": ALL}, "id"),
+    State({"type": "mol-export-button", "index": ALL}, "id"),
 )
 def enable_export_mol(mol_data, export_button_ids):
     disabled = not mol_data
@@ -42,8 +42,8 @@ def enable_export_mol(mol_data, export_button_ids):
 
 
 @callback(
-    Output("download-mol", "data", allow_duplicate=True),
-    Input({"type": "export-mol-button", "index": ALL}, "n_clicks"),
+    Output("mol-file-download", "data", allow_duplicate=True),
+    Input({"type": "mol-export-button", "index": ALL}, "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
     prevent_initial_call=True,
@@ -63,7 +63,7 @@ def export_mol(n_clicks, mol_data, graph_data):
 
 @callback(
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("download-mol", "data"),
+    Input("mol-file-download", "data"),
     prevent_initial_call=True,
 )
 def export_mol_message(export_data):
@@ -75,8 +75,8 @@ def export_mol_message(export_data):
 
 clientside_callback(
     ClientsideFunction(namespace="export", function_name="export_graphics"),
-    Input("mol-to-png-button", "n_clicks"),
-    State("stk-molecule-view", "id"),
+    Input("mol-export-png-button", "n_clicks"),
+    State("mol-view", "id"),
     State("graph", "data"),
     prevent_initial_call=True,
 )

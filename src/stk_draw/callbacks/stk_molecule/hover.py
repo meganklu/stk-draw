@@ -21,9 +21,9 @@ import numpy as np
 
 
 @callback(
-    Output("stk-molecule-tooltip", "label"),
-    Output("stk-molecule-tooltip", "disabled"),
-    Input("stk-molecule-view", "hoverInfo"),
+    Output("mol-view-tooltip", "label"),
+    Output("mol-view-tooltip", "disabled"),
+    Input("mol-view", "hoverInfo"),
     State("mol", "data"),
     prevent_initial_call=True,
 )
@@ -37,7 +37,7 @@ def hover_mol(info, mol_data):
     atom_ids = np.array(list(atoms.keys()))
     atom_positions = mol.get_position_matrix()
 
-    if info["representationId"] in ("atoms-rep", "highlight-atom-rep"):
+    if info["representationId"] in ("mol-atoms-rep", "mol-highlight-atoms-rep"):
         # Select index of the atom closest to the mouse click position
         atom_id = int(closest_vertex(point, atom_ids, atom_positions))
         atom = atoms[atom_id]
@@ -47,7 +47,7 @@ def hover_mol(info, mol_data):
             False
         )
 
-    if info["representationId"] in ("bonds-rep", "highlight-bond-rep"):
+    if info["representationId"] in ("mol-bonds-rep", "mol-highlight-bonds-rep"):
         bonds = {}
         for bond in mol.get_bonds():
             atom1 = bond.get_atom1().get_id()

@@ -42,7 +42,7 @@
             let suppressClick = false;
 
             const send = (status) => {
-                window.dash_clientside.set_props("drag-info", {
+                window.dash_clientside.set_props("graph-drag-info", {
                     data: {
                         dragging: status,
                         dragId: dragId,
@@ -92,12 +92,12 @@
                 // Depth of the grabbed vertex (already selected one or drag to select)
                 const [x, y] = toDisplay(view, e).map(Math.round);
                 const hits = view.pick(x, y, x, y);
-                const hit = hits.find((h) => h.representationId === "highlight-vertex-rep")
-                    || hits.find((h) => h.representationId === "vertices-rep");
+                const hit = hits.find((h) => h.representationId === "graph-highlight-vertices-rep")
+                    || hits.find((h) => h.representationId === "graph-vertices-rep");
                 if (!hit) return;
 
                 // An unselected vertex is selected by the server at the start of the drag
-                grab = hit.representationId === "vertices-rep" ? hit.worldPosition : null;
+                grab = hit.representationId === "graph-vertices-rep" ? hit.worldPosition : null;
                 depth = hit.displayPosition[2];
                 dragId = Date.now();
                 total = [0, 0, 0];
