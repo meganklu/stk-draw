@@ -16,7 +16,7 @@ from dash import (
 @callback(
     Output("workspace", "sizes"),
     Output("views-splitter", "sizes"),
-    Input("reset-workspace-layout-button", "n_clicks")
+    Input("reset-workspace-layout-button", "n_clicks"),
 )
 def reset_workspace_layout(n_clicks):
     return ["8rem", 100], [50, 50]
