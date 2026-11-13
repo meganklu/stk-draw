@@ -1,16 +1,76 @@
+from dash import html
 import dash_mantine_components as dmc
 
+from components.common.tooltip import with_tooltip
 from topology_types.registry import topology_type_options
 
 
 graph_type_select = dmc.Select(
     id="graph-type-select",
     className="menu-select",
-    label="Topology graph type",
     data=topology_type_options(),
     placeholder="Select topology graph type",
     allowDeselect=False,
     searchable=True,
+)
+
+
+graph_type_menu = html.Div(
+    [
+        dmc.Group(
+            children=[
+                html.Div("Topology graph type", className="menu-label"),
+                graph_type_select,
+            ],
+            gap="sm",
+            justify="center",
+            mb="xs",
+            className="menu-row",
+        ),
+        dmc.Group(
+            children=[
+                # Change the open graph's type to the selected type
+                with_tooltip(
+                    dmc.Button(
+                        "Convert existing graph to type",
+                        id="graph-change-type-button",
+                        n_clicks=0,
+                        disabled=True,
+                        variant="outline",
+                    ),
+                    id="graph-change-type-tooltip",
+                    label="Select different topology graph type to convert to",
+                ),
+                # Open the selected type's graph (a new one the first time)
+                with_tooltip(
+                    dmc.Button(
+                        "Open graph type",
+                        id="graph-open-type-button",
+                        n_clicks=0,
+                        disabled=True,
+                    ),
+                    id="graph-open-type-tooltip",
+                    label="Select different topology graph type to open",
+                ),
+            ],
+            gap="sm",
+            justify="center",
+            className="menu-row",
+        ),
+    ]
+)
+
+
+graph_type_card = dmc.Card(
+    [
+        html.Div(
+            graph_type_menu,
+            className="menu-card-header"
+        ),
+    ],
+    id="graph-type-card",
+    withBorder=True,
+    padding=0,
 )
 
 
@@ -21,7 +81,7 @@ nav_drawer = dmc.Drawer(
     keepMounted=True,
     children=dmc.Stack(
         [
-            graph_type_select,
+            graph_type_card,
             dmc.Button(
                 "Reset window layout",
                 id="reset-window-layout-button",

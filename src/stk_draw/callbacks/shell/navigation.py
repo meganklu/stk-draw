@@ -4,8 +4,9 @@ Navigation Callbacks
 
 
 Callbacks for switching between topology types. The URL path is the open
-type (e.g., /cage) and the drawer's type select shows it. Types that can be
-built show the workspace, and the others show a placeholder.
+type (e.g., /cage). The drawer's type select shows it, and choosing another
+type there enables opening it or converting the open graph to it. Types that
+can be built show the workspace, and the others show a placeholder.
 """
 
 from dash import callback, ctx, Input, Output, State, ALL, no_update
@@ -24,11 +25,12 @@ HIDDEN = {"display": "none"}
     Output("url", "pathname"),
     Output("graph-type-select", "value"),
     Input("url", "pathname"),
-    Input("graph-type-select", "value"),
+    Input("graph-open-type-button", "n_clicks"),
+    State("graph-type-select", "value"),
 )
-def sync_url_and_type_select(pathname, topology_type):
-    """Choosing a type opens it, and the select shows the open type."""
-    if ctx.triggered_id == "graph-type-select":
+def sync_url_and_type_select(pathname, n_clicks, topology_type):
+    """Open the selected type, and show the open type in the select."""
+    if ctx.triggered_id == "graph-open-type-button":
         path = topology_type_path(topology_type)
         return (no_update if path == pathname else path), no_update
     page_type = topology_type_from_path(pathname)
@@ -67,3 +69,37 @@ def show_topology_type(pathname, panel_ids):
         f"Building {label.lower()} topology graphs is coming soon.",
         panel_styles,
     )
+
+
+@callback(
+    Output("graph-open-type-button", "disabled"),
+    Output("graph-change-type-button", "disabled"),
+    Input("graph-type-select", "value"),
+    Input("url", "pathname"),
+)
+def enable_graph_type_buttons(topology_type, pathname):
+    """Only offer opening or converting to a type that isn't open."""
+    disabled = not topology_type or (
+        topology_type == topology_type_from_path(pathname)
+    )
+    return disabled, disabled
+
+
+@callback(
+    Output("graph-open-type-tooltip", "disabled"),
+    Output("graph-change-type-tooltip", "disabled"),
+    Input("graph-open-type-button", "disabled"),
+    Input("graph-change-type-button", "disabled"),
+)
+def enable_graph_type_tooltips(*disabled):
+    return [not d for d in disabled]
+
+
+@callback(
+    Output("graph-type-card", "data-status"),
+    Input("graph-type-select", "value"),
+)
+def set_graph_type_card_color(graph_type):
+    if graph_type:
+        return "primary"
+    return "danger"
