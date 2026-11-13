@@ -123,7 +123,7 @@ nav_drawer = dmc.Drawer(
     ),
     id="nav-drawer",
     opened=False,
-    keepMounted=True,
+    keepMounted=False, # Prevent dropped callback updates while hidden (e.g., changing card color)
     children=dmc.Stack(
         [
             graph_type_card,
