@@ -12,6 +12,7 @@ import callbacks.stk_molecule  # noqa: F401
 import callbacks.topology_graph  # noqa: F401
 import callbacks.view  # noqa: F401
 import dash
+from dash import Dash, html
 import dash_mantine_components as dmc
 import stk
 from components.cards import (
@@ -24,6 +25,7 @@ from components.name_row import name_row
 from components.stores import bb_stores, graph_stores, mol_stores, view_stores
 from dash import Dash, html
 from settings.config import initial_sphere_radius, initial_tube_radius
+from settings.theme import THEME
 from stk_utils.stk_dict import mol_to_dict
 from topology_graph.topology_graph import TopologyGraph
 
@@ -85,6 +87,7 @@ initial_bb_data = [
 
 # App Layout
 app.layout = dmc.MantineProvider(
+    theme=THEME,
     defaultColorScheme="auto",
     children=html.Div([
         graph_stores(initial_graph_data),
