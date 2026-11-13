@@ -70,3 +70,15 @@ def export_stk_code_message(export_data):
         f"Exported topology graph stk code to file {export_data['filename']}",
         "success",
     )
+
+
+@callback(
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("graph-png-download", "data"),
+    prevent_initial_call=True,
+)
+def export_png_message(export_data):
+    return notify(
+        f"Exported topology graph to file {export_data['filename']}",
+        "success",
+    )

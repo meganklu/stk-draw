@@ -26,11 +26,10 @@ import base64
     Output("graph-selected-vertices", "data", allow_duplicate=True),
     Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("file-new-graph-button", "n_clicks"),
     Input("graph-new-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def new_graph(file_n_clicks, open_n_clicks):
+def new_graph(n_clicks):
     graph = TopologyGraph("")
     return (
         graph.to_dict(),

@@ -53,11 +53,17 @@ graph_export_dropdown = dmc.Menu(
         dropdown_target("Export", "graph-export-dropdown-button"),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Export stk code", id="graph-stk-code-modal-button", n_clicks=0,),
+                dmc.MenuLabel("Topology graph"),
+                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0),
+                dmc.MenuItem("stk code (.py)", id="graph-stk-code-modal-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.MenuLabel("Graphics"),
+                dmc.MenuItem("Topology graph (.png)", id="graph-export-png-button", n_clicks=0),
             ]
         ),
     ],
     id="graph-export-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
     keepMounted=True,
     position="bottom-start",
 )
@@ -139,9 +145,12 @@ graph_view_dropdown = dmc.Menu(
 )
 
 
+# Kept outside the menus, which can unmount their contents when closed
 graph_downloads = html.Div(
     [
+        dcc.Download(id="graph-file-download"),
         dcc.Download(id="graph-stk-code-download"),
+        dcc.Download(id="graph-png-download"),
     ]
 )
 

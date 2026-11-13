@@ -1,4 +1,4 @@
-from dash import html
+from dash import dcc, html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
@@ -65,6 +65,42 @@ mol_add_reaction_factory_dropdown = dmc.Menu(
 )
 
 
+# Kept outside the menus, which can unmount their contents when closed
+mol_downloads = html.Div(
+    [
+        dcc.Download(id="mol-file-download"),
+        dcc.Download(id="mol-png-download"),
+    ]
+)
+
+
+mol_export_dropdown = dmc.Menu(
+    [
+        dropdown_target("Export", "mol-export-dropdown-button"),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuLabel("Molecule"),
+                *(
+                    dmc.MenuItem(
+                        label,
+                        id={"type": "mol-export-button", "index": extension},
+                        n_clicks=0,
+                    )
+                    for extension, label in MOL_EXPORT_FORMATS.items()
+                ),
+                dmc.MenuDivider(),
+                dmc.MenuLabel("Graphics"),
+                dmc.MenuItem("Molecule (.png)", id="mol-export-png-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="mol-export-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
+    keepMounted=True,
+    position="bottom-start",
+)
+
+
 mol_view_dropdown = dmc.Menu(
     [
         dropdown_target("View", "mol-view-dropdown-button"),
@@ -94,11 +130,12 @@ mol_menu = html.Div(
         dmc.Group(
             children=[
                 html.Div("Molecule", className="menu-label"),
-                dmc.Group([mol_view_dropdown], gap=0),
+                dmc.Group([mol_export_dropdown, mol_view_dropdown], gap=0),
             ],
             gap="sm",
             mb="xs",
         ),
+        mol_downloads,
         dmc.Group(
             children=[
                 dmc.Switch(

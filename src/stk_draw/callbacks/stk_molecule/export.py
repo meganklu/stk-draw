@@ -80,3 +80,15 @@ clientside_callback(
     State("graph", "data"),
     prevent_initial_call=True,
 )
+
+
+@callback(
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("mol-png-download", "data"),
+    prevent_initial_call=True,
+)
+def export_png_message(export_data):
+    return notify(
+        f"Exported stk molecule to file {export_data['filename']}",
+        "success",
+    )

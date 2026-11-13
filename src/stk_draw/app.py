@@ -12,7 +12,6 @@ from dash import Dash, html
 import dash_mantine_components as dmc
 from components.building_blocks.stores import bb_stores
 from components.shell.header import header
-from components.shell.menu_bar import menu_bar
 from components.shell.nav_drawer import nav_drawer
 from components.shell.stores import app_stores
 from components.stk_molecule.stores import mol_stores
@@ -57,7 +56,6 @@ app.layout = dmc.MantineProvider(
             children=[
                 nav_drawer,
                 header,
-                menu_bar,
                 workspace,
             ],
         ),
