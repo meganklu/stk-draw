@@ -63,9 +63,11 @@ graph_type_menu = html.Div(
 
 graph_type_card = dmc.Card(
     [
-        html.Div(
-            graph_type_menu,
-            className="menu-card-header"
+        dmc.CardSection(
+            children=[
+                graph_type_menu,
+            ],
+            p="md",
         ),
     ],
     id="graph-type-card",
@@ -99,9 +101,11 @@ workspace_layout_menu = html.Div(
 
 workspace_layout_card = dmc.Card(
     [
-        html.Div(
-            workspace_layout_menu,
-            className="menu-card-header"
+        dmc.CardSection(
+            children=[
+                workspace_layout_menu,
+            ],
+            p="md",
         ),
     ],
     id="workspace-layout-card",
