@@ -23,6 +23,7 @@ from dash import (
     ctx,
     no_update,
     ClientsideFunction,
+    ALL,
 )
 from dash.exceptions import PreventUpdate
 
@@ -447,64 +448,42 @@ def set_mol_card_color(bonds_mesh_state, atoms_mesh_state):
 
 
 # Export
+# Keys must match MOL_EXPORT_FORMATS in components/file_dropdown.py
+MOL_WRITERS = {
+    "mol": stk.MolWriter,
+    "xyz": stk.XyzWriter,
+    "pdb": stk.PdbWriter,
+}
+
+
 @callback(
-    Output("to-mol-button", "disabled"),
-    Output("to-xyz-button", "disabled"),
-    Output("to-pdb-button", "disabled"),
+    Output({"type": "export-mol-button", "index": ALL}, "disabled"),
     Output("mol-to-png-button", "disabled"),
     Input("mol", "data"),
+    State({"type": "export-mol-button", "index": ALL}, "id"),
 )
-def enable_export_mol(mol_data):
-    if mol_data:
-        return False, False, False, False
-    return True, True, True, True
+def enable_export_mol(mol_data, export_button_ids):
+    disabled = not mol_data
+    return [disabled] * len(export_button_ids), disabled
 
 
 @callback(
     Output("download-mol", "data", allow_duplicate=True),
-    Input("to-mol-button", "n_clicks"),
+    Input({"type": "export-mol-button", "index": ALL}, "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
 def export_mol(n_clicks, mol_data, graph_data):
+    # Ignore the initial render, where no button has been clicked
+    if not ctx.triggered_id or not any(n_clicks):
+        raise PreventUpdate
+    extension = ctx.triggered_id["index"]
     mol = mol_from_dict(mol_data)
-    writer = stk.MolWriter()
+    writer = MOL_WRITERS[extension]()
     return dict(
         content=writer.to_string(mol),
-        filename=f"{graph_data['name']}_molecule.mol",
-    )
-
-
-@callback(
-    Output("download-mol", "data", allow_duplicate=True),
-    Input("to-xyz-button", "n_clicks"),
-    State("mol", "data"),
-    State("graph", "data"),
-    prevent_initial_call=True,
-)
-def export_xyz(n_clicks, mol_data, graph_data):
-    mol = mol_from_dict(mol_data)
-    writer = stk.XyzWriter()
-    return dict(
-        content=writer.to_string(mol),
-        filename=f"{graph_data['name']}_molecule.xyz",
-    )
-
-
-@callback(
-    Output("download-mol", "data", allow_duplicate=True),
-    Input("to-pdb-button", "n_clicks"),
-    State("mol", "data"),
-    State("graph", "data"),
-    prevent_initial_call=True,
-)
-def export_pdb(n_clicks, mol_data, graph_data):
-    mol = mol_from_dict(mol_data)
-    writer = stk.PdbWriter()
-    return dict(
-        content=writer.to_string(mol),
-        filename=f"{graph_data['name']}_molecule.pdb",
+        filename=f"{graph_data['name']}_molecule.{extension}",
     )
 
 

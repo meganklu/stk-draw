@@ -23,7 +23,6 @@ from components.cards import (
 from components.menu import view_menu, nav_drawer
 from components.name_row import name_row
 from components.stores import bb_stores, graph_stores, mol_stores, view_stores
-from dash import Dash, html
 from settings.config import initial_sphere_radius, initial_tube_radius
 from settings.theme import THEME
 from stk_utils.stk_dict import mol_to_dict

@@ -27,6 +27,16 @@ def open_graph_file_item(index, label="Open topology graph from file"):
     )
 
 
+# Molecule export formats: file extension -> menu label.
+# The extension is the button's pattern-matching index; the callback in
+# callbacks/stk_molecule.py maps it to an stk writer.
+MOL_EXPORT_FORMATS = {
+    "mol": "MDL V3000 MOL file (.mol)",
+    "xyz": "XYZ file (.xyz)",
+    "pdb": "PDB file (.pdb)",
+}
+
+
 export_dropdown = dmc.SubMenu(
     [
         dmc.SubMenuTarget(
@@ -38,9 +48,14 @@ export_dropdown = dmc.SubMenu(
         dmc.SubMenuDropdown(
             [
                 dmc.MenuLabel("Molecule"),
-                dmc.MenuItem("MDL V3000 MOL file (.mol)", id="to-mol-button", n_clicks=0),
-                dmc.MenuItem("XYZ file (.xyz)", id="to-xyz-button", n_clicks=0),
-                dmc.MenuItem("PDB file (.pdb)", id="to-pdb-button", n_clicks=0),
+                *(
+                    dmc.MenuItem(
+                        label,
+                        id={"type": "export-mol-button", "index": extension},
+                        n_clicks=0,
+                    )
+                    for extension, label in MOL_EXPORT_FORMATS.items()
+                ),
                 dmc.MenuDivider(),
                 dmc.MenuLabel("Graphics"),
                 dmc.MenuItem("Topology graph (.png)", id="graph-to-png-button", n_clicks=0),
@@ -62,7 +77,7 @@ file_dropdown = dmc.Menu(
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("New", id="new-button", n_clicks=0),
+                dmc.MenuItem("New topology graph", id="new-button", n_clicks=0),
                 dmc.MenuDivider(),
                 open_graph_file_item("file-dropdown"),
                 dmc.MenuDivider(),
