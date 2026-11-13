@@ -17,7 +17,7 @@ from dash import (
 from dash.exceptions import PreventUpdate
 from stk_utils.stk_dict import mol_to_dict
 from stk_utils.building_blocks import bbs_from_data
-from topology_types import TOPOLOGY_TYPES
+from topology_types.registry import TOPOLOGY_TYPES
 from components.common.notification import notify
 import stk
 

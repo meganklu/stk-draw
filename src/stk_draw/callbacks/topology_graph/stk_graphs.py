@@ -14,7 +14,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
-from topology_types import TOPOLOGY_TYPES
+from topology_types.registry import TOPOLOGY_TYPES
 from components.common.notification import notify
 
 

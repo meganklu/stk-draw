@@ -15,7 +15,7 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-from topology_types import TOPOLOGY_TYPES
+from topology_types.registry import TOPOLOGY_TYPES
 from components.common.notification import notify
 
 

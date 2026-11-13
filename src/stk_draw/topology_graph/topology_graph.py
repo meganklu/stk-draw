@@ -2,7 +2,7 @@ from collections import abc
 
 import networkx as nx
 import numpy as np
-from topology_types import TOPOLOGY_TYPES
+from topology_types.registry import TOPOLOGY_TYPES
 from topology_graph.edge import Edge
 from topology_graph.vertex import Vertex
 
