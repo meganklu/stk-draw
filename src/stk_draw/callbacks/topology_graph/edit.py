@@ -1,0 +1,283 @@
+"""
+Topology Graph Editing Callbacks
+================================
+
+
+Callbacks for adding, changing, moving and deleting vertices and
+edges.
+"""
+
+from dash import (
+    callback,
+    clientside_callback,
+    ctx,
+    Input,
+    Output,
+    State,
+    no_update,
+    ClientsideFunction,
+    Patch,
+)
+from dash.exceptions import PreventUpdate
+from topology_graph.topology_graph import TopologyGraph
+from utils.graph_selection import (
+    closest_vertex,
+)
+from settings.interaction_modes import (
+    navigate_interaction,
+    manipulate_interaction,
+)
+from components.common.notification import notify
+import numpy as np
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("vertex-type-select", "value"),
+    State("graph", "data"),
+    State("selected-vertices", "data"),
+    State("selected-edges", "data"),
+    prevent_initial_call=True,
+)
+def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edges):
+    if selected_vertices is None or not vertex_type:
+        raise PreventUpdate
+    graph = TopologyGraph.from_dict(graph_data)
+    changes = []
+    for id in selected_vertices:
+        vertex = graph.get_vertex(id)
+        if vertex.type != vertex_type:
+            changes.append((id, vertex.type))
+            vertex.type = vertex_type
+    if not changes:
+        raise PreventUpdate
+    id_map = graph.canonical_id_map()
+    mapped_selected = [id_map[old_id] for old_id in selected_vertices]
+    mapped_edges = selected_edges and [
+        sorted((id_map[vertex1_id], id_map[vertex2_id]))
+        for vertex1_id, vertex2_id in selected_edges
+    ]
+    message = "\n".join(
+        f"Vertex {id_map[id]}: {old_type} → {vertex_type}"
+        for id, old_type in changes
+    )
+    return graph.to_dict(), mapped_selected, mapped_edges, notify(message, "success")
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("add-vertex-button", "n_clicks"),
+    State("vertex-type-select", "value"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def add_vertex(n_clicks, vertex_type, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    next_position = (n_clicks - 1) * 0.05
+    vertex = graph.add_vertex(
+        [next_position, next_position, next_position], vertex_type
+    )
+    x, y, z = vertex.position
+    id_map = graph.canonical_id_map()
+    mapped_selected = id_map[vertex.id]
+    return (
+        graph.to_dict(),
+        [mapped_selected],
+        notify(
+            f"Added vertex {mapped_selected}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            "success",
+        ),
+    )
+
+
+@callback(
+    Output("add-vertex-button", "disabled"),
+    Input("vertex-type-select", "value"),
+)
+def enable_add_vertex_button(vertex_type):
+    if vertex_type:
+        return False
+    return True
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
+    Input("delete-button", "n_clicks"),
+    State("graph", "data"),
+    State("selected-vertices", "data"),
+    State("selected-edges", "data"),
+    prevent_initial_call=True,
+)
+def delete(
+    n_clicks,
+    graph_data,
+    selected_vertices,
+    selected_edges,
+):
+    if not selected_vertices and not selected_edges:
+        raise PreventUpdate
+
+    graph = TopologyGraph.from_dict(graph_data)
+    message = []
+    # Edges first because removing a vertex also removes its edges
+    for vertex1_id, vertex2_id in selected_edges or []:
+        graph.remove_edge(vertex1_id, vertex2_id)
+        message.append(
+            f"Removed one connection of the edge between vertex {vertex1_id} and vertex {vertex2_id}"
+        )
+    if selected_vertices:
+        for id in selected_vertices:
+            graph.remove_vertex(id)
+        message.append(f"Removed vertices {selected_vertices}")
+    return (
+        graph.to_dict(),
+        None,
+        None,
+        notify("\n".join(message), "success"),
+        None,
+    )
+
+
+@callback(
+    Output("delete-button", "disabled"),
+    Input("selected-vertices", "data"),
+    Input("selected-edges", "data"),
+)
+def enable_delete(selected_vertices, selected_edges):
+    if selected_vertices or selected_edges:
+        return False
+    return True
+
+
+@callback(
+    Output("add-vertex-tooltip", "disabled"),
+    Output("delete-tooltip", "disabled"),
+    Output("open-stk-tooltip", "disabled"),
+    Input("add-vertex-button", "disabled"),
+    Input("delete-button", "disabled"),
+    Input("open-stk-button", "disabled"),
+)
+def enable_graph_tooltips(*disabled):
+    return [not d for d in disabled]
+
+
+@callback(
+    Output("topology-graph-view", "interactorSettings"),
+    Input("interaction-mode-control", "value"),
+)
+def update_interaction_mode(mode):
+    if mode == "1":
+        return navigate_interaction
+    return manipulate_interaction
+
+
+clientside_callback(
+    ClientsideFunction(namespace="drag", function_name="set_drag_info"),
+    Input("topology-graph-view", "id"),
+    Input("interaction-mode-control", "value"),
+    prevent_initial_call=True,
+)
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("drag-origin", "data"),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
+    Input("drag-info", "data"),
+    State("drag-origin", "data"),
+    State("graph", "data"),
+    State("selected-vertices", "data"),
+    prevent_initial_call=True,
+)
+def move_vertex(drag, origin, graph_data, selected_vertices):
+    if drag.get("dragId") is None:
+        raise PreventUpdate
+
+    graph = TopologyGraph.from_dict(graph_data)
+    selected_on_drag = None
+
+    if origin is None or origin["dragId"] != drag["dragId"]:
+        if drag.get("grab") is not None:
+            # Dragging an unselected vertex selects only that vertex
+            vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
+            vertex_id = int(
+                closest_vertex(
+                    np.array(drag["grab"]), vertex_ids, vertex_positions
+                )
+            )
+            selected_vertices = [vertex_id]
+            selected_on_drag = graph.get_vertex(vertex_id)
+        elif selected_vertices is None:
+            raise PreventUpdate
+
+        # Record where the vertices started after first message of a new drag
+        origin = {
+            "dragId": drag["dragId"],
+            "positions": {
+                str(vertex_id): list(
+                    map(float, graph.get_vertex(vertex_id).position)
+                )
+                for vertex_id in selected_vertices
+            },
+        }
+
+    total = np.array([drag["dx"], drag["dy"], drag["dz"]], dtype=float)
+    message = []
+    # Moving vertices doesn't change the canonical order, so vertices[i] has id i
+    graph_patch = Patch()
+
+    for vertex_id, start in origin["positions"].items():
+        vertex = graph.get_vertex(int(vertex_id))
+        if vertex is None:
+            continue
+        position = (np.asarray(start) + total).tolist()
+        graph_patch["vertices"][int(vertex_id)]["position"] = position
+        x, y, z = position
+        message.append(
+            f"Moved vertex {vertex_id} to ({x:.2f}, {y:.2f}, {z:.2f})"
+        )
+
+    if not drag["dragging"]:
+        # Only notify once the drag ends
+        notification = notify("\n".join(message), "success")
+    else:
+        notification = no_update
+
+    if selected_on_drag is not None:
+        return (
+            graph_patch,
+            origin,
+            selected_vertices,
+            notification,
+            selected_on_drag.type,
+        )
+    return (graph_patch, origin, no_update, notification, no_update)
+
+
+@callback(
+    Output("graph", "data"),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("clean-up-layout-button", "n_clicks"),
+    Input("clean-up-popover", "opened"),
+    State("graph", "data"),
+    State("clean-up-scale-input", "value"),
+    prevent_initial_call=True,
+)
+def clean_up_layout(n_clicks, opened, graph_data, scale):
+    if (ctx.triggered_id == "clean-up-popover" and not opened) or ctx.triggered_id == "clean-up-layout-button":
+        graph = TopologyGraph.from_dict(graph_data)
+        scale = scale if scale else 1
+        graph.clean_up_layout(scale=scale)
+        return graph.to_dict(), notify(f"Cleaned graph with scale {scale:.2f}", "success")
+    raise PreventUpdate

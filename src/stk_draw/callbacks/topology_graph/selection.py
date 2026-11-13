@@ -1,0 +1,217 @@
+"""
+Topology Graph Selection Callbacks
+==================================
+
+
+Callbacks for selecting vertices and edges.
+"""
+
+from dash import (
+    callback,
+    Input,
+    Output,
+    State,
+    no_update,
+)
+from dash.exceptions import PreventUpdate
+from topology_graph.topology_graph import TopologyGraph
+from utils.graph_selection import (
+    closest_vertex,
+    closest_edge,
+)
+from components.common.notification import notify
+import numpy as np
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Output("vertex-type-select", "value", allow_duplicate=True),
+    Input("topology-graph-view", "clickInfo"),
+    State("select-multiple", "data"),
+    State("graph", "data"),
+    State("selected-vertices", "data"),
+    State("selected-edges", "data"),
+    State("vertex-type-select", "value"),
+    prevent_initial_call=True,
+)
+def select_graph(
+    info,
+    select_multiple,
+    graph_data,
+    selected_vertices,
+    selected_edges,
+    selected_type,
+):
+    if not info or "representationId" not in info:
+        raise PreventUpdate
+
+    multiple = select_multiple
+    # Selecting multiple keeps the selection of the other kind of object
+    other = no_update if multiple else None
+
+    point = np.array(info["worldPosition"])
+    graph = TopologyGraph.from_dict(graph_data)
+    vertex_ids, vertex_positions, _, _ = graph.get_vertex_info()
+
+    if info["representationId"] in ("vertices-rep", "highlight-vertex-rep"):
+        # Select index of the vertex closest to the mouse click position
+        vertex_id = int(closest_vertex(point, vertex_ids, vertex_positions))
+        vertex = graph.get_vertex(vertex_id)
+        x, y, z = vertex.position
+
+        if selected_vertices:
+            if vertex_id in selected_vertices:
+                # Deselect
+                selected_vertices.remove(vertex_id)
+                return (no_update, selected_vertices or None, other, no_update, None)
+
+            if multiple:
+                selected_vertices.append(vertex_id)
+                if selected_type == vertex.type:
+                    type = selected_type
+                else:
+                    type = None
+                return (
+                    no_update,
+                    selected_vertices,
+                    other,
+                    # notify(
+                    #     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+                    #     "info",
+                    # ),
+                    no_update,
+                    type,
+                )
+
+            if len(selected_vertices) == 1:
+                # Create new edge if only one other vertex is selected
+                graph.add_edge(selected_vertices[0], vertex_id)
+                id_map = graph.canonical_id_map()
+                mapped_selected = [id_map[selected_vertices[0]], id_map[vertex_id]]
+                return (
+                    graph.to_dict(),
+                    None,
+                    [sorted(mapped_selected)],
+                    notify(
+                        f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
+                        "success",
+                    ),
+                    None,
+                )
+
+        # No selected vertices or select new vertex (not selecting multiple)
+        return (
+            no_update,
+            [vertex_id],
+            other,
+            # notify(
+            #     f"Vertex {vertex_id}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            #     "info",
+            # ),
+            no_update,
+            vertex.type,
+        )
+    if info["representationId"] in ("edges-rep", "highlight-edge-rep"):
+        edge_vertex_ids, _ = graph.get_edge_info()
+        vertex1_id, vertex2_id = sorted(
+            int(vertex_id)
+            for vertex_id in closest_edge(
+                point, vertex_ids, vertex_positions, edge_vertex_ids
+            )
+        )
+        selected_edge = [vertex1_id, vertex2_id]
+        if selected_edges is not None and selected_edge in selected_edges:
+            # Deselect
+            selected_edges.remove(selected_edge)
+            return no_update, other, selected_edges or None, no_update, other
+        num_connections = graph.get_edge(
+            vertex1_id, vertex2_id
+        ).num_connections
+        return (
+            no_update,
+            other,
+            (selected_edges or []) + [selected_edge]
+            if multiple
+            else [selected_edge],
+            # notify(
+            #     f"Edge between vertex {vertex1_id} and vertex {vertex2_id} with {num_connections} connection(s)",
+            #     "info",
+            # ),
+            no_update,
+            other,
+        )
+
+    raise PreventUpdate
+
+
+@callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Input("select-all-button", "n_clicks"),
+    State("graph", "data"),
+    prevent_initial_call=True,
+)
+def select_all(n_clicks, graph_data):
+    graph = TopologyGraph.from_dict(graph_data)
+    vertex_ids, _, _, _ = graph.get_vertex_info()
+    edges, _ = graph.get_edge_info()
+    return vertex_ids, edges
+
+
+@callback(
+    Output("select-multiple", "data", allow_duplicate=True),
+    Input("enable-select-multiple-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def enable_select_multiple(n_clicks):
+    return True
+
+
+@callback(
+    Output("select-multiple", "data", allow_duplicate=True),
+    Input("disable-select-multiple-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def disable_select_multiple(n_clicks):
+    return False
+
+
+@callback(
+    Output("enable-select-multiple-button", "disabled"),
+    Output("disable-select-multiple-button", "disabled"),
+    Input("select-multiple", "data"),
+)
+def select_multiple_buttons(select_multiple):
+    if select_multiple:
+        return True, False
+    return False, True
+
+
+@callback(
+    Output("selected-vertices", "data", allow_duplicate=True),
+    Output("selected-edges", "data", allow_duplicate=True),
+    Output("selected-atoms", "data", allow_duplicate=True),
+    Output("selected-bonds", "data", allow_duplicate=True),
+    Input("deselect-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def deselect(n_clicks):
+    return None, None, None, None
+
+
+@callback(
+    Output("deselect-button", "disabled"),
+    Input("selected-vertices", "data"),
+    Input("selected-edges", "data"),
+    Input("selected-atoms", "data"),
+    Input("selected-bonds", "data"),
+)
+def enable_deselect_button(
+    selected_vertices, selected_edges, selected_atoms, selected_bonds
+):
+    if selected_vertices or selected_edges or selected_atoms or selected_bonds:
+        return False
+    return True
