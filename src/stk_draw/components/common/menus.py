@@ -10,7 +10,7 @@ def dropdown_target(label: str, id: str):
         dmc.Button(
             label,
             id=id,
-            variant="subtle",
+            variant="transparent",
             rightSection=DashIconify(icon="radix-icons:chevron-down"),
         ),
     )
