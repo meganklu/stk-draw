@@ -303,28 +303,9 @@
     -webkit-background-clip: text;
 }
 
-/*:root {
-    --trg-logo: var(--mantine-color-blue-9);
-}
-
-[data-mantine-color-scheme="dark"] {
-    --trg-logo: var(--mantine-color-blue-7);
-}*/
-
-.trg-logo-text {
-    font-family: "Courier Prime", monospace;
-    font-weight: 700;
-    font-style: normal;
-    font-size: 2.5rem;
-    line-height: calc(var(--mantine-h1-font-size) * var(--mantine-h1-line-height));
-    letter-spacing: -0.05em;
-    color: var(--mantine-color-blue-light-color);
-    translate: 0 3.5px; /* the baselines of the trg and stk-draw fonts differ by ~3.5px */
-}
-
 .trg-logo-svg {
-    /* match the SVG's viewBox (555.66 x 306.38) */
-    aspect-ratio: 555.66 / 306.38;
+    /* match the SVG's viewBox (width="320.8" height="86.4") */
+    aspect-ratio: 320.8 / 86.4;
     background-color: var(--mantine-color-blue-light-color);
     -webkit-mask: url("/assets/trg_logo.svg") center / contain no-repeat;
     mask: url("/assets/trg_logo.svg") center / contain no-repeat;

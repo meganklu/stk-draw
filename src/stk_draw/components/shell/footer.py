@@ -28,15 +28,14 @@ logos = wrapping_group(
         dmc.Anchor(
             children=dmc.Group(
                 [
-                    # SVG used as a CSS mask so its color follows --trg-logo
+                    # SVG used as a CSS mask so its color changes with color mode
                     # (an <img> can't inherit currentcolor from the page)
                     html.Div(
                         className="trg-logo-svg",
                         style={"height": LOGO_HEIGHT},
                         role="img",
-                        **{"aria-label": "TRG logo"},
                     ),
-                    dmc.Title("trg", className="trg-logo-text"),
+                    dmc.VisuallyHidden("trg logo"),
                 ],
                 gap="xs",
             ),
