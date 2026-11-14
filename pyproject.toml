@@ -24,6 +24,7 @@ dependencies = [
     "dash-mantine-components>=3.0.0",
     "dash-iconify>=0.1.2",
     "markdown2dash>=0.1.2",
+    "docutils",
 ]
 
 [project.optional-dependencies]

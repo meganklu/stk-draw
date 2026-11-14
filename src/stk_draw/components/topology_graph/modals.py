@@ -34,14 +34,12 @@ graph_stk_graph_menu = dmc.Group(
 graph_stk_graph_modal = dmc.Modal(
     [
         graph_stk_graph_menu,
-        dmc.CodeHighlight( # TODO: show documentation formatted correctly and hidden when none selected
-            code="",
-            id="graph-stk-graph-code-highlight",
-            language="python",
-            defaultExpanded=False,
-            maxCollapsedHeight=500,
-            withExpandButton=True,
-            styles={"display": "none"},
+        dmc.ScrollArea(
+            # Filled with the selected stk graph's docs rendered from rst
+            children=[dmc.Stack(id="graph-stk-graph-docs", children=[], gap="sm")],
+            id="graph-stk-graph-docs-scroll",
+            type="hover",
+            h=0,
         ),
     ],
     id="graph-stk-graph-modal",

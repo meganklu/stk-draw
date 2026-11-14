@@ -13,9 +13,14 @@ from dash import (
     State,
 )
 from dash.exceptions import PreventUpdate
+from markdown2dash import create_parser
 from topology_graph.topology_graph import TopologyGraph
 from topology_types.registry import TOPOLOGY_TYPES
 from components.common.notification import notify
+from utils.rst_docs import rst_to_markdown
+
+
+parse_markdown = create_parser([])
 
 
 @callback(
@@ -43,16 +48,17 @@ def set_stk_graph_select(opened, graph_data):
 
 
 @callback(
-    Output("graph-stk-graph-code-highlight", "code"),
-    Output("graph-stk-graph-code-highlight", "styles"),
+    Output("graph-stk-graph-docs", "children"),
+    Output("graph-stk-graph-docs-scroll", "h"),
     Input("graph-stk-graph-select", "value"),
     State("graph", "data"),
 )
 def show_stk_graph_docs(stk_graph, graph_data):
+    """Show the selected stk graph's docstring, hidden when none is selected."""
     if stk_graph:
         module = TOPOLOGY_TYPES[graph_data["type"]].get_stk_graph(stk_graph)
-        return module.__doc__, {}
-    return "", {"display": "none"}
+        return parse_markdown(rst_to_markdown(module.__doc__)), 500
+    return [], 0
 
 
 @callback(
