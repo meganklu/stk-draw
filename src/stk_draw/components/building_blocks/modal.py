@@ -74,7 +74,7 @@ bb_edit_panel = html.Div(
         dashbio.Jsme(
             id="bb-jsme-editor",
             width="100%",
-            height="60vh",
+            height="55vh",
             smiles="",
             eventSmiles="",
         ),
