@@ -248,5 +248,4 @@ graph_menu = html.Div(
         graph_stk_code_modal,
         graph_vertex_colors_modal,
     ]
-
 )

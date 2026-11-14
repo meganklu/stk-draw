@@ -11,6 +11,7 @@ import dash
 from dash import Dash, dcc, html
 import dash_mantine_components as dmc
 from components.building_blocks.stores import bb_stores
+from components.shell.footer import footer
 from components.shell.header import header
 from components.shell.nav_drawer import nav_drawer
 from components.shell.stores import app_stores
@@ -59,7 +60,7 @@ app.layout = dmc.MantineProvider(
         ),
         dmc.Container(
             fluid=True,
-            pt="xs",
+            py="xs",
             className="app-container",
             children=[
                 nav_drawer,
@@ -67,6 +68,13 @@ app.layout = dmc.MantineProvider(
                 workspace,
                 coming_soon,
             ],
+        ),
+        # Outside the app container, which fills the window viewport
+        # on desktop (footer sits just below it and is reached by scrolling)
+        dmc.Container(
+            fluid=True,
+            pb="xs",
+            children=footer,
         ),
     ]),
 )
