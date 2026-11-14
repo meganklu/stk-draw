@@ -1,8 +1,10 @@
+from dash import html
 import dash_mantine_components as dmc
 
 from components.building_blocks.card import bb_card
 from components.stk_molecule.card import mol_card
 from components.topology_graph.card import graph_card
+from components.topology_types.coming_soon import coming_soon
 
 
 # Sized in styles.css: fills the remaining window height on
@@ -43,4 +45,14 @@ workspace = dmc.Splitter(
             collapsible=False,
         ),
     ],
+)
+
+
+# The page at every path except the other pages': the workspace for the
+# open topology type, or a placeholder for types that can't be built yet.
+# Shown and hidden by callbacks/shell/navigation.py, and kept mounted while
+# hidden so the views keep their state
+workspace_page = html.Div(
+    [workspace, coming_soon],
+    id="workspace-page",
 )

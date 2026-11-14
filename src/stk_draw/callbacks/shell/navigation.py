@@ -3,7 +3,8 @@ Navigation Callbacks
 ====================
 
 
-Callbacks for switching between topology types. The URL path is the open
+Callbacks for switching between pages and topology types. The terms page
+has its own path, and every other URL path is the workspace with the open
 type (e.g., /cage). The drawer's type select shows it, and choosing another
 type there enables opening it or converting the open graph to it. Types that
 can be built show the workspace, and the others show a placeholder.
@@ -11,6 +12,7 @@ can be built show the workspace, and the others show a placeholder.
 
 from dash import callback, ctx, Input, Output, State, ALL, no_update
 
+from components.pages.terms import TERMS_PATH
 from topology_types.registry import (
     DEFAULT_TOPOLOGY_TYPE,
     TOPOLOGY_TYPES,
@@ -19,6 +21,22 @@ from topology_types.registry import (
 )
 
 HIDDEN = {"display": "none"}
+
+
+@callback(
+    Output("workspace-page", "style"),
+    Output("terms-page", "style"),
+    Output("app-container", "className"),
+    Output("graph-name-input", "style"),
+    Input("url", "pathname"),
+)
+def show_page(pathname):
+    """Show the terms page at its path, and the workspace everywhere else."""
+    if pathname == TERMS_PATH:
+        # the page grows with its text instead of filling the window, and
+        # the header drops the graph name, which only the workspace uses
+        return HIDDEN, {}, "app-container scroll-page", HIDDEN
+    return {}, HIDDEN, "app-container", {"flex": 1}
 
 
 @callback(
@@ -33,6 +51,8 @@ def sync_url_and_type_select(pathname, n_clicks, topology_type):
     if ctx.triggered_id == "graph-open-type-button":
         path = topology_type_path(topology_type)
         return (no_update if path == pathname else path), no_update
+    if pathname == TERMS_PATH:
+        return no_update, no_update
     page_type = topology_type_from_path(pathname)
     if page_type is None:
         # Open the default type at the root and at unknown paths and set the select

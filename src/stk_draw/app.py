@@ -17,8 +17,8 @@ from components.shell.nav_drawer import nav_drawer
 from components.shell.stores import app_stores
 from components.stk_molecule.stores import mol_stores
 from components.topology_graph.stores import graph_stores
-from components.topology_types.coming_soon import coming_soon
-from components.shell.workspace import workspace
+from components.pages.terms import terms_page
+from components.pages.workspace import workspace_page
 from settings.theme import THEME
 
 scripts = [
@@ -61,12 +61,15 @@ app.layout = dmc.MantineProvider(
         dmc.Container(
             fluid=True,
             py="xs",
+            id="app-container",
+            # set by the page shown, in callbacks/shell/navigation.py
             className="app-container",
             children=[
                 nav_drawer,
                 header,
-                workspace,
-                coming_soon,
+                # both pages stay mounted, with only the open one shown
+                workspace_page,
+                terms_page,
             ],
         ),
         # Outside the app container, which fills the window viewport

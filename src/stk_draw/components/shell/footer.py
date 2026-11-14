@@ -2,6 +2,7 @@ from importlib.metadata import version
 
 from dash import html
 import dash_mantine_components as dmc
+from components.pages.terms import TERMS_PATH
 from settings.links import AUTHORS, GROUP_URL, REPO_URL
 
 
@@ -59,7 +60,8 @@ credit_text = wrapping_group(
 links = wrapping_group(
     [
         external_link("Source code", REPO_URL),
-        external_link("Terms of Use", ""),
+        # same tab, without reloading, so the workspace keeps its state
+        dmc.Anchor("Terms of Use", href=TERMS_PATH, underline="hover"),
     ],
     gap="xl",
 )
