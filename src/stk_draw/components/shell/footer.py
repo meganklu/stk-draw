@@ -26,7 +26,20 @@ def wrapping_group(children, gap, **kwargs):
 logos = wrapping_group(
     [
         dmc.Anchor(
-            dmc.Image(src="/assets/trg_logo.png", h=LOGO_HEIGHT, w="auto"),
+            children=dmc.Group(
+                [
+                    # SVG used as a CSS mask so its color follows --trg-logo
+                    # (an <img> can't inherit currentcolor from the page)
+                    html.Div(
+                        className="trg-logo-svg",
+                        style={"height": LOGO_HEIGHT},
+                        role="img",
+                        **{"aria-label": "TRG logo"},
+                    ),
+                    dmc.Title("trg", className="trg-logo-text"),
+                ],
+                gap="xs",
+            ),
             href=GROUP_URL,
             target="_blank",
             underline="never",
@@ -37,7 +50,7 @@ logos = wrapping_group(
             underline="never",
         ),
     ],
-    gap="lg",
+    gap="xl",
     mb="xs",
 )
 

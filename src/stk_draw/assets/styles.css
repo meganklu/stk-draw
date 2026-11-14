@@ -260,7 +260,6 @@
 :root {
     --logo-outline-color: var(--mantine-color-black);
     --logo-halo-color: #dccae3;
-
 }
 
 [data-mantine-color-scheme="dark"] {
@@ -269,12 +268,13 @@
 }
 
 .logo {
-    --logo-outline: max(0.06em, 2px); /* outline */
-    --logo-halo: max(0.03em, 1px); /* outer outline */
+    --logo-outline: max(0.027em, 1px); /* outline (black) */
+    --logo-halo: max(0.015em, 1px); /* outer outline (white) */
     position: relative;
     font-family: "Ubuntu", monospace;
-    font-weight: 700;
+    font-weight: 500;
     font-style: italic;
+    letter-spacing: 0.05em;
     /* room for the outlines, which are drawn outside the glyphs */
     padding-inline: calc(var(--logo-outline) + var(--logo-halo));
     color: var(--logo-halo-color);
@@ -301,4 +301,31 @@
     background: linear-gradient(90deg, #a67aba, #975eae);
     background-clip: text;
     -webkit-background-clip: text;
+}
+
+/*:root {
+    --trg-logo: var(--mantine-color-blue-9);
+}
+
+[data-mantine-color-scheme="dark"] {
+    --trg-logo: var(--mantine-color-blue-7);
+}*/
+
+.trg-logo-text {
+    font-family: "Courier Prime", monospace;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 2.5rem;
+    line-height: calc(var(--mantine-h1-font-size) * var(--mantine-h1-line-height));
+    letter-spacing: -0.05em;
+    color: var(--mantine-color-blue-light-color);
+    translate: 0 3.5px; /* the baselines of the trg and stk-draw fonts differ by ~3.5px */
+}
+
+.trg-logo-svg {
+    /* match the SVG's viewBox (555.66 x 306.38) */
+    aspect-ratio: 555.66 / 306.38;
+    background-color: var(--mantine-color-blue-light-color);
+    -webkit-mask: url("/assets/trg_logo.svg") center / contain no-repeat;
+    mask: url("/assets/trg_logo.svg") center / contain no-repeat;
 }
