@@ -259,7 +259,7 @@
    below a pixel, so they don't vanish at small sizes. */
 :root {
     --logo-outline-color: var(--mantine-color-black);
-    --logo-halo-color: #dccae3;
+    --logo-halo-color: var(--mantine-color-purple-1);
 }
 
 [data-mantine-color-scheme="dark"] {
@@ -298,7 +298,7 @@
 .logo::after {
     color: transparent;
     -webkit-text-stroke: 0;
-    background: linear-gradient(90deg, #a67aba, #975eae);
+    background: linear-gradient(90deg, var(--mantine-color-purple-7), var(--mantine-color-purple-9));
     background-clip: text;
     -webkit-background-clip: text;
 }

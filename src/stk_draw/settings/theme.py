@@ -13,6 +13,19 @@ THEME = {
             "#286E97", # trg
             "#14608B",
             "#00517F", # trg
-        ]
+        ],
+        # https://coolors.co/eee3f0-dccae3-d3bddd-cab0d7-c1a2cf-b894c7-af87c1-a67aba-9f6cb4-975eae
+        "purple": [
+            "#EEE3F0", # trg
+            "#DCCAE3", # trg
+            "#D3BDDD",
+            "#CAB0D7", # trg
+            "#C1A2CF",
+            "#B894C7", # trg
+            "#AF87C1",
+            "#A67ABA", # trg
+            "#9F6CB4",
+            "#975EAE", # trg
+        ],
     }
 }
