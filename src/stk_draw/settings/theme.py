@@ -27,5 +27,31 @@ THEME = {
             "#9F6CB4",
             "#975EAE", # trg
         ],
+        # https://coolors.co/ffe8d7-ffd4b0-ffca9d-ffbf8a-ffb577-ffab63-ffa14f-ff973a-ff8d27-ff8214
+        "orange": [
+            "#FFE8D7", # trg
+            "#FFD4B0", # trg
+            "#FFCA9D",
+            "#FFBF8A", # trg
+            "#FFB577",
+            "#FFAB63", # trg
+            "#FFA14F",
+            "#FF973A", # trg
+            "#FF8D27",
+            "#FF8214", # trg
+        ],
+        # https://coolors.co/e3f3ee-cae6de-bde0d7-b0d9cf-a2d3c7-94ccbf-87c6b8-7abfb0-6cb9a9-5eb3a1
+        "teal": [
+            "#E3F3EE", # trg
+            "#CAE6DE", # trg
+            "#BDE0D7",
+            "#B0D9CF", # trg
+            "#A2D3C7",
+            "#94CCBF", # trg
+            "#87C6B8",
+            "#7ABFB0", # trg
+            "#6CB9A9",
+            "#5EB3A1", # trg
+        ],
     }
 }
