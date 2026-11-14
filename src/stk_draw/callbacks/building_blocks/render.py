@@ -25,7 +25,7 @@ from mesh_states.stk_molecule import (
     bonds_mesh_state,
 )
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
-from utils.rdkit_drawing import draw_png
+from utils.rdkit_drawing import draw_image
 
 
 @callback(
@@ -84,7 +84,7 @@ def draw_bb(selected_bb, bb_data, color_mode):
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
-            src = draw_png(rdkit_mol_from_dict(bb_mol_data), 500, 300, color_mode)
+            src = draw_image(rdkit_mol_from_dict(bb_mol_data), 500, 300, color_mode)
             return src, "horizontal-card"
     return "", "horizontal-card no-image"
 

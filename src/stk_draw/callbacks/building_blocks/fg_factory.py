@@ -17,7 +17,7 @@ import stk
 from rdkit import Chem
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
-from utils.rdkit_drawing import draw_png
+from utils.rdkit_drawing import draw_image
 
 from callbacks.building_blocks.functional_groups import save_new_fgs
 
@@ -120,7 +120,7 @@ def draw_smarts(fg_string, color_mode):
     if fg_string:
         fg_rdkit = Chem.MolFromSmarts(fg_string)
         if fg_rdkit:
-            return draw_png(fg_rdkit, 300, 300, color_mode)
+            return draw_image(fg_rdkit, 300, 300, color_mode)
     return ""
 
 

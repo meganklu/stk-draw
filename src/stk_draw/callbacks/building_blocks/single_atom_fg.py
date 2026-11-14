@@ -15,7 +15,7 @@ from dash import (
 )
 import stk
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
-from utils.rdkit_drawing import draw_png
+from utils.rdkit_drawing import draw_image
 
 from callbacks.building_blocks.functional_groups import save_new_fgs
 
@@ -62,7 +62,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
-            return draw_png(
+            return draw_image(
                 rdkit_mol_from_dict(bb_mol_data),
                 1000,
                 600,
