@@ -329,3 +329,12 @@
     -webkit-mask: url("/assets/trg_logo.svg") center / contain no-repeat;
     mask: url("/assets/trg_logo.svg") center / contain no-repeat;
 }
+
+/* Long notification messages (e.g. stk build errors) scroll instead of
+   growing past the screen. Hovering a notification pauses its auto-close,
+   so there is time to scroll through it. */
+.mantine-Notification-description {
+    max-height: 150px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
