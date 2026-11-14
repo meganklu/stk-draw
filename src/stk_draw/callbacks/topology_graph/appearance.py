@@ -20,7 +20,7 @@ from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
 from callbacks.common.radius import radius_callbacks
 from components.topology_graph.modals import graph_vertex_color_inputs
-from components.common.notification import notify
+from components.common.notification import notify, update_notification
 from settings.config import GRAPH_RADII
 
 
@@ -54,9 +54,10 @@ def open_color_modal(n_clicks, graph_data):
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input({"type": "graph-vertex-color-input", "vertex_type": ALL}, "value"),
     State("graph", "data"),
+    State("last-notification", "data"),
     prevent_initial_call=True,
 )
-def change_vertex_color(values, graph_data):
+def change_vertex_color(values, graph_data, last_notification):
     # Only the input that changed is applied to the graph
     if not isinstance(ctx.triggered_id, dict):
         raise PreventUpdate
@@ -75,6 +76,14 @@ def change_vertex_color(values, graph_data):
     graph_patch = Patch()
     graph_patch["vertex_type_colors"][vertex_type] = color
     r, g, b = color
-    return graph_patch, notify(
-        f"Changed {vertex_type} color to rgb({r}, {g}, {b})", "success"
-    )
+    prefix = f"Changed {vertex_type} color to "
+    message = f"{prefix}rgb({r}, {g}, {b})"
+    # While the user is still picking a color for the same vertex type, update
+    # the open notification instead of stacking a new one per change
+    if last_notification and last_notification["message"].startswith(prefix):
+        notification = update_notification(
+            notification=last_notification, message=message, color="success"
+        )
+    else:
+        notification = notify(message, "success")
+    return graph_patch, notification
