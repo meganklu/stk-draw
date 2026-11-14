@@ -9,8 +9,14 @@ and the molecule 3D views.
 Colors are based on the Jmol (CPK) scheme.
 Each color is then adjusted against the view background so it stays visible
 (darkened toward black in light mode and lightened toward white in dark mode).
+
+Atom highlight colors (general atom, bonders, deleters, placers) reuse the dmc
+theme colors, so they follow the color mode like the rest of the UI.
 """
 
+from dash_mantine_components import DEFAULT_THEME
+
+from settings.theme import THEME
 from utils.colors import hexadecimal_to_rgb
 
 # Backgrounds of the views
@@ -119,6 +125,51 @@ def get_atom_color(atomic_number: int, color_mode: str) -> tuple[int, int, int]:
     """RGB 0-255 color of an element, falling back to the -1 entry."""
     scheme = get_atom_color_scheme(color_mode)
     return scheme.get(atomic_number, scheme[-1])
+
+
+def _theme_filled_color(name: str, color_mode: str) -> tuple[int, int, int]:
+    """
+    RGB 0-255 of a dmc theme color's filled variant (--mantine-color-{name}-filled),
+    i.e. the theme's primaryShade for the color mode (shade 6 in light mode and
+    8 in dark mode by default). Custom THEME colors take precedence over the
+    Mantine defaults.
+    """
+    colors = {**DEFAULT_THEME["colors"], **THEME.get("colors", {})}
+    primary_shade = THEME.get("primaryShade", DEFAULT_THEME["primaryShade"])
+    if isinstance(primary_shade, dict):
+        primary_shade = primary_shade[color_mode]
+    return hexadecimal_to_rgb(colors[name][primary_shade])
+
+
+# Highlight kind -> dmc theme color name
+HIGHLIGHT_THEME_COLORS = {
+    "atom": "blue",  # general atom (e.g., single atom functional group)
+    "bonders": "green",
+    "deleters": "red",
+    "placers": "purple",
+}
+
+# Highlight kind -> RGB 0-255, per color mode
+LIGHT_HIGHLIGHT_COLORS = {
+    kind: _theme_filled_color(name, "light")
+    for kind, name in HIGHLIGHT_THEME_COLORS.items()
+}
+DARK_HIGHLIGHT_COLORS = {
+    kind: _theme_filled_color(name, "dark")
+    for kind, name in HIGHLIGHT_THEME_COLORS.items()
+}
+
+
+def get_highlight_colors(color_mode: str) -> dict[str, tuple[int, int, int]]:
+    """Highlight kind -> RGB 0-255 color for the color mode."""
+    return LIGHT_HIGHLIGHT_COLORS if color_mode == "light" else DARK_HIGHLIGHT_COLORS
+
+
+def get_rdkit_highlight_color(
+    kind: str, color_mode: str
+) -> tuple[float, float, float]:
+    """Highlight color of a kind as RGB 0-1 floats for RDKit."""
+    return tuple(c / 255 for c in get_highlight_colors(color_mode)[kind])
 
 
 def get_rdkit_atom_palette(
