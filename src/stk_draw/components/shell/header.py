@@ -1,5 +1,6 @@
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
+from settings.links import REPO_URL
 
 header = dmc.Group(
     children=[
@@ -17,7 +18,8 @@ header = dmc.Group(
                         **{"data-text": "stkd"},
                     ),
                     href="/",
-                    underline = "never",
+                    target="_self",
+                    underline="never",
                 ),
             ],
             gap="xs",
@@ -30,12 +32,29 @@ header = dmc.Group(
             debounce=True,  # save on enter or blur
             style={"flex": 1},
         ),
-        dmc.ColorSchemeToggle(
-            lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun", width=25), label="Switch to dark mode"),
-            darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon", width=25), label="Switch to light mode"),
-            id="color-mode-toggle",
-            variant="filled",
-            size="xl",
+        dmc.Group(
+            children=[
+                dmc.Anchor(
+                    dmc.ActionIcon(
+                        DashIconify(
+                            icon="radix-icons:github-logo",
+                            width=30,
+                        ),
+                        variant="transparent",
+                        size="xl",
+                    ),
+                    href=REPO_URL,
+                    target="_blank",
+                ),
+                dmc.ColorSchemeToggle(
+                    lightIcon=dmc.Tooltip(DashIconify(icon="radix-icons:sun", width=30), label="Switch to dark mode"),
+                    darkIcon=dmc.Tooltip(DashIconify(icon="radix-icons:moon", width=30), label="Switch to light mode"),
+                    id="color-mode-toggle",
+                    variant="transparent",
+                    size="xl",
+                ),
+            ],
+            gap="xs",
         ),
     ],
     justify="space-between",
