@@ -144,8 +144,8 @@ def _theme_filled_color(name: str, color_mode: str) -> tuple[int, int, int]:
 # Highlight kind -> dmc theme color name
 HIGHLIGHT_THEME_COLORS = {
     "atom": "blue",  # general atom (e.g., single atom functional group)
-    "bonders": "green",
-    "deleters": "red",
+    "bonders": "teal",
+    "deleters": "orange",
     "placers": "purple",
 }
 
