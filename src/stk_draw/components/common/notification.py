@@ -25,6 +25,14 @@ def update_notification(
 ):
     """Update an already shown notification (e.g. the `last-notification` store)
     in place, keeping its id and restarting its auto-close timer."""
+    # Mantine only restarts the auto-close timer when the autoClose value
+    # changes, so nudge it by 1ms if it matches the current one
+    if (
+        isinstance(duration, (int, float))
+        and not isinstance(duration, bool)
+        and notification.get("autoClose") == duration
+    ):
+        duration += 1
     return [
         {
             **notification,
