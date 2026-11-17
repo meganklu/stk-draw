@@ -55,9 +55,9 @@ def enable_fg_string_edit(fg_factory):
 
 @callback(
     Output("fg-string-row", "style"),
-    Output("bonders-select", "style"),
-    Output("deleters-select", "style"),
-    Output("placers-select", "style"),
+    Output("bonders-row", "style"),
+    Output("deleters-row", "style"),
+    Output("placers-row", "style"),
     Input("fg-factory-select", "value"),
 )
 def show_factory_options(fg_factory):
@@ -115,12 +115,48 @@ def set_factory_atom_options(fg_string):
     Output("fg-factory-image", "src"),
     Input("fg-string-input", "value"),
     Input("color-mode-toggle", "computedColorScheme"),
+    Input("bonders-select", "value"),
+    Input("deleters-select", "value"),
+    Input("placers-select", "value"),
+    Input("bonders-highlight-switch", "checked"),
+    Input("deleters-highlight-switch", "checked"),
+    Input("placers-highlight-switch", "checked"),
+    Input("fg-factory-select", "value"),
 )
-def draw_smarts(fg_string, color_mode):
+def draw_smarts(
+    fg_string,
+    color_mode,
+    bonders,
+    deleters,
+    placers,
+    highlight_bonders,
+    highlight_deleters,
+    highlight_placers,
+    fg_factory,
+):
     if fg_string:
         fg_rdkit = Chem.MolFromSmarts(fg_string)
         if fg_rdkit:
-            return draw_image(fg_rdkit, 300, 300, color_mode, True)
+            highlights = None
+            # The ring amine factory has no bonder, deleter or placer selects
+            if fg_factory != "Ring amine factory":
+                highlights = {
+                    key: [int(i) for i in value or []]
+                    for key, value, checked in (
+                        ("bonders", bonders, highlight_bonders),
+                        ("deleters", deleters, highlight_deleters),
+                        ("placers", placers, highlight_placers),
+                    )
+                    if checked
+                }
+            return draw_image(
+                fg_rdkit,
+                300,
+                300,
+                color_mode,
+                add_atom_indices=True,
+                highlights=highlights,
+            )
     return ""
 
 

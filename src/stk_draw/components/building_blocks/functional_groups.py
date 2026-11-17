@@ -7,18 +7,80 @@ from settings.atom_colors import HIGHLIGHT_THEME_COLORS
 from stk_utils.functional_group_factories import fg_factory_options
 
 
-def atom_role_select(label, select_id, placeholder, mb=None, required=False):
-    return dmc.MultiSelect(
-        label=label,
-        id=select_id,
-        data=[],
-        value=[],
-        clearable=True,
-        placeholder=placeholder,
-        required=required,
-        mb=mb,
-        style={"display": "none"},
+def atom_select_row(
+    key,
+    label,
+    select_id,
+    switch_id,
+    row_id=None,
+    header=False,
+    required=False,
+    style=None,
+):
+    """
+    A multiselect of atom ids with a switch to highlight them in the drawing,
+    in the highlight color of `key` ("atoms", "bonders", "deleters" or
+    "placers"). The header row has a "Highlight" label over the switch column
+    and in line with the select's label.
+    """
+    switch = dmc.Switch(
+        id=switch_id,
+        checked=True,
+        # Same theme color as the highlight in the drawing
+        color=HIGHLIGHT_THEME_COLORS[key],
+        size="lg",
+        withThumbIndicator=False,
+        mb=4,  # line up with the input rather than its label
+        **{"aria-label": f"Highlight {label.lower()}"},
     )
+    grid = dmc.Grid(
+        [
+            dmc.GridCol(
+                dmc.MultiSelect(
+                    label=label,
+                    id=select_id,
+                    data=[],
+                    value=[],
+                    clearable=True,
+                    searchable=True,
+                    required=required,
+                    placeholder=f"Select {label.lower()}",
+                ),
+                # Fill the row beside the switch (same width in every row)
+                span="auto",
+            ),
+            dmc.GridCol(
+                dmc.Stack(
+                    [
+                        # Styled like the select's label
+                        dmc.Text("Highlight", size="sm", fw=600),
+                        switch,
+                    ]
+                    if header
+                    else switch,
+                    gap=6,
+                    align="center",
+                    # Same width in every row, so the selects are the same size
+                    w="4.5rem",
+                ),
+                span="content",
+            ),
+        ],
+        align="flex-end",
+        gap="sm",
+        mb="xs",
+    )
+    if row_id is None:
+        return grid
+    return html.Div(grid, id=row_id, style=style)
+
+
+# Factory row key -> label
+FG_FACTORY_ROWS = {
+    "bonders": "Bonders",
+    "deleters": "Deleters",
+    "placers": "Placers",
+}
 
 
 fg_factory_menu = html.Div(
@@ -49,9 +111,19 @@ fg_factory_menu = html.Div(
             mb="xs",
             style={"display": "none"},
         ),
-        atom_role_select("Bonders", "bonders-select", "Select bonders", mb="xs", required=True),
-        atom_role_select("Deleters", "deleters-select", "Select deleters", mb="xs"),
-        atom_role_select("Placers", "placers-select", "Select placers"),
+        *[
+            atom_select_row(
+                key,
+                label,
+                select_id=f"{key}-select",
+                switch_id=f"{key}-highlight-switch",
+                row_id=f"{key}-row",
+                header=(i == 0),
+                required=(key == "bonders"),
+                style={"display": "none"},  # shown once a factory is selected
+            )
+            for i, (key, label) in enumerate(FG_FACTORY_ROWS.items())
+        ],
     ],
 )
 
@@ -183,63 +255,15 @@ FG_EDIT_ROWS = {
 }
 
 
-def fg_edit_row(key, label, header=False):
-    """
-    A multiselect of atom ids with a switch to highlight them in the drawing.
-    The header row has a "Highlight" label over the switch column and in line
-    with the select's label.
-    """
-    switch = dmc.Switch(
-        id={"type": "fg-edit-highlight-switch", "key": key},
-        checked=True,
-        # Same theme color as the highlight in the drawing
-        color=HIGHLIGHT_THEME_COLORS[key],
-        size="lg",
-        withThumbIndicator=False,
-        mb=4,  # line up with the input rather than its label
-        **{"aria-label": f"Highlight {label.lower()}"},
-    )
-    return dmc.Grid(
-        [
-            dmc.GridCol(
-                dmc.MultiSelect(
-                    label=label,
-                    id={"type": "fg-edit-select", "key": key},
-                    data=[],
-                    value=[],
-                    clearable=True,
-                    searchable=True,
-                    placeholder=f"Select {label.lower()}",
-                ),
-                # Fill the row beside the switch (same width in every row)
-                span="auto",
-            ),
-            dmc.GridCol(
-                dmc.Stack(
-                    [
-                        # Styled like the select's label
-                        dmc.Text("Highlight", size="sm", fw=600),
-                        switch,
-                    ]
-                    if header
-                    else switch,
-                    gap=6,
-                    align="center",
-                    # Same width in every row, so the selects are the same size
-                    w="4.5rem",
-                ),
-                span="content",
-            ),
-        ],
-        align="flex-end",
-        gap="sm",
-        mb="xs",
-    )
-
-
 fg_edit_menu = html.Div(
     children=[
-        fg_edit_row(key, label, header=(i == 0))
+        atom_select_row(
+            key,
+            label,
+            select_id={"type": "fg-edit-select", "key": key},
+            switch_id={"type": "fg-edit-highlight-switch", "key": key},
+            header=(i == 0),
+        )
         for i, (key, label) in enumerate(FG_EDIT_ROWS.items())
     ],
 )
