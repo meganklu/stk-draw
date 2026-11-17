@@ -2,6 +2,7 @@
 from . import (  # noqa: F401
     conformers,
     edit,
+    edit_fg,
     fg_factory,
     functional_groups,
     hover,

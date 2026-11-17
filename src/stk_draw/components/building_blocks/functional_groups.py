@@ -3,6 +3,7 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.tooltip import with_tooltip
+from settings.atom_colors import HIGHLIGHT_THEME_COLORS
 from stk_utils.functional_group_factories import fg_factory_options
 
 
@@ -169,6 +170,122 @@ fg_single_atom_modal = dmc.ManagedModal(
     id="fg-single-atom-modal",
     title="Add single atom functional group",
     size=800,
+    centered=True,
+)
+
+
+# Functional group key/highlight kind -> label
+FG_EDIT_ROWS = {
+    "atoms": "Atoms",
+    "bonders": "Bonders",
+    "deleters": "Deleters",
+    "placers": "Placers",
+}
+
+
+def fg_edit_row(key, label, header=False):
+    """
+    A multiselect of atom ids with a switch to highlight them in the drawing.
+    The header row has a "Highlight" label over the switch column and in line
+    with the select's label.
+    """
+    switch = dmc.Switch(
+        id={"type": "fg-edit-highlight-switch", "key": key},
+        checked=True,
+        # Same theme color as the highlight in the drawing
+        color=HIGHLIGHT_THEME_COLORS[key],
+        size="lg",
+        withThumbIndicator=False,
+        mb=4,  # line up with the input rather than its label
+        **{"aria-label": f"Highlight {label.lower()}"},
+    )
+    return dmc.Grid(
+        [
+            dmc.GridCol(
+                dmc.MultiSelect(
+                    label=label,
+                    id={"type": "fg-edit-select", "key": key},
+                    data=[],
+                    value=[],
+                    clearable=True,
+                    searchable=True,
+                    placeholder=f"Select {label.lower()}",
+                ),
+                # Fill the row beside the switch (same width in every row)
+                span="auto",
+            ),
+            dmc.GridCol(
+                dmc.Stack(
+                    [
+                        # Styled like the select's label
+                        dmc.Text("Highlight", size="sm", fw=600),
+                        switch,
+                    ]
+                    if header
+                    else switch,
+                    gap=6,
+                    align="center",
+                    # Same width in every row, so the selects are the same size
+                    w="4.5rem",
+                ),
+                span="content",
+            ),
+        ],
+        align="flex-end",
+        gap="sm",
+        mb="xs",
+    )
+
+
+fg_edit_menu = html.Div(
+    children=[
+        fg_edit_row(key, label, header=(i == 0))
+        for i, (key, label) in enumerate(FG_EDIT_ROWS.items())
+    ],
+)
+
+
+fg_edit_card = dmc.Card(
+    html.Div(
+        dmc.Image(id="fg-edit-image", src="", fit="contain"),
+        className="card-body card-image-body",
+        style={"aspectRatio": "5 / 3"},
+    ),
+    id="fg-edit-image-card",
+    withBorder=True,
+    padding=0,
+)
+
+
+fg_edit_modal = dmc.ManagedModal(
+    [
+        html.Div(
+            children=dmc.Grid(
+                [
+                    dmc.GridCol(fg_edit_menu, span={"base": 12, "sm": 5}),
+                    dmc.GridCol(fg_edit_card, span={"base": 12, "sm": 7}),
+                ],
+                align="center",
+                justify="center",
+            ),
+        ),
+        dmc.Group(
+            with_tooltip(
+                dmc.Button(
+                    "Save",
+                    id="fg-edit-save-button",
+                    n_clicks=0,
+                ),
+                id="fg-edit-save-tooltip",
+                label="Select atoms and bonders to save functional group",
+            ),
+            className="modal-footer",
+            justify="flex-end",
+        ),
+    ],
+    id="fg-edit-modal",
+    title="Edit functional group",
+    size=1140,
     centered=True,
 )
 

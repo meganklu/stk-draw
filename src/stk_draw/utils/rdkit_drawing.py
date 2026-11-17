@@ -47,7 +47,7 @@ def draw_image(
     current color mode. Labels are drawn as SVG text in the theme's font to match
     the UI.
 
-    highlights maps a highlight kind ("atom", "bonders", "deleters", "placers")
+    highlights maps a highlight kind ("atoms","bonders", "deleters", "placers")
     to the atom ids to highlight in that kind's color. Highlights are unfilled
     ellipses around the atoms, and atoms in several kinds get a ring split into
     one arc per color. Bonds are not highlighted.

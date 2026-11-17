@@ -16,7 +16,8 @@ from dash import (
 import stk
 from rdkit import Chem
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict
-from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults, get_atom_indices
+from stk_utils.atom_options import smarts_atom_options
+from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults
 from utils.rdkit_drawing import draw_image
 
 from callbacks.building_blocks.functional_groups import save_new_fgs
@@ -106,8 +107,7 @@ def set_factory_defaults(bonders_options, deleters_options, placers_options, fg_
     Input("fg-string-input", "value"),
 )
 def set_factory_atom_options(fg_string):
-    # dmc.MultiSelect values are strings
-    options = [str(i) for i in get_atom_indices(fg_string)]
+    options = smarts_atom_options(fg_string)
     return options, options, options
 
 
@@ -120,7 +120,7 @@ def draw_smarts(fg_string, color_mode):
     if fg_string:
         fg_rdkit = Chem.MolFromSmarts(fg_string)
         if fg_rdkit:
-            return draw_image(fg_rdkit, 300, 300, color_mode)
+            return draw_image(fg_rdkit, 300, 300, color_mode, True)
     return ""
 
 

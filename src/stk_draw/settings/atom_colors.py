@@ -10,8 +10,8 @@ Colors are based on the Jmol (CPK) scheme.
 Each color is then adjusted against the view background so it stays visible
 (darkened toward black in light mode and lightened toward white in dark mode).
 
-Atom highlight colors (general atom, bonders, deleters, placers) reuse the dmc
-theme colors, so they follow the color mode like the rest of the UI.
+Atom highlight colors (general atoms, bonders, deleters, placers) use the dmc
+theme colors and follow color mode settings.
 """
 
 from dash_mantine_components import DEFAULT_THEME
@@ -143,7 +143,7 @@ def _theme_filled_color(name: str, color_mode: str) -> tuple[int, int, int]:
 
 # Highlight kind -> dmc theme color name
 HIGHLIGHT_THEME_COLORS = {
-    "atom": "blue",  # general atom (e.g., single atom functional group)
+    "atoms": "blue",  # general atoms (e.g., single atom functional group)
     "bonders": "teal",
     "deleters": "orange",
     "placers": "purple",

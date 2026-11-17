@@ -14,6 +14,7 @@ from dash import (
     no_update,
 )
 import stk
+from stk_utils.atom_options import stk_atom_options
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
 
@@ -39,15 +40,7 @@ def set_single_atom_fg_select(bb_data, selected_bb):
     if selected_bb:
         bb_mol_data = bb_data[int(selected_bb)]["mol"]
         if bb_mol_data:
-            bb_mol = mol_from_dict(bb_mol_data)
-            atoms = bb_mol.get_atoms()
-            return (
-                [
-                    {"value": str(atom.get_id()), "label": f"Atom {atom.get_id()}: {atom.__class__.__name__} with charge {atom.get_charge()}"}
-                    for atom in atoms
-                ],
-                None,
-            )
+            return stk_atom_options(mol_from_dict(bb_mol_data)), None
     return [], no_update
 
 
@@ -68,7 +61,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
                 600,
                 color_mode,
                 add_atom_indices=True,
-                highlights={"atom": [int(selected_atom)]} if selected_atom else None,
+                highlights={"atoms": [int(selected_atom)]} if selected_atom else None,
             )
     return ""
 

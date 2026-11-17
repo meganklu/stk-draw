@@ -3,6 +3,7 @@ import dash_mantine_components as dmc
 
 from components.building_blocks.modal import bb_modal
 from components.building_blocks.functional_groups import (
+    fg_edit_modal,
     fg_factory_modal,
     fg_single_atom_modal,
 )
@@ -13,6 +14,7 @@ bb_modal_stack = dmc.ModalStack(
         bb_modal,
         fg_factory_modal,
         fg_single_atom_modal,
+        fg_edit_modal,
     ],
     id="bb-modal-stack",
 )
