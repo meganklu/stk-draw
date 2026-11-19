@@ -82,11 +82,37 @@ def bb_show_assigned_vertices(n_clicks, selected_bb, bb_data, graph_data):
 
 
 @callback(
-    Output("bb-show-vertices-button", "disabled"),
-    Input("bb-selected", "data"),
+    Output("graph", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("bb-remove-assignment-button", "n_clicks"),
+    State("graph-selected-vertices", "data"),
+    State("graph", "data"),
+    prevent_initial_call=True,
 )
-def enable_bb_show_vertices_button(selected_bb):
-    return not selected_bb
+def bb_remove_assignment(n_clicks, selected_vertices, graph_data):
+    if not selected_vertices:
+        raise PreventUpdate
+    selected = set(selected_vertices)
+    graph_patch = Patch()
+    # Building block name -> vertices removed from it
+    removed = {}
+    for i, vertex in enumerate(graph_data["vertices"]):
+        if vertex["id"] not in selected:
+            continue
+        previous = vertex.get("building_block")
+        if previous:
+            removed.setdefault(previous, []).append(vertex["id"])
+            graph_patch["vertices"][i]["building_block"] = None
+    if not removed:
+        return no_update, notify(
+            f"Vertices {sorted(selected)} are not assigned to a building block",
+            "info",
+        )
+    message = "\n".join(
+        f"Removed vertices {ids} from building block {name}"
+        for name, ids in removed.items()
+    )
+    return graph_patch, notify(message, "success")
 
 
 @callback(
@@ -106,10 +132,28 @@ def enable_bb_assign_vertices_button(selected_bb, selected_vertices):
 
 
 @callback(
-    Output("bb-show-vertices-tooltip", "disabled"),
+    Output("bb-show-vertices-button", "disabled"),
+    Input("bb-selected", "data"),
+)
+def enable_bb_show_vertices_button(selected_bb):
+    return not selected_bb
+
+
+@callback(
+    Output("bb-remove-assignment-button", "disabled"),
+    Input("graph-selected-vertices", "data"),
+)
+def enable_bb_remove_assignment_button(selected_vertices):
+    return not selected_vertices
+
+
+@callback(
     Output("bb-assign-vertices-tooltip", "disabled"),
-    Input("bb-show-vertices-button", "disabled"),
+    Output("bb-show-vertices-tooltip", "disabled"),
+    Output("bb-remove-assignment-tooltip", "disabled"),
     Input("bb-assign-vertices-button", "disabled"),
+    Input("bb-show-vertices-button", "disabled"),
+    Input("bb-remove-assignment-button", "disabled"),
 )
 def enable_bb_vertices_tooltips(*disabled):
     return [not d for d in disabled]

@@ -71,6 +71,15 @@ bb_menu = html.Div(
             children=[
                 with_tooltip(
                     dmc.Button(
+                        "Assign building block to vertices",
+                        id="bb-assign-vertices-button",
+                        n_clicks=0,
+                    ),
+                    id="bb-assign-vertices-tooltip",
+                    label="Select building block and vertices to assign",
+                ),
+                with_tooltip(
+                    dmc.Button(
                         "Show assigned vertices",
                         id="bb-show-vertices-button",
                         n_clicks=0,
@@ -80,12 +89,12 @@ bb_menu = html.Div(
                 ),
                 with_tooltip(
                     dmc.Button(
-                        "Assign vertices to building block",
-                        id="bb-assign-vertices-button",
+                        "Remove building block assignments from vertices",
+                        id="bb-remove-assignment-button",
                         n_clicks=0,
                     ),
-                    id="bb-assign-vertices-tooltip",
-                    label="Select building block and vertices to assign",
+                    id="bb-remove-assignment-tooltip",
+                    label="Select vertices to remove building block assignments",
                 ),
             ],
             gap="sm",
