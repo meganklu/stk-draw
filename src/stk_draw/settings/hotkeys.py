@@ -45,7 +45,7 @@ HOTKEYS = {
         "button": "graph-select-all-button",
     },
     "graph-deselect": {
-        "keys": "ctrl+d,cmd+d",
+        "keys": "ctrl+shift+a,shift+cmd+a",
         "scope": "graph",
         "button": "graph-deselect-button",
     },
