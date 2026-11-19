@@ -19,6 +19,7 @@ from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
+from stk_utils.building_blocks import bb_index_from_name
 from components.common.notification import notify
 import numpy as np
 
@@ -29,12 +30,15 @@ import numpy as np
     Output("graph-selected-edges", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("graph-vertex-type-select", "value", allow_duplicate=True),
+    Output("bb-selected", "data", allow_duplicate=True),
     Input("graph-view", "clickInfo"),
     State("graph-select-multiple", "data"),
     State("graph", "data"),
     State("graph-selected-vertices", "data"),
     State("graph-selected-edges", "data"),
     State("graph-vertex-type-select", "value"),
+    State("bbs", "data"),
+    State("bb-selected", "data"),
     prevent_initial_call=True,
 )
 def select_graph(
@@ -44,6 +48,8 @@ def select_graph(
     selected_vertices,
     selected_edges,
     selected_type,
+    bb_data,
+    selected_bb,
 ):
     if not info or "representationId" not in info:
         raise PreventUpdate
@@ -66,7 +72,7 @@ def select_graph(
             if vertex_id in selected_vertices:
                 # Deselect
                 selected_vertices.remove(vertex_id)
-                return (no_update, selected_vertices or None, other, no_update, None)
+                return (no_update, selected_vertices or None, other, no_update, None, None)
 
             if multiple:
                 selected_vertices.append(vertex_id)
@@ -74,6 +80,11 @@ def select_graph(
                     type = selected_type
                 else:
                     type = None
+                if bb_index_from_name(bb_data, vertex.building_block) == selected_bb:
+                    bb = selected_bb
+                else:
+                    bb = None
+
                 return (
                     no_update,
                     selected_vertices,
@@ -84,6 +95,7 @@ def select_graph(
                     # ),
                     no_update,
                     type,
+                    bb,
                 )
 
             if len(selected_vertices) == 1:
@@ -100,6 +112,7 @@ def select_graph(
                         "success",
                     ),
                     None,
+                    None,
                 )
 
         # No selected vertices or select new vertex (not selecting multiple)
@@ -113,6 +126,7 @@ def select_graph(
             # ),
             no_update,
             vertex.type,
+            bb_index_from_name(bb_data, vertex.building_block),
         )
     if info["representationId"] in ("graph-edges-rep", "graph-highlight-edges-rep"):
         edge_vertex_ids, _ = graph.get_edge_info()
@@ -126,7 +140,7 @@ def select_graph(
         if selected_edges is not None and selected_edge in selected_edges:
             # Deselect
             selected_edges.remove(selected_edge)
-            return no_update, other, selected_edges or None, no_update, other
+            return no_update, other, selected_edges or None, no_update, other, other
         num_connections = graph.get_edge(
             vertex1_id, vertex2_id
         ).num_connections
@@ -141,6 +155,7 @@ def select_graph(
             #     "info",
             # ),
             no_update,
+            other,
             other,
         )
 

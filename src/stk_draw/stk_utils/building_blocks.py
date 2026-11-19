@@ -71,6 +71,14 @@ def bbs_from_data(
     }
 
 
+def bb_index_from_name(bb_data, name):
+    """Return the building block's index as a "bb-selected" value, or "" if not found."""
+    return next(
+        (str(i) for i, bb in enumerate(bb_data) if bb["name"] == name),
+        "",
+    )
+
+
 def unique_bb_name(bb_data: list[dict], base: str = "bb") -> str:
     """
     Get a building block name not already used in bb_data.
