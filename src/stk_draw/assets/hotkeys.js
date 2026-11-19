@@ -28,6 +28,19 @@
                     ?.click();
             },
         },
+        // Switch the interaction mode control (values from its data in menu.py)
+        "graph-navigate-mode": {
+            handler(event) {
+                event.preventDefault();
+                dash_clientside.set_props("graph-interaction-mode-control", {value: "1"});
+            },
+        },
+        "graph-manipulate-mode": {
+            handler(event) {
+                event.preventDefault();
+                dash_clientside.set_props("graph-interaction-mode-control", {value: "2"});
+            },
+        },
         // Hold shift to select multiple. hotkeys-js never calls a handler bound
         // to a lone modifier ('shift'), so listen to every key and check for
         // Shift. Bound in every scope, so letting go always turns it off.

@@ -55,6 +55,14 @@ HOTKEYS = {
         "scope": "graph",
     },
     # Editing
+    "graph-navigate-mode": {
+        "keys": "ctrl+1,cmd+1",
+        "scope": "graph",
+    },
+    "graph-manipulate-mode": {
+        "keys": "ctrl+2,cmd+2",
+        "scope": "graph",
+    },
     "graph-delete": {
         "keys": "backspace,delete",
         "scope": "graph",
