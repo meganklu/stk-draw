@@ -332,6 +332,7 @@
     font-family: "Ubuntu Mono", monospace;
     font-weight: 700;
     font-style: italic;
+    letter-spacing: 0.05em;
     /* room for the outlines, which are drawn outside the glyphs */
     padding-inline: calc(var(--logo-outline) + var(--logo-halo));
     color: var(--logo-halo-color);
@@ -353,6 +354,9 @@
 }
 
 .logo::after {
+    /* Widen the box to cover the overhang of the italic last letter on the right
+       (background is only painted inside the box) */
+    right: -0.2em;
     color: transparent;
     -webkit-text-stroke: 0;
     background: linear-gradient(90deg, var(--mantine-color-purple-7), var(--mantine-color-purple-9));
