@@ -19,3 +19,10 @@ hotkeys('ctrl+a, cmd+a', function (event, handler){
     event.stopPropagation();
     document.getElementById("graph-select-all-button").click();
 });
+
+// Deselect all vertices/edges
+hotkeys('ctrl+d, cmd+d', function (event, handler) {
+    event.preventDefault();
+    event.stopPropagation();
+    document.getElementById("graph-deselect-button").click();
+});

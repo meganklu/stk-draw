@@ -88,6 +88,7 @@ graph_selection_dropdown = dmc.Menu(
                     id="graph-deselect-button",
                     n_clicks=0,
                     disabled=True,
+                    rightSection=dmc.Kbd("⌘ + D"),
                 ),
             ],
         ),
