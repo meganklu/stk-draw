@@ -36,11 +36,6 @@ def build_mol(graph_data, bb_data, optimizer, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
-    try:
-        building_blocks = bbs_from_data(bb_data)
-    except ValueError as e:
-        return None, notify(str(e), "danger"), no_update
-
     topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
     if topology_type is None:
         return (
@@ -53,6 +48,11 @@ def build_mol(graph_data, bb_data, optimizer, drag):
         return None, no_update, no_update
     if not graph_data["vertices"]:
         return None, notify("Add vertices to the graph", "warning"), no_update
+
+    try:
+        building_blocks = bbs_from_data(bb_data, graph_data)
+    except ValueError as e:
+        return None, notify(str(e), "danger"), no_update
 
     stk_optimizer = stk.NullOptimizer()
     notification = no_update

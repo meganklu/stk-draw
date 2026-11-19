@@ -15,6 +15,8 @@ class Vertex:
     _type: str
     _use_neighbor_alignment: bool = False
     _aligner_edge: int = 0
+    # Name of the building block placed on this vertex (None if unassigned)
+    _building_block: str | None = None
 
     @property
     def id(self) -> int:
@@ -83,6 +85,20 @@ class Vertex:
     def aligner_edge(self, aligner_edge: int):
         self._aligner_edge = aligner_edge
 
+    @property
+    def building_block(self) -> str | None:
+        """
+        Get the name of the building block assigned to the vertex.
+
+        Returns:
+            The building block name, or None if unassigned.
+        """
+        return self._building_block
+
+    @building_block.setter
+    def building_block(self, building_block: str | None):
+        self._building_block = building_block
+
     def to_dict(self) -> dict:
         """
         Get a dictionary version of the vertex information.
@@ -93,6 +109,7 @@ class Vertex:
             "type": self._type,
             "use_neighbor_alignment": bool(self._use_neighbor_alignment),
             "aligner_edge": int(self._aligner_edge),
+            "building_block": self._building_block,
         }
 
     @classmethod
@@ -106,4 +123,5 @@ class Vertex:
             data["type"],
             data.get("use_neighbor_alignment", False),
             data.get("aligner_edge", 0),
+            data.get("building_block"),
         )

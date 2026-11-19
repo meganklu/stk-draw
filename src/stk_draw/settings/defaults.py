@@ -13,9 +13,15 @@ from topology_graph.topology_graph import TopologyGraph
 
 
 # stk TwoPlusFour cage
-DEFAULT_GRAPH = TopologyGraph.from_stk_code(
+_default_graph = TopologyGraph.from_stk_code(
     "two_plus_four", "cage", stk.cage.TwoPlusFour
-).to_dict()
+)
+# Building blocks (DEFAULT_BBS) placed on the stk vertex ids
+for _vertex_id, _bb_name in {
+    0: "bb1", 1: "bb1", 2: "bb2", 4: "bb2", 3: "bb3", 5: "bb3"
+}.items():
+    _default_graph.get_vertex(_vertex_id).building_block = _bb_name
+DEFAULT_GRAPH = _default_graph.to_dict()
 
 
 _pd = stk.BuildingBlock(
@@ -46,9 +52,9 @@ _short_ligand = stk.BuildingBlock(
     ],
 )
 
-# Placed on the vertices of DEFAULT_GRAPH
+# Building blocks of DEFAULT_GRAPH (assigned on its vertices above)
 DEFAULT_BBS = [
-    {"name": "bb1", "mol": mol_to_dict(_pd), "vertices": (0, 1)},
-    {"name": "bb2", "mol": mol_to_dict(_long_ligand), "vertices": (2, 4)},
-    {"name": "bb3", "mol": mol_to_dict(_short_ligand), "vertices": (3, 5)},
+    {"name": "bb1", "mol": mol_to_dict(_pd)},
+    {"name": "bb2", "mol": mol_to_dict(_long_ligand)},
+    {"name": "bb3", "mol": mol_to_dict(_short_ligand)},
 ]

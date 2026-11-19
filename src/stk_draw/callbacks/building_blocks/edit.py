@@ -41,7 +41,6 @@ def add_new_bb(n_clicks, bb_data):
     new_bb = {
         "name": name,
         "mol":  "",
-        "vertices": []
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
@@ -59,32 +58,82 @@ def menu_add_new_bb(menu_n_clicks, n_clicks):
     return "bb-modal", n_clicks + 1
 
 
+def reassign_vertices(graph_data: dict, old_name: str, new_name: str | None):
+    """
+    Patch the graph's vertices assigned to building block old_name to be
+    assigned to new_name (None to unassign).
+
+    Returns:
+        The graph Patch (no_update if no vertex was assigned to old_name).
+    """
+    graph_patch = Patch()
+    changed = False
+    for i, vertex in enumerate(graph_data["vertices"]):
+        if vertex.get("building_block") == old_name:
+            graph_patch["vertices"][i]["building_block"] = new_name
+            changed = True
+    return graph_patch if changed else no_update
+
+
+def reassign_stashed_vertices(graphs: dict, old_name: str, new_name: str | None):
+    """
+    reassign_vertices for the other topology types' graphs (the "graphs"
+    store), since building blocks are shared by every graph.
+
+    Returns:
+        The "graphs" Patch (no_update if no vertex was assigned to old_name).
+    """
+    graphs_patch = Patch()
+    changed = False
+    for graph_type, graph_data in graphs.items():
+        for i, vertex in enumerate(graph_data["vertices"]):
+            if vertex.get("building_block") == old_name:
+                graphs_patch[graph_type]["vertices"][i]["building_block"] = new_name
+                changed = True
+    return graphs_patch if changed else no_update
+
+
 @callback(
     Output("bbs", "data", allow_duplicate=True),
+    Output("graph", "data", allow_duplicate=True),
+    Output("graphs", "data", allow_duplicate=True),
     Output("bb-selected", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("bb-delete-button", "n_clicks"),
     State("bb-selected", "data"),
     State("bbs", "data"),
+    State("graph", "data"),
+    State("graphs", "data"),
     prevent_initial_call=True,
 )
-def delete_bb(n_clicks, selected_bb, bb_data):
+def delete_bb(n_clicks, selected_bb, bb_data, graph_data, graphs):
+    name = bb_data[int(selected_bb)]["name"]
     bb_patch = Patch()
     del bb_patch[int(selected_bb)]
-    return bb_patch, None, notify(f"Deleted building block {bb_data[int(selected_bb)]["name"]}", "success")
+    return (
+        bb_patch,
+        reassign_vertices(graph_data, name, None),
+        reassign_stashed_vertices(graphs, name, None),
+        None,
+        notify(f"Deleted building block {name}", "success"),
+    )
 
 
 # Edits (applied as each input is completed)
 @callback(
     Output("bbs", "data", allow_duplicate=True),
+    Output("graph", "data", allow_duplicate=True),
+    Output("graphs", "data", allow_duplicate=True),
     Output("bb-name-input", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("bb-name-input", "value"),
     State("bb-selected", "data"),
     State("bbs", "data"),
+    State("graph", "data"),
+    State("graphs", "data"),
     prevent_initial_call=True,
 )
-def save_bb_name(name, selected_bb, bb_data):
+def save_bb_name(name, selected_bb, bb_data, graph_data, graphs):
     if not selected_bb:
         raise PreventUpdate
     i = int(selected_bb)
@@ -92,13 +141,19 @@ def save_bb_name(name, selected_bb, bb_data):
     if name == old_name:
         raise PreventUpdate  # set from the building block, not changed by the user
     if not name:
-        return no_update, old_name, notify("Building block name cannot be empty", "warning")
+        return no_update, no_update, no_update, old_name, notify("Building block name cannot be empty", "warning")
     if name in [bb["name"] for bb in bb_data]:
         # names must be unique
-        return no_update, old_name, notify(f"Building block {name} already exists", "warning")
+        return no_update, no_update, no_update, old_name, notify(f"Building block {name} already exists", "warning")
     bb_patch = Patch()
     bb_patch[i]["name"] = name
-    return bb_patch, no_update, notify(f"Renamed building block {old_name} to {name}", "success")
+    return (
+        bb_patch,
+        reassign_vertices(graph_data, old_name, name),
+        reassign_stashed_vertices(graphs, old_name, name),
+        no_update,
+        notify(f"Renamed building block {old_name} to {name}", "success"),
+    )
 
 
 @callback(

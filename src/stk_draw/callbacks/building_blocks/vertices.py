@@ -4,6 +4,10 @@ Vertices Callbacks
 
 
 Callbacks for assigning vertices to building blocks.
+
+Assignments are stored on the graph's vertices (``"building_block"`` is the
+building block's name), so they follow the vertices when the graph's vertex
+ids are canonicalized.
 """
 
 from dash import (
@@ -13,24 +17,42 @@ from dash import (
     State,
     no_update,
     Patch,
-    ALL,
 )
+from dash.exceptions import PreventUpdate
 from components.common.notification import notify
 
 
 @callback(
-    Output("bbs", "data", allow_duplicate=True),
+    Output("graph", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("bb-assign-vertices-button", "n_clicks"),
     State("graph-selected-vertices", "data"),
     State("bb-selected", "data"),
     State("bbs", "data"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def bb_assign_vertices(n_clicks, selected_vertices, selected_bb, bb_data):
-    bb_patch = Patch()
-    bb_patch[int(selected_bb)]["vertices"].extend(selected_vertices)
-    return bb_patch, notify(f"Assigned vertices {selected_vertices} to building block {bb_data[int(selected_bb)]["name"]}", "success")
+def bb_assign_vertices(n_clicks, selected_vertices, selected_bb, bb_data, graph_data):
+    if not selected_bb or not selected_vertices:
+        raise PreventUpdate
+    name = bb_data[int(selected_bb)]["name"]
+    selected = set(selected_vertices)
+    graph_patch = Patch()
+    # Building block name -> vertices moved from it
+    moved = {}
+    for i, vertex in enumerate(graph_data["vertices"]):
+        if vertex["id"] not in selected:
+            continue
+        # A vertex has one building block, so this also removes it from
+        # the building block it was assigned to before
+        previous = vertex.get("building_block")
+        if previous and previous != name:
+            moved.setdefault(previous, []).append(vertex["id"])
+        graph_patch["vertices"][i]["building_block"] = name
+    message = f"Assigned vertices {sorted(selected)} to building block {name}"
+    for previous, ids in moved.items():
+        message += f"\nRemoved vertices {ids} from building block {previous}"
+    return graph_patch, notify(message, "success")
 
 
 @callback(
@@ -39,13 +61,23 @@ def bb_assign_vertices(n_clicks, selected_vertices, selected_bb, bb_data):
     Input("bb-show-vertices-button", "n_clicks"),
     State("bb-selected", "data"),
     State("bbs", "data"),
+    State("graph", "data"),
     prevent_initial_call=True,
 )
-def bb_show_assigned_vertices(n_clicks, selected_bb, bb_data):
-    vertices = bb_data[int(selected_bb)]["vertices"]
+def bb_show_assigned_vertices(n_clicks, selected_bb, bb_data, graph_data):
+    if not selected_bb:
+        raise PreventUpdate
+    name = bb_data[int(selected_bb)]["name"]
+    vertices = [
+        vertex["id"]
+        for vertex in graph_data["vertices"]
+        if vertex.get("building_block") == name
+    ]
+    if not vertices:
+        return None, notify(f"No vertices assigned to building block {name}", "info")
     return (
         vertices,
-        notify(f"Highlighted assigned vertices {vertices} for building block {bb_data[int(selected_bb)]["name"]}", "info"),
+        notify(f"Highlighted assigned vertices {vertices} for building block {name}", "info"),
     )
 
 
