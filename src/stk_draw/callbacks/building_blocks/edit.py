@@ -41,7 +41,7 @@ def add_new_bb(n_clicks, bb_data):
     new_bb = {
         "name": name,
         "mol":  "",
-        "vertices": None
+        "vertices": []
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)

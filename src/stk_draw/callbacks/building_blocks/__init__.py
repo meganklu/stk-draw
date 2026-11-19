@@ -10,4 +10,5 @@ from . import (  # noqa: F401
     render,
     selection,
     single_atom_fg,
+    vertices,
 )

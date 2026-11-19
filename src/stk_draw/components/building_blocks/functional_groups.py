@@ -263,6 +263,7 @@ fg_edit_menu = html.Div(
             select_id={"type": "fg-edit-select", "key": key},
             switch_id={"type": "fg-edit-highlight-switch", "key": key},
             header=(i == 0),
+            required=(key == "atoms" or key == "bonders"),
         )
         for i, (key, label) in enumerate(FG_EDIT_ROWS.items())
     ],

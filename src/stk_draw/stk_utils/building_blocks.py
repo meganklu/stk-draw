@@ -3,11 +3,11 @@ Building blocks store data.
 
 The building-blocks store is a list of records:
 
-    {"name": str, "mol": mol dict, "vertices": list[int] | None}
+    {"name": str, "mol": mol dict, "vertices": list[int]}
 
-Names are unique. If no building block has vertices listed, stk assigns them to
-vertices by their order in the list. Otherwise every building block must
-have vertices.
+Names are unique. If no building block has vertices listed (empty lists),
+stk assigns them to vertices by their order in the list. Otherwise every
+building block must have vertices.
 """
 
 from collections import abc
@@ -32,10 +32,10 @@ def bbs_from_data(
             vertices.append(bb["vertices"])
     # mols = [mol_from_dict(bb["mol"]) for bb in bb_data]
     # vertices = [bb["vertices"] for bb in bb_data]
-    if all(v is None for v in vertices):
+    if all(v == [] for v in vertices):
         return mols
-    if any(v is None for v in vertices):
-        raise ValueError("Either all or no building blocks need vertices.")
+    if any(v == [] for v in vertices):
+        raise ValueError("Either all or no building blocks need vertices.") # TODO: allow building block to not be assigned to any vertices but check that all vertices assigned
     return {mol: tuple(v) for mol, v in zip(mols, vertices)}
 
 

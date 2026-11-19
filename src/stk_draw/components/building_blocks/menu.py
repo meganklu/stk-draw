@@ -1,6 +1,7 @@
 from dash import html
 import dash_mantine_components as dmc
 
+from components.common.tooltip import with_tooltip
 from components.building_blocks.modal import bb_modal
 from components.building_blocks.functional_groups import (
     fg_edit_modal,
@@ -32,14 +33,6 @@ bb_menu = html.Div(
                     placeholder="Select building block",
                     clearable=True,
                 ),
-            ],
-            gap="sm",
-            justify="center",
-            mb="xs",
-            className="menu-row",
-        ),
-        dmc.Group(
-            children=[
                 dmc.Button(
                     "Edit building blocks",
                     id="bb-modal-button",
@@ -49,6 +42,50 @@ bb_menu = html.Div(
                     "Add new building block",
                     id="bb-menu-add-button",
                     n_clicks=0,
+                ),
+            ],
+            gap="sm",
+            justify="center",
+            mb="xs",
+            className="menu-row",
+        ),
+        # dmc.Group(
+        #     children=[
+        #         dmc.Button(
+        #             "Edit building blocks",
+        #             id="bb-modal-button",
+        #             n_clicks=0,
+        #         ),
+        #         dmc.Button(
+        #             "Add new building block",
+        #             id="bb-menu-add-button",
+        #             n_clicks=0,
+        #         ),
+        #     ],
+        #     gap="sm",
+        #     justify="center",
+        #     mb="xs",
+        #     className="menu-row",
+        # ),
+        dmc.Group(
+            children=[
+                with_tooltip(
+                    dmc.Button(
+                        "Show assigned vertices",
+                        id="bb-show-vertices-button",
+                        n_clicks=0,
+                    ),
+                    id="bb-show-vertices-tooltip",
+                    label="Select building block to show assigned vertices for",
+                ),
+                with_tooltip(
+                    dmc.Button(
+                        "Assign vertices to building block",
+                        id="bb-assign-vertices-button",
+                        n_clicks=0,
+                    ),
+                    id="bb-assign-vertices-tooltip",
+                    label="Select building block and vertices to assign",
                 ),
             ],
             gap="sm",
