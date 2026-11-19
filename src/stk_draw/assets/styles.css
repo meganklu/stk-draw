@@ -185,14 +185,18 @@
 }
 
 /* stretch buttons to the tallest in their line, so a button whose text
-   wraps doesn't stand taller than its neighbours (!important overrides the
+   wraps doesn't stand taller than its neighbors (!important overrides the
    alignment Group sets inline) */
 .menu-row {
     align-items: stretch !important;
 }
 
 /* keep the other controls (labels, selects, switches) centered at their own height */
-.menu-row > :not(.mantine-Button-root, :has(> .mantine-Button-root)) {
+.menu-row > :not(
+    .mantine-Button-root,
+    :has(> .mantine-Button-root),
+    :has(> * > .mantine-Button-root)
+) {
     align-self: center;
 }
 
@@ -200,6 +204,13 @@
 .menu-row > * > .mantine-Button-root,
 .menu-row > * > * > .mantine-Button-root {
     width: 100%;
+    height: 100%;
+}
+
+/* popover targets inside a tooltip wrapper (!important overrides the
+   width: fit-content Popover sets inline) */
+.menu-row > * > :has(> .mantine-Button-root) {
+    width: 100% !important;
     height: 100%;
 }
 
