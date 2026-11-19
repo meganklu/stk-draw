@@ -330,3 +330,8 @@
     overflow-y: auto;
     overflow-wrap: anywhere;
 }
+
+/* Multi-line descriptions with line breaks */
+.mantine-NumberInput-description {
+    white-space: pre-wrap;
+}

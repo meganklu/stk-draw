@@ -172,7 +172,7 @@ def enable_vertex_settings(selected_vertices):
     Output("graph-aligner-edge-input", "value"),
     Output("graph-aligner-edge-input", "max"),
     Output("graph-aligner-edge-input", "disabled"),
-    Output("graph-aligner-edge-neighbors", "children"),
+    Output("graph-aligner-edge-input", "description"),
     Input("graph-vertex-settings-popover", "opened"),
     Input("graph-selected-vertices", "data"),
     Input("graph", "data"),

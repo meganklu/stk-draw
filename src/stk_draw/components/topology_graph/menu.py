@@ -188,18 +188,12 @@ graph_vertex_settings_popover = dmc.Popover(
                     dmc.NumberInput(
                         id="graph-aligner-edge-input",
                         label="Aligner edge",
+                        description="", # Which neighbor each aligner edge index points to
                         value=0,
                         min=0,
                         step=1,
                         allowNegative=False,
                         allowDecimal=False,
-                    ),
-                    # Which neighbor each aligner edge index points to
-                    dmc.Text(
-                        id="graph-aligner-edge-neighbors",
-                        size="xs",
-                        c="dimmed",
-                        style={"whiteSpace": "pre-line"},
                     ),
                     dmc.Button(
                         "Apply",
@@ -260,6 +254,11 @@ graph_menu = html.Div(
                     id="graph-delete-tooltip",
                     label="Select vertices or edges to delete",
                 ),
+                with_tooltip(
+                    graph_vertex_settings_popover,
+                    id="graph-vertex-settings-tooltip",
+                    label="Select vertices to change stk settings",
+                ),
                 dmc.Popover(
                     [
                         dmc.PopoverTarget(
@@ -289,11 +288,6 @@ graph_menu = html.Div(
                     width=200,
                     position="top",
                     withArrow=True,
-                ),
-                with_tooltip(
-                    graph_vertex_settings_popover,
-                    id="graph-vertex-settings-tooltip",
-                    label="Select vertices to change stk settings",
                 ),
             ],
             gap="sm",
