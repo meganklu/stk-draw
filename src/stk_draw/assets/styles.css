@@ -262,7 +262,7 @@
     text-align: center;
 }
 
-/* green gradient text with a black outline and a thinner white outer outline
+/* purple gradient text with a black outline and a thinner white outer outline
    for dark mode (white changed to light blue for light mode). Set data-text to
    the same text. Three copies are stacked: the text itself with a wide white
    stroke, ::before with a black stroke, and ::after with the gradient fill on top.

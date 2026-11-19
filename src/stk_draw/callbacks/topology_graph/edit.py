@@ -159,12 +159,125 @@ def enable_delete(selected_vertices, selected_edges):
 
 
 @callback(
+    Output("graph-vertex-settings-button", "disabled"),
+    Output("graph-vertex-settings-popover", "disabled"),
+    Input("graph-selected-vertices", "data"),
+)
+def enable_vertex_settings(selected_vertices):
+    return not selected_vertices, not selected_vertices
+
+
+@callback(
+    Output("graph-neighbor-placement-switch", "checked"),
+    Output("graph-aligner-edge-input", "value"),
+    Output("graph-aligner-edge-input", "max"),
+    Output("graph-aligner-edge-input", "disabled"),
+    Output("graph-aligner-edge-neighbors", "children"),
+    Input("graph-vertex-settings-popover", "opened"),
+    Input("graph-selected-vertices", "data"),
+    Input("graph", "data"),
+)
+def show_vertex_settings(opened, selected_vertices, graph_data):
+    """Fill the vertex settings with the selected vertices' values."""
+    if not selected_vertices:
+        raise PreventUpdate
+    graph = TopologyGraph.from_dict(graph_data)
+    vertices = [graph.get_vertex(id) for id in selected_vertices]
+    if any(vertex is None for vertex in vertices):
+        raise PreventUpdate
+
+    # The aligner edge must be valid for every selected vertex
+    num_edges = min(graph.get_vertex_degree(id) for id in selected_vertices)
+
+    placements = {vertex.use_neighbor_placement for vertex in vertices}
+    aligner_edges = {vertex.aligner_edge for vertex in vertices}
+    checked = placements.pop() if len(placements) == 1 else True
+    # Leave the input empty if the vertices have different aligner edges
+    value = aligner_edges.pop() if len(aligner_edges) == 1 else None
+
+    if num_edges == 0:
+        neighbors = "Connect the vertex to an edge to choose an aligner edge"
+    elif len(selected_vertices) == 1:
+        neighbors = "\n".join(
+            f"Edge {index} → vertex {neighbor_id}"
+            for index, neighbor_id in enumerate(
+                graph.get_vertex_edge_neighbors(selected_vertices[0])
+            )
+        )
+    else:
+        neighbors = f"Choose 0 to {num_edges - 1}"
+    return checked, value, max(num_edges - 1, 0), num_edges == 0, neighbors
+
+
+@callback(
+    Output("graph-vertex-settings-popover", "opened", allow_duplicate=True),
+    Input("graph-selected-vertices", "data"),
+    prevent_initial_call=True,
+)
+def close_vertex_settings(selected_vertices):
+    if not selected_vertices:
+        return False
+    raise PreventUpdate
+
+
+@callback(
+    Output("graph", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Output("graph-vertex-settings-popover", "opened", allow_duplicate=True),
+    # Reset so the next click is a change
+    Output("graph-apply-vertex-settings-button", "n_clicks"),
+    Input("graph-apply-vertex-settings-button", "n_clicks"),
+    State("graph-neighbor-placement-switch", "checked"),
+    State("graph-aligner-edge-input", "value"),
+    State("graph", "data"),
+    State("graph-selected-vertices", "data"),
+    prevent_initial_call=True,
+)
+def apply_vertex_settings(
+    n_clicks, use_neighbor_placement, aligner_edge, graph_data, selected_vertices
+):
+    # Resetting n_clicks to 0 triggers this callback again
+    if not n_clicks or not selected_vertices:
+        raise PreventUpdate
+    graph = TopologyGraph.from_dict(graph_data)
+    message = []
+    for id in selected_vertices:
+        vertex = graph.get_vertex(id)
+        vertex.use_neighbor_placement = bool(use_neighbor_placement)
+        message.append(
+            f"Vertex {id}: use neighbor placement {vertex.use_neighbor_placement}"
+        )
+        num_edges = graph.get_vertex_degree(id)
+        # An empty input keeps each vertex's own aligner edge
+        if aligner_edge in (None, "") or num_edges == 0:
+            continue
+        if not 0 <= int(aligner_edge) < num_edges:
+            return (
+                no_update,
+                notify(
+                    f"Vertex {id} has {num_edges} edge(s). Choose an aligner edge between 0 and {num_edges - 1}",
+                    "danger",
+                ),
+                no_update,
+                0,
+            )
+        vertex.aligner_edge = int(aligner_edge)
+        neighbor_id = graph.get_vertex_edge_neighbors(id)[vertex.aligner_edge]
+        message[-1] += (
+            f", aligner edge {vertex.aligner_edge} (to vertex {neighbor_id})"
+        )
+    return graph.to_dict(), notify("\n".join(message), "success"), False, 0
+
+
+@callback(
     Output("graph-add-vertex-tooltip", "disabled"),
     Output("graph-delete-tooltip", "disabled"),
     Output("graph-open-stk-graph-tooltip", "disabled"),
+    Output("graph-vertex-settings-tooltip", "disabled"),
     Input("graph-add-vertex-button", "disabled"),
     Input("graph-delete-button", "disabled"),
     Input("graph-open-stk-graph-button", "disabled"),
+    Input("graph-vertex-settings-popover", "disabled"),
 )
 def enable_graph_tooltips(*disabled):
     return [not d for d in disabled]

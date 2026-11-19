@@ -132,6 +132,114 @@ class TopologyGraph:
             return None
         return self._adjacency_list[vertex1_id][vertex2_id]
 
+    def get_vertex_degree(self, vertex_id: int) -> int:
+        """
+        Get the number of stk edges connected to a vertex.
+
+        Parameters:
+            vertex_id:
+                The id of the vertex.
+
+        Returns:
+            The number of connections of the vertex (each connection is one
+            stk edge).
+        """
+        return sum(
+            edge.num_connections
+            for edge in self._adjacency_list[vertex_id].values()
+        )
+
+    def get_vertex_edge_neighbors(
+        self, vertex_id: int, id_map: dict[int, int] | None = None
+    ) -> list[int]:
+        """
+        Get the neighbor at the other end of each stk edge of a vertex.
+
+        stk numbers a vertex's edges in the order of the edge prototypes,
+        which are written sorted by (vertex1_id, vertex2_id) with one
+        prototype per connection. Entry ``i`` is the neighbor reached by
+        edge ``i``, i.e. by ``aligner_edge=i``.
+
+        Parameters:
+            vertex_id:
+                The id of the vertex.
+
+            id_map:
+                Optional old id -> new id map. If given, edges are ordered
+                by the new ids and the new neighbor ids are returned.
+
+        Returns:
+            The neighbor id of each edge of the vertex, in stk order.
+        """
+
+        def mapped(id: int) -> int:
+            return id_map[id] if id_map is not None else id
+
+        connections = []
+        for neighbor_id, edge in self._adjacency_list[vertex_id].items():
+            pair = tuple(sorted((mapped(vertex_id), mapped(neighbor_id))))
+            connections.append((pair, mapped(neighbor_id), edge.num_connections))
+        neighbors = []
+        for _, neighbor_id, num_connections in sorted(connections):
+            neighbors.extend([neighbor_id] * num_connections)
+        return neighbors
+
+    def _aligner_targets(
+        self, vertex_ids: abc.Iterable[int]
+    ) -> dict[int, tuple[int, int] | None]:
+        """
+        Get the neighbor each vertex's aligner edge points to.
+
+        Returns:
+            vertex id -> (neighbor id, which connection to that neighbor),
+            or None if the aligner edge doesn't point to an edge.
+        """
+        targets = {}
+        for vertex_id in vertex_ids:
+            neighbors = self.get_vertex_edge_neighbors(vertex_id)
+            index = self._vertices[vertex_id].aligner_edge
+            if 0 <= index < len(neighbors):
+                neighbor_id = neighbors[index]
+                targets[vertex_id] = (
+                    neighbor_id,
+                    neighbors[:index].count(neighbor_id),
+                )
+            else:
+                targets[vertex_id] = None
+        return targets
+
+    @staticmethod
+    def _aligner_index(
+        neighbors: list[int], target: tuple[int, int] | None
+    ) -> int:
+        """
+        Get the index of a (neighbor id, connection) target in ``neighbors``.
+
+        Returns:
+            The index, or 0 if the target isn't in ``neighbors``.
+        """
+        if target is None:
+            return 0
+        neighbor_id, occurrence = target
+        indices = [i for i, n in enumerate(neighbors) if n == neighbor_id]
+        if not indices:
+            return 0
+        # If that connection was removed, keep the same neighbor
+        return indices[min(occurrence, len(indices) - 1)]
+
+    def _restore_aligner_targets(
+        self, targets: dict[int, tuple[int, int] | None]
+    ) -> None:
+        """
+        Re-point aligner edges at their targets after the edges changed.
+        """
+        for vertex_id, target in targets.items():
+            if vertex_id not in self._vertices:
+                continue
+            self._vertices[vertex_id].aligner_edge = self._aligner_index(
+                self.get_vertex_edge_neighbors(vertex_id), target
+            )
+
     def get_vertex_type_color(self, vertex_type: str) -> list[int] | None:
         """
         Get the color for a vertex type.
@@ -217,17 +325,19 @@ class TopologyGraph:
         if vertex2_id not in self._vertices:
             raise ValueError("vertex2_id is not present in the graph")
 
+        # Adding an edge can shift the edge indices of both vertices
+        targets = self._aligner_targets((vertex1_id, vertex2_id))
+
         # Check if the edge already exists
         if vertex2_id in self._adjacency_list[vertex1_id]:
-            self._adjacency_list[vertex1_id][
-                vertex2_id
-            ].increment_connections()
-            return self._adjacency_list[vertex1_id][vertex2_id]
+            edge = self._adjacency_list[vertex1_id][vertex2_id]
+            edge.increment_connections()
         else:
             edge = Edge(vertex1_id, vertex2_id)
             self._adjacency_list[vertex1_id][vertex2_id] = edge
             self._adjacency_list[vertex2_id][vertex1_id] = edge
-            return edge
+        self._restore_aligner_targets(targets)
+        return edge
 
     def remove_vertex(self, vertex_id: int) -> Vertex:
         """
@@ -279,6 +389,8 @@ class TopologyGraph:
             return None
 
         edge = self._adjacency_list[vertex1_id][vertex2_id]
+        # Removing an edge can shift or remove the aligner edges of both vertices
+        targets = self._aligner_targets((vertex1_id, vertex2_id))
 
         if remove_all:
             edge.num_connections = 0
@@ -290,6 +402,7 @@ class TopologyGraph:
             self._adjacency_list[vertex1_id].pop(vertex2_id)
             self._adjacency_list[vertex2_id].pop(vertex1_id)
 
+        self._restore_aligner_targets(targets)
         return edge
 
     def set_vertex_positions(
@@ -345,15 +458,17 @@ class TopologyGraph:
             A tuple of arrays for the vertex ids (ids of vertex1 and vertex2)
             and number of connections.
         """
-        vertex_ids = []
-        connections = []
+        edges = []
         for vertex1_id, list in self._adjacency_list.items():
             for vertex2_id, edge in list.items():
                 # Avoid adding duplicate edges by only adding to the arrays
                 # when vertex1_id is the vertex1_id stored in the edge (lower number id)
                 if vertex1_id == edge.vertex1_id:
-                    vertex_ids.append(edge.vertex_ids)
-                    connections.append(edge.num_connections)
+                    edges.append((edge.vertex_ids, edge.num_connections))
+        # Sorted to match the stk edge order (see get_vertex_edge_neighbors)
+        edges.sort(key=lambda e: tuple(e[0]))
+        vertex_ids = [ids for ids, _ in edges]
+        connections = [num for _, num in edges]
         return (np.array(vertex_ids).reshape(-1, 2), np.array(connections))
 
     def get_pyvista_info(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -398,16 +513,10 @@ class TopologyGraph:
             A dictionary mapping old vertex id -> new vertex id.
         """
 
-        def degree(vertex_id: int) -> int:
-            return sum(
-                edge.num_connections
-                for edge in self._adjacency_list[vertex_id].values()
-            )
-
         order = sorted(
             self._vertices,
             key=lambda vertex_id: (
-                -degree(vertex_id),
+                -self.get_vertex_degree(vertex_id),
                 self._vertices[vertex_id].type,
                 vertex_id,
             ),
@@ -426,6 +535,14 @@ class TopologyGraph:
         for old_id in sorted(self._vertices, key=id_map.__getitem__):
             vertex_dict = self._vertices[old_id].to_dict()
             vertex_dict["id"] = id_map[old_id]
+            # Renumbering can reorder the vertex's edges, so keep the aligner
+            # edge pointing at the same neighbor
+            target = self._aligner_targets((old_id,))[old_id]
+            if target is not None:
+                target = (id_map[target[0]], target[1])
+            vertex_dict["aligner_edge"] = self._aligner_index(
+                self.get_vertex_edge_neighbors(old_id, id_map), target
+            )
             vertices.append(vertex_dict)
 
         # Get a list of the edges (only adding each edge once)
@@ -442,6 +559,8 @@ class TopologyGraph:
                     new_vertex1_id, new_vertex2_id, edge.num_connections
                 )
                 edges.append(remapped.to_dict())
+        # Sorted to match the stk edge order (see get_vertex_edge_neighbors)
+        edges.sort(key=lambda e: (e["vertex1_id"], e["vertex2_id"]))
 
         return {
             "name": self._name,
@@ -487,15 +606,35 @@ class TopologyGraph:
         vps = stk_class._vertex_prototypes  # type: ignore[attr-defined] # noqa: SLF001
         eps = stk_class._edge_prototypes  # type: ignore[attr-defined] # noqa: SLF001
 
+        # Neighbor of each stk edge of each vertex, in stk order
+        stk_neighbors = {vertex.get_id(): [] for vertex in vps}
+        for edge in eps:
+            vertex1_id, vertex2_id = edge.get_vertex1_id(), edge.get_vertex2_id()
+            stk_neighbors[vertex1_id].append(vertex2_id)
+            stk_neighbors[vertex2_id].append(vertex1_id)
+
         vertices = []
+        aligner_targets = {}
         for vertex in vps:
+            vertex_id = vertex.get_id()
             vertices.append(
                 {
-                    "id": vertex.get_id(),
+                    "id": vertex_id,
                     "position": vertex.get_position(),
                     "type": vertex.__class__.__name__,
+                    "use_neighbor_placement": bool(
+                        getattr(vertex, "_use_neighbor_placement", True)
+                    ),
                 }
             )
+            # Edges are reordered below, so remember the aligner edge's neighbor
+            neighbors = stk_neighbors[vertex_id]
+            index = getattr(vertex, "_aligner_edge", 0)
+            if 0 <= index < len(neighbors):
+                aligner_targets[vertex_id] = (
+                    neighbors[index],
+                    neighbors[:index].count(neighbors[index]),
+                )
 
         edges = {}
         for edge in eps:
@@ -519,7 +658,9 @@ class TopologyGraph:
             "edges": list(edges.values()),
         }
 
-        return cls.from_dict(dict)
+        graph = cls.from_dict(dict)
+        graph._restore_aligner_targets(aligner_targets)
+        return graph
 
     def to_code_block(self) -> str:
         """Write topology graph to string."""
@@ -541,7 +682,7 @@ class TopologyGraph:
                     f"        stk.{self._type}.{vertex._type}(\n"
                     f"            id={vertex_id},\n"
                     f"            position=np.array({vertex._position}),\n"
-                    f"            use_neighbor_placement={vertex._use_neighbor_alignment},\n"
+                    f"            use_neighbor_placement={vertex._use_neighbor_placement},\n"
                     f"            aligner_edge={vertex._aligner_edge},\n"
                     "        ),\n"
                 )

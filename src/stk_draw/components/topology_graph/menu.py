@@ -166,6 +166,59 @@ graph_vertex_type_select = dmc.Select(
 )
 
 
+graph_vertex_settings_popover = dmc.Popover(
+    [
+        dmc.PopoverTarget(
+            dmc.Button(
+                "Vertex settings",
+                id="graph-vertex-settings-button",
+                n_clicks=0,
+                disabled=True,
+            ),
+        ),
+        dmc.PopoverDropdown(
+            dmc.Stack(
+                [
+                    dmc.Switch(
+                        id="graph-neighbor-placement-switch",
+                        label="Use neighbor placement",
+                        withThumbIndicator=False,
+                        checked=True,
+                    ),
+                    dmc.NumberInput(
+                        id="graph-aligner-edge-input",
+                        label="Aligner edge",
+                        value=0,
+                        min=0,
+                        step=1,
+                        allowNegative=False,
+                        allowDecimal=False,
+                    ),
+                    # Which neighbor each aligner edge index points to
+                    dmc.Text(
+                        id="graph-aligner-edge-neighbors",
+                        size="xs",
+                        c="dimmed",
+                        style={"whiteSpace": "pre-line"},
+                    ),
+                    dmc.Button(
+                        "Apply",
+                        id="graph-apply-vertex-settings-button",
+                        n_clicks=0,
+                    ),
+                ],
+                gap="xs",
+            )
+        ),
+    ],
+    id="graph-vertex-settings-popover",
+    opened=False,
+    width=260,
+    position="top",
+    withArrow=True,
+)
+
+
 graph_menu = html.Div(
     [
         dmc.Group(
@@ -236,6 +289,11 @@ graph_menu = html.Div(
                     width=200,
                     position="top",
                     withArrow=True,
+                ),
+                with_tooltip(
+                    graph_vertex_settings_popover,
+                    id="graph-vertex-settings-tooltip",
+                    label="Select vertices to change stk settings",
                 ),
             ],
             gap="sm",

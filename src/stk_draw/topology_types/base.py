@@ -109,6 +109,17 @@ def graph_prototypes(
     Raises:
         ValueError: If a vertex type isn't one of ``vertex_classes``.
     """
+    # stk numbers each vertex's edges in prototype order, which aligner_edge
+    # indexes into, so use the same order as TopologyGraph
+    edges = sorted(
+        graph_data["edges"],
+        key=lambda edge: (edge["vertex1_id"], edge["vertex2_id"]),
+    )
+    degrees = {vertex["id"]: 0 for vertex in graph_data["vertices"]}
+    for edge in edges:
+        degrees[edge["vertex1_id"]] += edge["num_connections"]
+        degrees[edge["vertex2_id"]] += edge["num_connections"]
+
     vertex_prototypes = []
     for vertex in graph_data["vertices"]:
         if vertex["type"] not in vertex_classes:
@@ -116,18 +127,26 @@ def graph_prototypes(
                 f"Change vertex type {vertex["type"]} to a "
                 f"{graph_data["type"]} vertex type"
             )
+        aligner_edge = vertex.get("aligner_edge", 0)
+        degree = degrees[vertex["id"]]
+        if degree and not 0 <= aligner_edge < degree:
+            raise ValueError(
+                f"Vertex {vertex["id"]} has aligner edge {aligner_edge} but only {degree} edge(s). Aligner edge must be between 0 and {degree - 1}"
+            )
         vertex_prototypes.append(
             vertex_classes[vertex["type"]](
                 id=vertex["id"],
                 position=vertex["position"],
-                use_neighbor_placement=False,
-                aligner_edge=0,
+                use_neighbor_placement=vertex.get(
+                    "use_neighbor_placement", True
+                ),
+                aligner_edge=aligner_edge,
             )
         )
     vertices = {vertex.get_id(): vertex for vertex in vertex_prototypes}
 
     edge_prototypes = []
-    for edge in graph_data["edges"]:
+    for edge in edges:
         for _ in range(edge["num_connections"]):
             edge_prototypes.append(
                 stk.Edge(

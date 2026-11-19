@@ -13,7 +13,10 @@ class Vertex:
     _id: int
     _position: abc.Sequence[tuple[float, float, float]]
     _type: str
-    _use_neighbor_alignment: bool = False
+    # If True, stk updates the vertex position from neighboring functional groups
+    _use_neighbor_placement: bool = True
+    # Index into the vertex's edges (see TopologyGraph.get_vertex_edge_neighbors)
+    # used by stk to align the building block placed on the vertex
     _aligner_edge: int = 0
     # Name of the building block placed on this vertex (None if unassigned)
     _building_block: str | None = None
@@ -49,11 +52,18 @@ class Vertex:
         return self._type
 
     @property
-    def use_neighbor_alignment(self) -> bool:
-        return self._use_neighbor_alignment
+    def use_neighbor_placement(self) -> bool:
+        """
+        Get whether stk updates the vertex position from neighboring
+        functional groups.
+        """
+        return self._use_neighbor_placement
 
     @property
     def aligner_edge(self) -> int:
+        """
+        Get the index of the edge used to align the building block.
+        """
         return self._aligner_edge
 
     @id.setter
@@ -77,9 +87,9 @@ class Vertex:
         """
         self._type = type
 
-    @use_neighbor_alignment.setter
-    def use_neighbor_alignment(self, use_neighbor_alignment: bool):
-        self._use_neighbor_alignment = use_neighbor_alignment
+    @use_neighbor_placement.setter
+    def use_neighbor_placement(self, use_neighbor_placement: bool):
+        self._use_neighbor_placement = use_neighbor_placement
 
     @aligner_edge.setter
     def aligner_edge(self, aligner_edge: int):
@@ -107,7 +117,7 @@ class Vertex:
             "id": int(self._id),
             "position": [float(p) for p in self._position],
             "type": self._type,
-            "use_neighbor_alignment": bool(self._use_neighbor_alignment),
+            "use_neighbor_placement": bool(self._use_neighbor_placement),
             "aligner_edge": int(self._aligner_edge),
             "building_block": self._building_block,
         }
@@ -121,7 +131,7 @@ class Vertex:
             data["id"],
             data["position"],
             data["type"],
-            data.get("use_neighbor_alignment", False),
+            data.get("use_neighbor_placement", True),
             data.get("aligner_edge", 0),
             data.get("building_block"),
         )
