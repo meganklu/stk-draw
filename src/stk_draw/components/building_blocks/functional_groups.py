@@ -168,7 +168,7 @@ fg_factory_modal = dmc.ManagedModal(
     ],
     id="fg-factory-modal",
     title="Add functional group factory",
-    size=800,
+    size="lg",
     centered=True,
 )
 
@@ -241,7 +241,7 @@ fg_single_atom_modal = dmc.ManagedModal(
     ],
     id="fg-single-atom-modal",
     title="Add single atom functional group",
-    size=800,
+    size="lg",
     centered=True,
 )
 
@@ -310,7 +310,7 @@ fg_edit_modal = dmc.ManagedModal(
     ],
     id="fg-edit-modal",
     title="Edit functional group",
-    size=1140,
+    size="xl",
     centered=True,
 )
 

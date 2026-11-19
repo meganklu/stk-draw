@@ -44,7 +44,7 @@ graph_stk_graph_modal = dmc.Modal(
     ],
     id="graph-stk-graph-modal",
     title="stk graph",
-    size=800,
+    size="lg",
     centered=True,
     opened=False,
 )
@@ -76,7 +76,7 @@ graph_stk_code_modal = dmc.Modal(
     ],
     id="graph-stk-code-modal",
     title="stk code",
-    size=800,
+    size="lg",
     centered=True,
     opened=False,
 )
@@ -103,7 +103,7 @@ graph_vertex_colors_modal = dmc.Modal(
     ],
     id="graph-vertex-colors-modal",
     title="Vertex type colors",
-    size=500,
+    size="sm",
     opened=False,
     centered=True,
 )

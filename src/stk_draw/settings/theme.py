@@ -53,5 +53,20 @@ THEME = {
             "#6CB9A9",
             "#5EB3A1", # trg
         ],
-    }
+    },
+    "components": {
+        "Modal": {
+            # modal widths for size="xs" | "sm" | "md" | "lg" | "xl" (overrides Mantine's defaults)
+            # each step is 1.25–1.5x the previous one
+            "styles": {
+                "root": {
+                    "--modal-size-xs": "400px",
+                    "--modal-size-sm": "512px",
+                    "--modal-size-md": "640px",
+                    "--modal-size-lg": "800px",
+                    "--modal-size-xl": "1200px",
+                },
+            },
+        },
+    },
 }
