@@ -14,8 +14,20 @@
         document.documentElement.classList.add("os-other");
     }
 
-    // Handlers for hotkeys that don't click a button, by table name.
+    // Handlers for hotkeys that don't click a button, by table name. keys and
+    // options default to the table's keys and scope.
     const HANDLERS = {
+        // Click the File menu's dcc.Upload file input, beside the menu item,
+        // to open the file dialog
+        "open-graph": {
+            handler(event) {
+                event.preventDefault();
+                document
+                    .getElementById("graph-open-button")
+                    ?.parentElement.querySelector("input[type=file]")
+                    ?.click();
+            },
+        },
         // Hold shift to select multiple. hotkeys-js never calls a handler bound
         // to a lone modifier ('shift'), so listen to every key and check for
         // Shift. Bound in every scope, so letting go always turns it off.
@@ -75,7 +87,11 @@
                 if (hotkey.button) {
                     hotkeys(hotkey.keys, { scope: hotkey.scope }, clickButton(hotkey.button));
                 } else if (HANDLERS[name]) {
-                    const { keys, options, handler } = HANDLERS[name];
+                    const {
+                        keys = hotkey.keys,
+                        options = { scope: hotkey.scope },
+                        handler,
+                    } = HANDLERS[name];
                     hotkeys(keys, options, handler);
                 } else {
                     console.warn(`No handler for hotkey "${name}"`);

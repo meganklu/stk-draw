@@ -39,7 +39,10 @@ graph_file_dropdown = dmc.Menu(
             [
                 dmc.MenuItem("New graph", id="graph-new-button", n_clicks=0,),
                 dmc.MenuDivider(),
-                graph_upload_item("graph-menu", "Open from file (.json)"),
+                graph_upload(
+                    "graph-menu",
+                    dmc.MenuItem("Open from file (.json)", id="graph-open-button", n_clicks=0, rightSection=hotkey_kbd("open-graph"),),
+                ),
                 dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
                 dmc.MenuDivider(),
                 dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0, rightSection=hotkey_kbd("save-graph"),),
