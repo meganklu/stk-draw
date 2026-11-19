@@ -271,10 +271,9 @@
     --logo-outline: max(0.027em, 1px); /* outline (black) */
     --logo-halo: max(0.015em, 1px); /* outer outline (white) */
     position: relative;
-    font-family: "Ubuntu", monospace;
-    font-weight: 500;
+    font-family: "Ubuntu Mono", monospace;
+    font-weight: 700;
     font-style: italic;
-    letter-spacing: 0.05em;
     /* room for the outlines, which are drawn outside the glyphs */
     padding-inline: calc(var(--logo-outline) + var(--logo-halo));
     color: var(--logo-halo-color);
