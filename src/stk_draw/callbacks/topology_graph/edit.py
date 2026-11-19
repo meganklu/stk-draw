@@ -212,10 +212,11 @@ def show_vertex_settings(opened, selected_vertices, graph_data):
 @callback(
     Output("graph-vertex-settings-popover", "opened", allow_duplicate=True),
     Input("graph-selected-vertices", "data"),
+    Input("graph-vertex-settings-popover", "opened"),
     prevent_initial_call=True,
 )
-def close_vertex_settings(selected_vertices):
-    if not selected_vertices:
+def close_vertex_settings(selected_vertices, opened):
+    if opened and not selected_vertices:
         return False
     raise PreventUpdate
 
