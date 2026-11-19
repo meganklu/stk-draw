@@ -7,6 +7,7 @@ from components.common.menus import (
     submenu_target,
 )
 from components.common.tooltip import with_tooltip
+from settings.hotkeys import hotkey_kbd
 from components.topology_types.panels import type_panels
 from components.topology_graph.modals import (
     graph_stk_code_modal,
@@ -36,7 +37,7 @@ graph_file_dropdown = dmc.Menu(
         dropdown_target("File", "graph-file-dropdown-button"),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("New graph", id="graph-new-button", n_clicks=0),
+                dmc.MenuItem("New graph", id="graph-new-button", n_clicks=0,),
                 dmc.MenuDivider(),
                 graph_upload_item("graph-menu", "Open from file (.json)"),
                 dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
@@ -66,7 +67,7 @@ graph_selection_dropdown = dmc.Menu(
                     "Select all",
                     id="graph-select-all-button",
                     n_clicks=0,
-                    rightSection=dmc.Kbd("⌘ + A"),
+                    rightSection=hotkey_kbd("select-all"),
                 ),
                 dmc.MenuDivider(),
                 dmc.MenuItem(
@@ -74,7 +75,7 @@ graph_selection_dropdown = dmc.Menu(
                     id="graph-enable-select-multiple-button",
                     n_clicks=0,
                     disabled=False,
-                    rightSection=dmc.Kbd("shift"),
+                    rightSection=hotkey_kbd("select-multiple"),
                 ),
                 dmc.MenuItem(
                     "Disable select multiple",
@@ -88,7 +89,7 @@ graph_selection_dropdown = dmc.Menu(
                     id="graph-deselect-button",
                     n_clicks=0,
                     disabled=True,
-                    rightSection=dmc.Kbd("⌘ + D"),
+                    rightSection=hotkey_kbd("deselect"),
                 ),
             ],
         ),

@@ -1,28 +1,78 @@
-// Hold shift to select multiple.
-// hotkeys-js never calls a handler bound to a lone modifier ('shift'), so
-// listen to every key and check for Shift. Its default filter skips events
-// from text fields (input, textarea, select, contenteditable).
-hotkeys('*', {keyup: true}, function (event, handler) {
-    if (event.key === 'Shift') {
-        dash_clientside.set_props('graph-select-multiple', {data: event.type === 'keydown'});
+// Hotkeys, bound from the table in settings/hotkeys.py (passed in through the
+// "hotkeys" store). hotkeys-js's default filter skips events from text fields
+// (input, textarea, select, contenteditable).
+(() => {
+    if (!window.dash_clientside) {
+        window.dash_clientside = {};
     }
-});
 
-// Delete selected vertices/edges.
-hotkeys('backspace,delete', function (event, handler) {
-    document.getElementById('graph-delete-button').click();
-});
+    // Handlers for hotkeys that don't click a button, by table name.
+    const HANDLERS = {
+        // Hold shift to select multiple. hotkeys-js never calls a handler bound
+        // to a lone modifier ('shift'), so listen to every key and check for
+        // Shift. Bound in every scope, so letting go always turns it off.
+        "select-multiple": {
+            keys: "*",
+            options: { keyup: true, scope: "all" },
+            handler(event) {
+                if (event.key === "Shift") {
+                    dash_clientside.set_props("graph-select-multiple", {
+                        data: event.type === "keydown",
+                    });
+                }
+            },
+        },
+    };
 
-// Select all vertices/edges
-hotkeys('ctrl+a, cmd+a', function (event, handler){
-    event.preventDefault();
-    event.stopPropagation();
-    document.getElementById("graph-select-all-button").click();
-});
+    // Scope for a key press: "graph" while the workspace is shown and no
+    // modal, drawer, or popover (role="dialog") is open (e.g., backspace
+    // in a modal doesn't delete vertices). Menus (role="menu") don't count.
+    function currentScope() {
+        const workspace = document.getElementById("workspace");
+        if (!workspace || !workspace.checkVisibility()) {
+            return "none";
+        }
+        for (const dialog of document.querySelectorAll('[role="dialog"]')) {
+            if (dialog.checkVisibility()) {
+                return "dialog";
+            }
+        }
+        return "graph";
+    }
 
-// Deselect all vertices/edges
-hotkeys('ctrl+d, cmd+d', function (event, handler) {
-    event.preventDefault();
-    event.stopPropagation();
-    document.getElementById("graph-deselect-button").click();
-});
+    // hotkeys-js listens on document, so this capture listener on window
+    // sets the scope before it handles the key.
+    window.addEventListener("keydown", () => hotkeys.setScope(currentScope()), true);
+
+    function clickButton(id) {
+        return (event) => {
+            // Stop the browser's own shortcut (e.g., select all text or bookmark)
+            event.preventDefault();
+            const button = document.getElementById(id);
+            if (button && !button.disabled) {
+                button.click();
+            }
+        };
+    }
+
+    let registered = false;
+
+    window.dash_clientside.hotkeys = {
+        register(table) {
+            if (registered || !table) {
+                return;
+            }
+            registered = true;
+            for (const [name, hotkey] of Object.entries(table)) {
+                if (hotkey.button) {
+                    hotkeys(hotkey.keys, { scope: hotkey.scope }, clickButton(hotkey.button));
+                } else if (HANDLERS[name]) {
+                    const { keys, options, handler } = HANDLERS[name];
+                    hotkeys(keys, options, handler);
+                } else {
+                    console.warn(`No handler for hotkey "${name}"`);
+                }
+            }
+        },
+    };
+})();

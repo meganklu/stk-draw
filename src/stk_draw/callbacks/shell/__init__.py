@@ -2,6 +2,7 @@
 from . import (  # noqa: F401
     cameras,
     color_mode,
+    hotkeys,
     nav_drawer,
     navigation,
     notifications,
