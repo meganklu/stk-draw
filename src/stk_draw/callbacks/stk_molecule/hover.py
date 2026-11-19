@@ -16,6 +16,7 @@ from utils.graph_selection import (
     closest_vertex,
     closest_edge,
 )
+from stk_utils.atom_labels import stk_atom_label
 from stk_utils.stk_dict import mol_from_dict
 import numpy as np
 
@@ -43,7 +44,7 @@ def hover_mol(info, mol_data):
         atom = atoms[atom_id]
         x, y, z = atom_positions[atom_id]
         return (
-            f"Atom {atom_id}: {atom.__class__.__name__} at ({x:.2f}, {y:.2f}, {z:.2f})",
+            f"Atom {stk_atom_label(atom)} at ({x:.2f}, {y:.2f}, {z:.2f})",
             False
         )
 
@@ -62,11 +63,11 @@ def hover_mol(info, mol_data):
         bond = bonds.get((atom1_id, atom2_id)) or bonds.get(
             (atom2_id, atom1_id)
         )
-        element1 = atoms[atom1_id].__class__.__name__
-        element2 = atoms[atom2_id].__class__.__name__
+        label1 = stk_atom_label(atoms[atom1_id])
+        label2 = stk_atom_label(atoms[atom2_id])
         order = bond.get_order() if bond is not None else "?"
         return (
-            f"Bond between atom {atom1_id} ({element1}) and atom {atom2_id} ({element2}) with order {order}",
+            f"Bond between atom {label1} and atom {label2} with order {order}",
             False
         )
 

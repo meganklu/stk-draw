@@ -14,7 +14,7 @@ from dash import (
     no_update,
 )
 import stk
-from stk_utils.atom_options import stk_atom_options
+from stk_utils.atom_labels import stk_atom_label, stk_atom_options
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
 
@@ -119,6 +119,6 @@ def add_single_atom_fg(n_clicks, bb_data, selected_bb, atom_id, quantity):
         )
     )
     new_fgs = mol_to_dict(new_mol)["functional_groups"] or []
-    description = f"single atom (atom {atom_id}: {atom.__class__.__name__})"
+    description = f"single atom (atom {stk_atom_label(atom)})"
     bb_patch, options, selected_fg, notification = save_new_fgs(bb_data, selected_bb, new_fgs, description)
     return "fg-single-atom-modal", bb_patch, options, selected_fg, None, 1, notification

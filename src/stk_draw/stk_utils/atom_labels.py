@@ -1,9 +1,9 @@
 """
-Atom Options
-============
+Atom Labels
+===========
 
 
-Options for the atom selects as atom id:
+Labels for atoms in the atom selects and view tooltips as atom id:
 element, with any charge (e.g., "3: C" or "4: N+").
 """
 
@@ -18,18 +18,25 @@ def _charge_label(charge: int) -> str:
     return sign if abs(charge) == 1 else f"{abs(charge)}{sign}"
 
 
+def atom_label(atom_id: int, symbol: str, charge: int = 0) -> str:
+    """An atom's label, e.g. "3: C" or "4: N+"."""
+    return f"{atom_id}: {symbol}{_charge_label(charge)}"
+
+
+def stk_atom_label(atom: stk.Atom) -> str:
+    """The label of an stk atom."""
+    return atom_label(atom.get_id(), atom.__class__.__name__, atom.get_charge())
+
+
 def atom_option(atom_id: int, symbol: str, charge: int = 0) -> dict:
     """A dmc select option for an atom (dmc select values are strings)."""
-    return {
-        "value": str(atom_id),
-        "label": f"{atom_id}: {symbol}{_charge_label(charge)}",
-    }
+    return {"value": str(atom_id), "label": atom_label(atom_id, symbol, charge)}
 
 
 def stk_atom_options(mol: stk.Molecule) -> list[dict]:
     """Options for the atoms of an stk molecule."""
     return [
-        atom_option(atom.get_id(), atom.__class__.__name__, atom.get_charge())
+        {"value": str(atom.get_id()), "label": stk_atom_label(atom)}
         for atom in mol.get_atoms()
     ]
 

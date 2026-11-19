@@ -76,7 +76,7 @@ bb_menu = html.Div(
                         n_clicks=0,
                     ),
                     id="bb-show-vertices-tooltip",
-                    label="Select building block to show assigned vertices for",
+                    label="Select building block to show assigned vertices",
                 ),
                 with_tooltip(
                     dmc.Button(

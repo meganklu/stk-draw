@@ -16,7 +16,7 @@ from dash import (
 import stk
 from rdkit import Chem
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict
-from stk_utils.atom_options import smarts_atom_options
+from stk_utils.atom_labels import smarts_atom_options
 from stk_utils.functional_group_factories import get_fg_factory_string, get_fg_factory_defaults
 from utils.rdkit_drawing import draw_image
 

@@ -18,7 +18,7 @@ from dash import (
     ALL,
 )
 from dash.exceptions import PreventUpdate
-from stk_utils.atom_options import stk_atom_options
+from stk_utils.atom_labels import stk_atom_options
 from stk_utils.stk_dict import mol_from_dict, rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
 from components.common.notification import notify
