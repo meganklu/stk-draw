@@ -31,7 +31,7 @@ _pd = stk.BuildingBlock(
 )
 
 _long_ligand = stk.BuildingBlock(
-    smiles="N1=CC=CC(C#CC2=CC=CC(C#CC3=CC=CN=C3)=C2)=C1",
+    smiles="Cc3cncc(C#Cc2cccc(C#Cc1cccnc1)c2)c3",
     functional_groups=[
         stk.SmartsFunctionalGroupFactory(
             smarts="[#6]~[#7X2]~[#6]",

@@ -59,12 +59,19 @@ def build_cage(graph_data, building_blocks, optimizer):
     vertex_prototypes, edge_prototypes = graph_prototypes(
         graph_data, CAGE.vertex_classes
     )
+    # stk.cage.Cage replaces each prototype's aligner_edge with
+    # vertex_alignments.get(id, 0), so the aligner edges must be passed here
+    vertex_alignments = {
+        vertex.get_id(): vertex.get_aligner_edge()
+        for vertex in vertex_prototypes
+    }
     return stk.ConstructedMolecule(
         topology_graph=CustomTopology(
             base_class=CAGE.base_class,
             building_blocks=building_blocks,
             vertex_prototypes=vertex_prototypes,
             edge_prototypes=edge_prototypes,
+            vertex_alignments=vertex_alignments,
             reaction_factory=stk.DativeReactionFactory(
                 stk.GenericReactionFactory(
                     bond_orders={
