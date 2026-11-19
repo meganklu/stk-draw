@@ -15,6 +15,7 @@ from dash import (
     State,
     no_update,
     Patch,
+    ClientsideFunction,
 )
 from dash.exceptions import PreventUpdate
 from stk_utils.stk_dict import (
@@ -173,6 +174,10 @@ def save_bb_name(name, selected_bb, bb_data, graph_data, graphs):
 def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_data):
     if not selected_bb:
         raise PreventUpdate
+    if ctx.triggered_id == "bb-tabs" and tab == "edit-bb":
+        # Opening the edit tab, possibly with a new selection (e.g. adding a
+        # building block) whose SMILES input has not been set yet
+        raise PreventUpdate
     i = int(selected_bb)
     bb = bb_data[i]
     try:
@@ -231,28 +236,14 @@ def sync_smiles(input, editor):
 
 
 clientside_callback(
-    """
-    function(tab) {
-        if (tab === "edit-bb") {
-            // Wait for the panel to be shown before measuring
-            requestAnimationFrame(() => window.stk_draw.resizeJsme("bb-jsme-editor"));
-        }
-    }
-    """,
+    ClientsideFunction(namespace="jsme", function_name="resize_bb_editor"),
     Input("bb-tabs", "value"),
     prevent_initial_call=True,
 )
 
 
 clientside_callback(
-    """
-    function(smiles) {
-        if (!smiles) {
-            // Wait for dash_bio.Jsme to receive the new SMILES
-            requestAnimationFrame(() => window.stk_draw.clearJsmeIfEmpty("bb-jsme-editor"));
-        }
-    }
-    """,
+    ClientsideFunction(namespace="jsme", function_name="clear_bb_editor"),
     Input("bb-jsme-editor", "smiles"),
     prevent_initial_call=True,
 )

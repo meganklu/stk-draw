@@ -2,6 +2,9 @@
     if (!window.stk_draw) {
         window.stk_draw = {};
     }
+    if (!window.dash_clientside) {
+        window.dash_clientside = {};
+    }
 
     // Walk up React's fiber tree from a dash_bio Jsme's container div to the
     // component instance, which owns the JSME applet.
@@ -49,5 +52,25 @@
         if (inst && !inst.props.smiles) {
             inst.jsmeApplet.reset();
         }
+    };
+
+    window.dash_clientside.jsme = {
+        // Resize the building block editor when its tab is opened
+        resize_bb_editor: function (tab) {
+            if (tab === "edit-bb") {
+                // Wait for the panel to be shown before measuring
+                requestAnimationFrame(() => window.stk_draw.resizeJsme("bb-jsme-editor"));
+            }
+            return window.dash_clientside.no_update;
+        },
+
+        // Clear the building block editor when its SMILES is emptied
+        clear_bb_editor: function (smiles) {
+            if (!smiles) {
+                // Wait for dash_bio.Jsme to receive the new SMILES
+                requestAnimationFrame(() => window.stk_draw.clearJsmeIfEmpty("bb-jsme-editor"));
+            }
+            return window.dash_clientside.no_update;
+        },
     };
 })();
