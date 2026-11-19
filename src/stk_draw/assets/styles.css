@@ -335,3 +335,25 @@
 .mantine-NumberInput-description {
     white-space: pre-wrap;
 }
+
+/* hotkey labels: Mac's (⌘S) by default, Windows/Linux's (Ctrl+S) when
+   assets/hotkeys.js marks <html> with os-other */
+.kbd-other,
+.os-other .kbd-mac {
+    display: none;
+}
+
+.os-other .kbd-other {
+    display: inline;
+}
+
+/* hotkey labels in menus (plain dimmed text) */
+.menu-kbd {
+    border: none;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--mantine-color-dimmed);
+}

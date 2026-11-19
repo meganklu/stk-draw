@@ -6,6 +6,14 @@
         window.dash_clientside = {};
     }
 
+    // Mark Windows/Linux on <html> so styles.css shows hotkey labels for
+    // them (e.g., Ctrl+S) rather than Mac's (e.g., ⌘S). navigator.platform is the
+    // fallback for browsers without userAgentData (Safari, Firefox).
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    if (!/mac|iphone|ipad/i.test(platform)) {
+        document.documentElement.classList.add("os-other");
+    }
+
     // Handlers for hotkeys that don't click a button, by table name.
     const HANDLERS = {
         // Hold shift to select multiple. hotkeys-js never calls a handler bound
