@@ -19,7 +19,15 @@ graph_type_menu = html.Div(
     [
         dmc.Group(
             children=[
-                dmc.Text("Topology graph type", size="lg", className="menu-label"),
+                dmc.Title("Topology graph type", order=3, className="menu-label"),
+            ],
+            gap="sm",
+            justify="flex-start",
+            mb="xs",
+            className="menu-row",
+        ),
+        dmc.Group(
+            children=[
                 graph_type_select,
             ],
             gap="sm",
@@ -80,7 +88,7 @@ workspace_layout_menu = html.Div(
     [
         dmc.Group(
             children=[
-                dmc.Text("Workspace layout", size="lg", className="menu-label"),
+                dmc.Title("Workspace layout", order=3, className="menu-label"),
                 with_tooltip(
                     dmc.Button(
                         "Reset workspace layout",

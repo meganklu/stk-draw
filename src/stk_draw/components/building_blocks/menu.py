@@ -24,7 +24,7 @@ bb_menu = html.Div(
     [
         dmc.Group(
             children=[
-                dmc.Text("Building blocks", size="lg", className="menu-label"),
+                dmc.Title("Building blocks", order=3, className="menu-label"),
                 dmc.Select(
                     id="bb-menu-select",
                     className="menu-select",

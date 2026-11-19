@@ -54,6 +54,12 @@ THEME = {
             "#5EB3A1", # trg
         ],
     },
+    "defaultRadius": "sm",
+    "fontFamily": "Ubuntu Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji",
+    "fontFamilyMonospace": "Ubuntu Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace",
+    "headings": {
+        "fontFamily": "Ubuntu Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji",
+    },
     "components": {
         "Modal": {
             # modal widths for size="xs" | "sm" | "md" | "lg" | "xl" (overrides Mantine's defaults)

@@ -158,7 +158,7 @@ graph_interaction_mode_control = dmc.SegmentedControl(
     ],
     value="1",
     fullWidth=True,
-    color="blue",
+    color="var(--mantine-primary-color-filled)",
 )
 
 
@@ -224,7 +224,7 @@ graph_menu = html.Div(
     [
         dmc.Group(
             children=[
-                dmc.Text("Topology graph", size="lg", className="menu-label"),
+                dmc.Title("Topology graph", order=3, className="menu-label"),
                 dmc.Group(
                     [
                         graph_file_dropdown,
