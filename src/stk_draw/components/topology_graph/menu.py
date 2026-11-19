@@ -16,19 +16,21 @@ from components.topology_graph.modals import (
 )
 
 
-def graph_upload_item(index, label="Open topology graph from file"):
-    """Menu item that opens a topology graph from a .json file.
+def graph_upload(index, children, **kwargs):
+    """``dcc.Upload`` that opens a topology graph from a .json file.
 
     All instances share one callback via the pattern-matching id
     ``{"type": "graph-upload", "index": index}``, so ``index`` must be
-    unique per instance. The containing ``dmc.Menu`` needs
-    ``keepMounted=True`` so the upload stays mounted while its file dialog
-    is open.
+    unique per instance. ``kwargs`` go to ``dcc.Upload`` (e.g.,
+    ``disable_click=True`` for a drag-and-drop area). An upload in a
+    ``dmc.Menu`` needs ``keepMounted=True`` on the menu so it stays mounted
+    while its file dialog is open.
     """
     return dcc.Upload(
         id={"type": "graph-upload", "index": index},
-        children=dmc.MenuItem(label, n_clicks=0),
+        children=children,
         accept=".json",
+        **kwargs,
     )
 
 

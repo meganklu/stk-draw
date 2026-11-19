@@ -65,7 +65,7 @@ def new_graph(n_clicks, pathname):
     prevent_initial_call=True,
 )
 def open_from_file(all_contents, all_filenames, pathname, graphs):
-    """Shared by every ``graph_upload_item`` upload.
+    """Shared by every ``graph_upload`` upload.
 
     A graph of another topology type replaces that type's graph and opens
     it, keeping the open type's graph. A graph without a type (saved before

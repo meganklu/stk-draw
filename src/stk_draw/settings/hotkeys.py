@@ -23,6 +23,11 @@ from dash import html
 
 HOTKEYS = {
     # File
+    # Handled in assets/hotkeys.js, which clicks the File menu upload's file input
+    "open-graph": {
+        "keys": "ctrl+o,cmd+o",
+        "scope": "graph",
+    },
     "save-graph": {
         "keys": "ctrl+s,cmd+s",
         "scope": "graph",
@@ -53,8 +58,8 @@ HOTKEYS = {
 }
 
 
-# How each key is shown on Mac and on Windows/Linux. Other keys are shown
-# uppercased, e.g. "a" -> "A".
+# How each key is shown on Mac and on Windows/Linux. Other keys are shown in
+# uppercase (e.g., "a" -> "A").
 KEY_LABELS = {
     "cmd": ("⌘", "Cmd"),
     "ctrl": ("⌃", "Ctrl"),
@@ -71,7 +76,7 @@ def _combo_label(combo: str, mac: bool) -> str:
         KEY_LABELS[key][0 if mac else 1] if key in KEY_LABELS else key.upper()
         for key in combo.split("+")
     ]
-    # Mac shows the keys together ("⌘S"), others joined with "+" ("Ctrl+S")
+    # Mac shows the keys together (e.g., "⌘S"), others joined with "+" (e.g., "Ctrl+S")
     return "".join(names) if mac else "+".join(names)
 
 
