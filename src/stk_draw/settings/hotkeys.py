@@ -21,6 +21,12 @@ Each hotkey has:
 import dash_mantine_components as dmc
 
 HOTKEYS = {
+    # File
+    "save-graph": {
+        "keys": "ctrl+s,cmd+s",
+        "scope": "graph",
+        "button": "graph-save-button",
+    },
     # Selection
     "select-all": {
         "keys": "ctrl+a,cmd+a",

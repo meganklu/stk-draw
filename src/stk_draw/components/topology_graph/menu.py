@@ -42,7 +42,7 @@ graph_file_dropdown = dmc.Menu(
                 graph_upload_item("graph-menu", "Open from file (.json)"),
                 dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0),
                 dmc.MenuDivider(),
-                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0),
+                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0, rightSection=hotkey_kbd("save-graph"),),
                 dmc.MenuDivider(),
                 dmc.MenuLabel("Export"),
                 dmc.MenuItem("stk code (.py)", id="graph-stk-code-modal-button", n_clicks=0),
