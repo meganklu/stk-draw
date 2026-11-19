@@ -11,6 +11,7 @@ from collections import defaultdict
 import numpy as np
 
 from dash_mantine_components import DEFAULT_THEME
+from rdkit import Chem
 from rdkit.Chem import AllChem, Draw, rdDepictor
 from rdkit.Geometry import Point2D
 
@@ -95,6 +96,10 @@ def draw_image(
     ellipses around the atoms, and atoms in several kinds get a ring split into
     one arc per color. Bonds are not highlighted.
     """
+    # Remove explicit Hs if not including atom indices
+    if not add_atom_indices:
+        rdkit_mol = Chem.RemoveHs(rdkit_mol)
+
     # Compute 2D molecular coordinates with Schrödinger's CoordGen library (better for alkyne bond angle)
     rdDepictor.SetPreferCoordGen(True)
     AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
