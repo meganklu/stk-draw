@@ -24,33 +24,38 @@ from dash import html
 HOTKEYS = {
     # File
     # Handled in assets/hotkeys.js, which clicks the File menu upload's file input
-    "open-graph": {
+    "graph-open": {
         "keys": "ctrl+o,cmd+o",
         "scope": "graph",
     },
-    "save-graph": {
+    "graph-stk-graph-modal": {
+        "keys": "ctrl+shift+o,shift+cmd+o",
+        "scope": "graph",
+        "button": "graph-stk-graph-modal-button",
+    },
+    "graph-save": {
         "keys": "ctrl+s,cmd+s",
         "scope": "graph",
         "button": "graph-save-button",
     },
     # Selection
-    "select-all": {
+    "graph-select-all": {
         "keys": "ctrl+a,cmd+a",
         "scope": "graph",
         "button": "graph-select-all-button",
     },
-    "deselect": {
+    "graph-deselect": {
         "keys": "ctrl+d,cmd+d",
         "scope": "graph",
         "button": "graph-deselect-button",
     },
     # Held down to select multiple vertices/edges
-    "select-multiple": {
+    "graph-select-multiple": {
         "keys": "shift",
         "scope": "graph",
     },
     # Editing
-    "delete": {
+    "graph-delete": {
         "keys": "backspace,delete",
         "scope": "graph",
         "button": "graph-delete-button",

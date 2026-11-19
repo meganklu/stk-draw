@@ -19,7 +19,7 @@
     const HANDLERS = {
         // Click the File menu's dcc.Upload file input, beside the menu item,
         // to open the file dialog
-        "open-graph": {
+        "graph-open": {
             handler(event) {
                 event.preventDefault();
                 document
@@ -31,7 +31,7 @@
         // Hold shift to select multiple. hotkeys-js never calls a handler bound
         // to a lone modifier ('shift'), so listen to every key and check for
         // Shift. Bound in every scope, so letting go always turns it off.
-        "select-multiple": {
+        "graph-select-multiple": {
             keys: "*",
             options: { keyup: true, scope: "all" },
             handler(event) {
