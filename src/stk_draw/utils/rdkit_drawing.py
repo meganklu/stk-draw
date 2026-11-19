@@ -10,7 +10,7 @@ import base64
 from collections import defaultdict
 
 from dash_mantine_components import DEFAULT_THEME
-from rdkit.Chem import AllChem, Draw
+from rdkit.Chem import AllChem, Draw, rdDepictor
 
 from settings.theme import THEME
 from settings.atom_colors import get_rdkit_atom_palette, get_rdkit_highlight_color
@@ -52,6 +52,7 @@ def draw_image(
     ellipses around the atoms, and atoms in several kinds get a ring split into
     one arc per color. Bonds are not highlighted.
     """
+    rdDepictor.SetPreferCoordGen(True)
     AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
     drawer = Draw.MolDraw2DSVG(width, height, -1, -1, True)  # no FreeType
     opts = drawer.drawOptions()
@@ -63,8 +64,8 @@ def draw_image(
     opts.addAtomIndices = add_atom_indices  # label with atom ids
     if highlights and any(highlights.values()):
         opts.circleAtoms = True
-        opts.fillHighlights = False  # rings, so atom labels stay readable
-        opts.highlightRadius = 0.45  # larger than the 0.3 default to clear labels
+        opts.fillHighlights = False  # rings
+        opts.highlightRadius = 0.45  # larger than the 0.3 default
         drawer.DrawMoleculeWithHighlights(
             rdkit_mol, "", _atom_highlight_map(highlights, color_mode), {}, {}, {}, -1
         )
