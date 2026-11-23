@@ -74,5 +74,11 @@ THEME = {
                 },
             },
         },
+        "Tooltip": {
+            "defaultProps": {
+                # tooltips active for touchscreen devices
+                "events": {"hover": True, "focus": True, "touch": True},
+            },
+        },
     },
 }
