@@ -16,12 +16,6 @@ mol_card = dmc.Card(
         html.Div(mol_menu, className="menu-card-header"),
         dmc.CardSection(
             children=[
-                dmc.LoadingOverlay(
-                    visible=True,
-                    id="mol-loading-overlay",
-                    overlayProps={"blur": 2},
-                    zIndex=10,
-                ),
                 dmc.FloatingTooltip(
                     label="",
                     id="mol-view-tooltip",

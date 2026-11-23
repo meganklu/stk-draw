@@ -16,12 +16,6 @@ graph_card = dmc.Card(
         html.Div(graph_menu, className="menu-card-header"),
         dmc.CardSection(
             children=[
-                dmc.LoadingOverlay(
-                    visible=True,
-                    id="graph-loading-overlay",
-                    overlayProps={"blur": 2},
-                    zIndex=10,
-                ),
                 dmc.FloatingTooltip(
                     label="",
                     id="graph-view-tooltip",
