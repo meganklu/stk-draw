@@ -4,10 +4,14 @@ from dash import html
 import dash_mantine_components as dmc
 from components.pages.terms import TERMS_PATH
 from settings.links import AUTHORS, GROUP_URL, REPO_URL
+from importlib.metadata import PackageNotFoundError
 
 
 # The version set in pyproject.toml
-VERSION = version("stk-draw")
+try:
+    VERSION = version("stk-draw")
+except PackageNotFoundError:
+    VERSION = "dev"
 
 # Same height as the h1 logo title, so the images and title line up
 LOGO_HEIGHT = "calc(var(--mantine-h1-font-size) * var(--mantine-h1-line-height))"
