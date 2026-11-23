@@ -13,7 +13,7 @@ try:
 except PackageNotFoundError:
     VERSION = "dev"
 
-# Same height as the h1 logo title, so the images and title line up
+# Same height as the h1 logo title
 LOGO_HEIGHT = "calc(var(--mantine-h1-font-size) * var(--mantine-h1-line-height))"
 
 
@@ -35,11 +35,11 @@ logos = wrapping_group(
                     # SVG used as a CSS mask so its color changes with color mode
                     # (an <img> can't inherit currentcolor from the page)
                     html.Div(
-                        className="trg-logo-svg",
+                        className="trg-svg",
                         style={"height": LOGO_HEIGHT},
                         role="img",
                     ),
-                    dmc.VisuallyHidden("trg logo"),
+                    dmc.VisuallyHidden("trg"),
                 ],
                 gap="xs",
             ),
@@ -48,8 +48,18 @@ logos = wrapping_group(
             underline="never",
         ),
         dmc.Anchor(
-            dmc.Title("stk-draw", className="logo", **{"data-text": "stk-draw"}),
+            children=dmc.Group(
+                [
+                    dmc.Image(
+                        src="/assets/stk-draw.svg",
+                        h=LOGO_HEIGHT,
+                    ),
+                    dmc.VisuallyHidden("stk-draw"),
+                ],
+                gap="xs",
+            ),
             href="/",
+            target="_self",
             underline="never",
         ),
     ],

@@ -40,7 +40,7 @@ app = Dash(
 # Use the SVG favicon link (Dash only detects assets/favicon.ico)
 app.index_string = app.index_string.replace(
     "{%favicon%}",
-    f'<link rel="icon" type="image/svg+xml" href="{app.get_asset_url("favicon.svg")}">',
+    f'<link rel="icon" type="image/svg+xml" href="{app.get_asset_url("stkd.svg")}">',
 )
 dmc.pre_render_color_scheme()
 server = app.server

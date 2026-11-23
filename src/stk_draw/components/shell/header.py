@@ -12,10 +12,14 @@ header = dmc.Group(
                     size="md",
                 ),
                 dmc.Anchor(
-                    dmc.Title(
-                        "stkd",
-                        className="logo",
-                        **{"data-text": "stkd"},
+                    children=dmc.Group(
+                        [
+                            dmc.Image(
+                                src="/assets/stkd.svg",
+                            ),
+                            dmc.VisuallyHidden("stkd"),
+                        ],
+                        gap="xs",
                     ),
                     href="/",
                     target="_self",

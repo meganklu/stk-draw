@@ -311,68 +311,12 @@
     text-align: center;
 }
 
-/* purple gradient text with a black outline and a thinner white outer outline
-   for dark mode (white changed to light blue for light mode). Set data-text to
-   the same text. Three copies are stacked: the text itself with a wide white
-   stroke, ::before with a black stroke, and ::after with the gradient fill on top.
-   Strokes are centered on the glyph edges, so the fill covers their inner halves
-   and only the outer halves show. The widths scale with the font but don't go
-   below a pixel, so they don't vanish at small sizes. */
-:root {
-    --logo-outline-color: var(--mantine-color-black);
-    --logo-halo-color: var(--mantine-color-purple-1);
-}
-
-[data-mantine-color-scheme="dark"] {
-    --logo-outline-color: var(--mantine-color-black);
-    --logo-halo-color: var(--mantine-color-white);
-}
-
-.logo {
-    --logo-outline: max(0.027em, 1px); /* outline (black) */
-    --logo-halo: max(0.015em, 1px); /* outer outline (white) */
-    position: relative;
-    font-family: "Ubuntu Mono", monospace;
-    font-weight: 700;
-    font-style: italic;
-    letter-spacing: 0.05em;
-    /* room for the outlines, which are drawn outside the glyphs */
-    padding-inline: calc(var(--logo-outline) + var(--logo-halo));
-    color: var(--logo-halo-color);
-    -webkit-text-stroke: calc(2 * (var(--logo-outline) + var(--logo-halo))) var(--logo-halo-color);
-    stroke-linejoin: round;
-}
-
-.logo::before,
-.logo::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    padding: inherit;
-}
-
-.logo::before {
-    color: var(--logo-outline-color);
-    -webkit-text-stroke: calc(2 * var(--logo-outline)) var(--logo-outline-color);
-}
-
-.logo::after {
-    /* Widen the box to cover the overhang of the italic last letter on the right
-       (background is only painted inside the box) */
-    right: -0.2em;
-    color: transparent;
-    -webkit-text-stroke: 0;
-    background: linear-gradient(90deg, var(--mantine-color-purple-7), var(--mantine-color-purple-9));
-    background-clip: text;
-    -webkit-background-clip: text;
-}
-
-.trg-logo-svg {
+.trg-svg {
     /* match the SVG's viewBox (width="320.8" height="86.4") */
     aspect-ratio: 320.8 / 86.4;
     background-color: var(--mantine-color-blue-light-color);
-    -webkit-mask: url("/assets/trg_logo.svg") center / contain no-repeat;
-    mask: url("/assets/trg_logo.svg") center / contain no-repeat;
+    -webkit-mask: url("/assets/trg.svg") center / contain no-repeat;
+    mask: url("/assets/trg.svg") center / contain no-repeat;
 }
 
 /* Long notification messages (e.g. stk build errors) scroll instead of
