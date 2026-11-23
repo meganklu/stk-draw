@@ -7,6 +7,12 @@ from components.topology_graph.view import graph_view
 
 graph_card = dmc.Card(
     [
+        dmc.LoadingOverlay(
+            visible=True,
+            id="graph-loading-overlay",
+            overlayProps={"blur": 2},
+            zIndex=10,
+        ),
         html.Div(graph_menu, className="menu-card-header"),
         dmc.CardSection(
             children=[

@@ -7,6 +7,12 @@ from components.stk_molecule.view import mol_view
 
 mol_card = dmc.Card(
     [
+        dmc.LoadingOverlay(
+            visible=True,
+            id="mol-loading-overlay",
+            overlayProps={"blur": 2},
+            zIndex=10,
+        ),
         html.Div(mol_menu, className="menu-card-header"),
         dmc.CardSection(
             children=[
