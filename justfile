@@ -6,6 +6,10 @@ default:
 setup:
     uv sync --all-extras --dev
 
+# Update the requirements.txt file for Plotly Cloud deployment
+requirements:
+    uv export --no-dev --no-hashes --no-emit-project -o src/stk_draw/requirements.txt
+
 # Run Plotly Dash app
 run:
     uv run src/stk_draw/app.py
