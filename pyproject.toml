@@ -25,6 +25,7 @@ dependencies = [
     "dash-iconify>=0.1.2",
     "markdown2dash>=0.1.2",
     "docutils",
+    "rdkit>=2026.9.2",
 ]
 
 [project.optional-dependencies]
