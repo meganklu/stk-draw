@@ -206,6 +206,12 @@
         height: auto !important;
         aspect-ratio: 5 / 3;
     }
+
+    /* no splitters in workspace
+       (!important overrides the inline style its callback sets) */
+    #workspace-layout-card {
+        display: none !important;
+    }
 }
 
 /* without an image, the header is the whole card: drop the body and the dividing line */

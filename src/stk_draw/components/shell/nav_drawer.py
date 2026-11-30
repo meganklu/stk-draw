@@ -89,14 +89,10 @@ workspace_layout_menu = html.Div(
         dmc.Group(
             children=[
                 dmc.Title("Workspace layout", order=3, className="menu-label"),
-                with_tooltip(
-                    dmc.Button(
-                        "Reset workspace layout",
-                        id="reset-workspace-layout-button",
-                        n_clicks=0,
-                    ),
-                    id="reset-workspace-style-tooltip",
-                    label="Select topology graph with workspace",
+                dmc.Button(
+                    "Reset workspace layout",
+                    id="reset-workspace-layout-button",
+                    n_clicks=0,
                 ),
             ],
             gap="sm",
@@ -107,6 +103,7 @@ workspace_layout_menu = html.Div(
 )
 
 
+# Only shown while the workspace has splitters
 workspace_layout_card = dmc.Card(
     [
         dmc.CardSection(
@@ -119,6 +116,8 @@ workspace_layout_card = dmc.Card(
     id="workspace-layout-card",
     withBorder=True,
     padding=0,
+    style={"display": "none"},
+    **{"data-status": "primary"},
 )
 
 
