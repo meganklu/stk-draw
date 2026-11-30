@@ -86,6 +86,11 @@
     border-color: var(--paper-border-color);
 }
 
+/* set active building blocks modal */
+.bb-set-active-card:not([data-status="primary"]) .mantine-Image-root {
+    opacity: 0.35;
+}
+
 /* desktop: resizable cards fill the window below the name and menu rows;
    Mantine "sm" breakpoint */
 @media (min-width: 48em) {

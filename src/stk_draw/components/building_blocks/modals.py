@@ -37,6 +37,7 @@ def bb_set_active_card(bb, image):
             ),
         ],
         id={"type": "bb-set-active-card", "bb": bb["name"]},
+        className="bb-set-active-card",
         withBorder=True,
         padding="sm",
         # Outline color from the card status styles (kept in sync by a callback)
