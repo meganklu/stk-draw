@@ -82,6 +82,10 @@
     border-color: var(--mantine-color-error);
 }
 
+.mantine-Card-root[data-with-border][data-status="default"] {
+    border-color: var(--paper-border-color);
+}
+
 /* desktop: resizable cards fill the window below the name and menu rows;
    Mantine "sm" breakpoint */
 @media (min-width: 48em) {
