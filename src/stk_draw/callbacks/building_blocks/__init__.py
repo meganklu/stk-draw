@@ -1,5 +1,6 @@
 # Importing the modules registers their callbacks
 from . import (  # noqa: F401
+    assignments,
     conformers,
     edit,
     edit_fg,
@@ -10,5 +11,4 @@ from . import (  # noqa: F401
     render,
     selection,
     single_atom_fg,
-    vertices,
 )

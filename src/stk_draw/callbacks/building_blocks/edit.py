@@ -42,6 +42,7 @@ def add_new_bb(n_clicks, bb_data):
     new_bb = {
         "name": name,
         "mol":  "",
+        "active": False,
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
@@ -190,6 +191,10 @@ def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_d
         raise PreventUpdate  # same molecule (e.g. set from the building block)
     bb_patch = Patch()
     bb_patch[i]["mol"] = mol
+    if not mol:
+        bb_patch[i]["active"] = False
+    elif not bb["mol"]:
+        bb_patch[i]["active"] = True
     if smiles:
         message = f"Changed building block {bb['name']} SMILES to {smiles}"
     else:

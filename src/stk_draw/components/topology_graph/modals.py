@@ -99,7 +99,6 @@ def graph_vertex_color_inputs(graph):
 graph_vertex_colors_modal = dmc.Modal(
     [
         # Filled with the current graph's colors each time it opens
-        html.Div(id="graph-vertex-colors-selector", children=[]),
     ],
     id="graph-vertex-colors-modal",
     title="Vertex type colors",

@@ -3,13 +3,13 @@ Building blocks store data.
 
 The building-blocks store is a list of records shared by every topology graph:
 
-    {"name": str, "mol": mol dict}
+    {"name": str, "mol": mol dict, "active": bool}
 
 Names are unique. Building blocks are assigned to vertices on the graph
 itself: each graph vertex has ``"building_block"``, the name of its building
 block (None if unassigned).
 
-If no vertex is assigned, stk assigns the building blocks to vertices by
+If no vertex is assigned, stk assigns the active building blocks to vertices by
 their order in the list. Otherwise every vertex must be assigned, and
 building blocks not assigned to any vertex are not used.
 """
@@ -37,7 +37,7 @@ def bbs_from_data(
 
     if not any(assignments.values()):
         # Only use molecules with atoms
-        return [mol_from_dict(bb["mol"]) for bb in bb_data if bb["mol"]]
+        return [mol_from_dict(bb["mol"]) for bb in bb_data if bb["mol"] and bb["active"]]
 
     unassigned = sorted(i for i, name in assignments.items() if not name)
     if unassigned:

@@ -38,8 +38,8 @@ def enable_color_modal(graph_data):
 
 
 @callback(
-    Output("graph-vertex-colors-modal", "opened", allow_duplicate=True),
-    Output("graph-vertex-colors-selector", "children", allow_duplicate=True),
+    Output("graph-vertex-colors-modal", "opened"),
+    Output("graph-vertex-colors-modal", "children"),
     Input("graph-vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,

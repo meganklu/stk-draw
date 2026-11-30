@@ -12,6 +12,9 @@ ids are canonicalized.
 
 from dash import (
     callback,
+    ctx,
+    ALL,
+    MATCH,
     Input,
     Output,
     State,
@@ -19,7 +22,83 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
+
+from components.building_blocks.modals import (
+    BB_IMAGE_HEIGHT,
+    BB_IMAGE_WIDTH,
+    bb_set_active_switches,
+)
+from stk_utils.stk_dict import rdkit_mol_from_dict
+from utils.rdkit_drawing import draw_image
 from components.common.notification import notify
+
+
+@callback(
+    Output("bb-set-active-modal-button", "disabled"),
+    Input("bbs", "data"),
+)
+def enable_set_active_modal(bb_data):
+    if bb_data:
+        return False
+    return True
+
+
+@callback(
+    Output("bb-set-active-modal", "opened"),
+    Output("bb-set-active-modal", "children"),
+    Input("bb-set-active-modal-button", "n_clicks"),
+    State("bbs", "data"),
+    State("graph", "data"),
+    State("color-mode-toggle", "computedColorScheme"),
+    prevent_initial_call=True,
+)
+def open_set_active_modal(n_clicks, bb_data, graph_data, color_mode):
+    vertices = (graph_data or {}).get("vertices", [])
+    direct_assigned = any(vertex.get("building_block") for vertex in vertices)
+    images = []
+    for bb in bb_data:
+        rdkit_mol = rdkit_mol_from_dict(bb["mol"])
+        images.append(
+            draw_image(rdkit_mol, BB_IMAGE_WIDTH, BB_IMAGE_HEIGHT, color_mode)
+            if rdkit_mol is not None and rdkit_mol.GetNumAtoms()
+            else None
+        )
+    return True, bb_set_active_switches(bb_data, images, direct_assigned)
+
+
+@callback(
+    Output({"type": "bb-set-active-card", "bb": MATCH}, "data-status"),
+    Input({"type": "graph-set-active-switch", "bb": MATCH}, "checked"),
+    prevent_initial_call=True,
+)
+def set_bb_active_card_color(checked):
+    if checked:
+        return "primary"
+    return "default"
+
+
+@callback(
+    Output("bbs", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input({"type": "graph-set-active-switch", "bb": ALL}, "checked"),
+    State("bbs", "data"),
+    prevent_initial_call=True,
+)
+def bb_set_active(checked, bb_data):
+    triggered = ctx.triggered_id
+    if not triggered or not bb_data:
+        raise PreventUpdate
+    name = triggered["bb"]
+    index = next((i for i, bb in enumerate(bb_data) if bb["name"] == name), None)
+    if index is None:
+        raise PreventUpdate
+    active = ctx.triggered[0]["value"]
+    if active is None or bool(active) == bb_data[index].get("active", True):
+        raise PreventUpdate
+    bb_patch = Patch()
+    bb_patch[index]["active"] = bool(active)
+    state = "active" if active else "inactive"
+    return bb_patch, notify(f"Set building block {name} {state}", "success")
 
 
 @callback(

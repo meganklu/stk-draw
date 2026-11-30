@@ -3,7 +3,7 @@ Building Blocks Modal Callbacks
 ===============================
 
 
-Callbacks for opening the building blocks modal and switching its tabs.
+Callbacks for opening the main building blocks modal and switching its tabs.
 """
 
 from dash import (
