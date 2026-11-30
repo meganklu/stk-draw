@@ -62,8 +62,15 @@ def mol_from_dict(data: dict) -> stk.BuildingBlock:
 def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
     """
     Get an stk BuildingBlock from SMILES.
+
+    TODO: Set position_matrix=[[0., 0., 0.]] explicitly for BuildingBlock initialization
+    to avoid ETKDG failure for metal atoms.
     """
-    return stk.BuildingBlock(smiles=smiles)
+    # metal = False
+    # position_matrix=[[0., 0., 0.]]
+    return stk.BuildingBlock(
+        smiles=smiles,
+    )
 
 
 def smiles_from_dict(data: dict) -> str:
@@ -74,3 +81,18 @@ def smiles_from_dict(data: dict) -> str:
         rdkit_molecule = atomlite.json_to_rdkit(data["atomlite"])
         return Chem.MolToSmiles(rdkit_molecule)
     return ""
+
+
+def canonical_smiles(smiles: str) -> str:
+    """
+    Get a canonical form of a SMILES string for comparing molecules.
+    """
+    return Chem.MolToSmiles(Chem.MolFromSmiles(smiles)) if smiles else ""
+
+
+def rdkit_mol_from_dict(data: dict) -> Chem.Mol | None:
+    """
+    Get rdkit molecule from a dictonary.
+    """
+    if data and data["atomlite"]:
+        return atomlite.json_to_rdkit(data["atomlite"])

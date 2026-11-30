@@ -25,4 +25,45 @@
         }
         return null;
     };
+
+    // dash_vtk drops mesh updates that arrive while its lazy components are
+    // still mounting, which leaves a new view blank. Each mount adds actors, so
+    // once a view's count stops changing, ask for its meshes again. The modal
+    // view mounts each time its modal opens, so each view is tracked by itself.
+    const QUIET_MS = 1000;
+    const WATCH_MS = 20000;
+    const POLL_MS = 100;
+    const views = [
+        "graph-view",
+        "mol-view",
+        "bb-view",
+    ];
+    const watched = new Map();
+
+    setInterval(() => {
+        const now = Date.now();
+        for (const id of views) {
+            const instance = window.stk_draw.getVtkView(id);
+            if (!instance) {
+                watched.delete(id);
+                continue;
+            }
+            let view = watched.get(id);
+            if (!view || view.instance !== instance) {
+                view = { instance, mountedAt: now, lastChange: now, count: null, sentCount: null };
+                watched.set(id, view);
+            }
+            if (now - view.mountedAt > WATCH_MS) {
+                continue;
+            }
+            const count = instance.renderer.getActors().length;
+            if (count !== view.count) {
+                view.count = count;
+                view.lastChange = now;
+            } else if (count !== view.sentCount && now - view.lastChange >= QUIET_MS) {
+                view.sentCount = count;
+                window.dash_clientside.set_props(`${id}-settled`, { data: now });
+            }
+        }
+    }, POLL_MS);
 })();

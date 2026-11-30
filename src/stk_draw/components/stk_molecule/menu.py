@@ -1,0 +1,157 @@
+from dash import dcc, html
+import dash_mantine_components as dmc
+from dash_iconify import DashIconify
+
+from components.common.menus import (
+    dropdown_target,
+    radius_menu_items,
+    submenu_target,
+)
+from components.common.tooltip import with_tooltip
+
+
+# Molecule export formats: file extension -> menu label.
+# The extension is the button's pattern-matching index; the callback in
+# callbacks/stk_molecule/export.py maps it to an stk writer.
+MOL_EXPORT_FORMATS = {
+    "mol": "MDL V3000 MOL file (.mol)",
+    "xyz": "XYZ file (.xyz)",
+    "pdb": "PDB file (.pdb)",
+}
+
+
+mol_optimize_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "Optimize",
+                id="mol-optimize-dropdown-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Collapser", id="mol-collapser-button", n_clicks=0),
+                dmc.MenuItem("MCHammer", id="mol-mchammer-button", n_clicks=0),
+                dmc.MenuItem("GFN-FF", id="mol-gfnff-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="mol-optimize-dropdown",
+    position="bottom-start",
+)
+
+# TODO: reaction factory modal (add and edit reaction factories)
+mol_add_reaction_factory_dropdown = dmc.Menu(
+    [
+        dmc.MenuTarget(
+            dmc.Button(
+                "Add reaction factory",
+                id="mol-add-reaction-factory-dropdown-button",
+                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            ),
+            boxWrapperProps={"w": "100%"},
+        ),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Add generic reaction factory", id="mol-generic-reaction-factory-button", n_clicks=0),
+                dmc.MenuItem("Add dative reaction factory", id="mol-dative-reaction-factory-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="mol-add-reaction-factory-dropdown",
+    position="bottom-start",
+)
+
+
+# Kept outside the menus, which can unmount their contents when closed
+mol_downloads = html.Div(
+    [
+        dcc.Download(id="mol-file-download"),
+        dcc.Download(id="mol-png-download"),
+    ]
+)
+
+
+mol_file_dropdown = dmc.Menu(
+    [
+        dropdown_target("File", "mol-file-dropdown-button"),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuLabel("Export"),
+                *(
+                    dmc.MenuItem(
+                        label,
+                        id={"type": "mol-export-button", "index": extension},
+                        n_clicks=0,
+                    )
+                    for extension, label in MOL_EXPORT_FORMATS.items()
+                ),
+                dmc.MenuItem("Image (.png)", id="mol-export-png-button", n_clicks=0),
+            ]
+        ),
+    ],
+    id="mol-file-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
+    keepMounted=True,
+    position="bottom-start",
+)
+
+
+mol_view_dropdown = dmc.Menu(
+    [
+        dropdown_target("View", "mol-view-dropdown-button"),
+        dmc.MenuDropdown(
+            [
+                dmc.MenuItem("Reset camera", id="mol-reset-camera-button", n_clicks=0),
+                dmc.MenuDivider(),
+                dmc.SubMenu(
+                    [
+                        submenu_target("Appearance"),
+                        dmc.SubMenuDropdown(radius_menu_items("mol")),
+                    ],
+                    id="mol-appearance-dropdown",
+                ),
+            ]
+        ),
+    ],
+    id="mol-view-dropdown",
+    # Keeps the items mounted for the callbacks that disable them
+    keepMounted=True,
+    position="bottom-start",
+)
+
+
+mol_menu = html.Div(
+    [
+        dmc.Group(
+            children=[
+                dmc.Title("Molecule", order=3, className="menu-label"),
+                dmc.Group([mol_file_dropdown, mol_view_dropdown], gap=0),
+            ],
+            gap="sm",
+            mb="xs",
+        ),
+        mol_downloads,
+        dmc.Group(
+            children=[
+                dmc.Switch(
+                    id="sync-views-switch",
+                    label="Sync views",
+                    size="md",
+                    withThumbIndicator=False,
+                    checked=False,
+                    className="menu-label",
+                ),
+                with_tooltip(
+                    mol_optimize_dropdown,
+                    id="mol-optimize-tooltip",
+                    label="Build molecule to optimize",
+                ),
+            ],
+            gap="sm",
+            className="menu-row",
+        ),
+    ]
+)

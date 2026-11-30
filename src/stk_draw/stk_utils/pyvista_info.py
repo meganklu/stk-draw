@@ -2,42 +2,11 @@ import numpy as np
 
 import stk
 
-# https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm
-CPK_COLOR_SCHEME = {
-    6: [200, 200, 200],  # C
-    8: [240, 0, 0],  # O
-    1: [255, 255, 255],  # H
-    7: [143, 143, 255],  # N
-    16: [255, 200, 50],  # S
-    17: [0, 255, 0],  # Cl
-    5: [0, 255, 0],  # B
-    15: [255, 165, 0],  # P
-    26: [255, 165, 0],  # Fe
-    56: [255, 165, 0],  # Ba
-    11: [0, 0, 255],  # Na
-    12: [34, 139, 34],  # Mg
-    30: [165, 42, 42],  # Zn
-    29: [165, 42, 42],  # Cu
-    28: [165, 42, 42],  # Ni
-    35: [165, 42, 42],  # Br
-    20: [128, 128, 144],  # Ca
-    25: [128, 128, 144],  # Mn
-    13: [128, 128, 144],  # Al
-    22: [128, 128, 144],  # Ti
-    24: [128, 128, 144],  # Cr
-    47: [128, 128, 144],  # Ag
-    9: [218, 165, 32],  # F
-    14: [218, 165, 32],  # Si
-    79: [218, 165, 32],  # Au
-    53: [160, 32, 240],  # I
-    3: [178, 34, 34],  # Li
-    2: [255, 192, 203],  # He
-}
-UNKNOWN_COLOR = [255, 20, 147]
+from settings.atom_colors import get_atom_color
 
 
 def _extract_mol_info(
-    mol: stk.Molecule,
+    mol: stk.Molecule, color_mode: str = "light"
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, colors, and number of lines for a molecule.
@@ -50,13 +19,10 @@ def _extract_mol_info(
     clone = mol.with_canonical_atom_ordering()
     atom_positions = clone.get_position_matrix()
 
-    atom_colors = []
-    for atom in clone.get_atoms():
-        atomic_number = atom.get_atomic_number()
-        if atomic_number in CPK_COLOR_SCHEME:
-            atom_colors.append(CPK_COLOR_SCHEME[atomic_number])
-        else:
-            atom_colors.append(UNKNOWN_COLOR)
+    atom_colors = [
+        get_atom_color(atom.get_atomic_number(), color_mode)
+        for atom in clone.get_atoms()
+    ]
 
     bonds = []
     n_lines = []
@@ -83,8 +49,8 @@ def _offset_direction(
     Unit vector perpendicular to bond atom1-atom2 along which the parallel lines are spread.
 
     Uses a neighboring atom so the lines lie in the local molecular plane
-    (e.g. the plane of a benzene ring).
-    Falls back to an arbitrary perpendicular for linear or isolated fragments (e.g. CO2, N2).
+    (e.g., the plane of a benzene ring).
+    Falls back to an arbitrary perpendicular for linear or isolated fragments (e.g., CO2, N2).
     """
     # Unit vector from atom1 to atom2
     axis = positions[atom2] - positions[atom1]
@@ -114,19 +80,24 @@ def _offset_direction(
     return perp / np.linalg.norm(perp)
 
 
-def get_pyvista_atom_info(mol: stk.Molecule) -> tuple[np.ndarray, np.ndarray]:
+def get_pyvista_atom_info(
+    mol: stk.Molecule, color_mode: str = "light"
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Get points and colors for a PyVista PolyData object.
 
     Returns:
         A tuple of arrays for the atom positions (points) and colors.
     """
-    points, _, colors, _ = _extract_mol_info(mol)
+    points, _, colors, _ = _extract_mol_info(mol, color_mode)
     return points, colors
 
 
 def get_pyvista_bond_info(
-    mol: stk.Molecule, sphere_radius: float, tube_radius: float
+    mol: stk.Molecule,
+    sphere_radius: float,
+    tube_radius: float,
+    color_mode: str = "light",
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, and colors for bonds split at their midpoints.
@@ -138,7 +109,9 @@ def get_pyvista_bond_info(
         lines:  (2 * n_lines, 3) rows of [2, i, j] for each half-line
         colors: (4 * n_lines, 3) uint8 RGB per point
     """
-    positions, bonds, atom_colors, n_lines = _extract_mol_info(mol)
+    positions, bonds, atom_colors, n_lines = _extract_mol_info(
+        mol, color_mode
+    )
     bond_atom1 = bonds[:, 0]
     bond_atom2 = bonds[:, 1]
     n_bonds = len(bonds)

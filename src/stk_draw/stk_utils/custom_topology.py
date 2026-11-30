@@ -8,7 +8,7 @@ class CustomTopology:
 
     def __init__(  # noqa: PLR0913
         self,
-        topology_type: str,
+        base_class: type,
         building_blocks: (
             abc.Iterable[stk.BuildingBlock]
             | dict[stk.BuildingBlock, abc.Sequence[int]]
@@ -22,14 +22,14 @@ class CustomTopology:
         optimizer: stk.Optimizer = stk.NullOptimizer(),  # noqa: B008
         scale_multiplier: float = 1.0,
     ) -> None:
-        """Initialize."""
+        """Initialize.
 
-        type_dict = {
-            "cage": stk.cage.Cage,
-            "complex": stk.metal_complex.MetalComplex,
-        }
+        Args:
+            base_class: The stk topology graph class to subclass with the
+                given prototypes (e.g., ``stk.cage.Cage``).
+        """
 
-        class InternalTopology(type_dict[topology_type]):
+        class InternalTopology(base_class):
             _vertex_prototypes = vertex_prototypes  # type: ignore[assignment]
             _edge_prototypes = edge_prototypes  # type: ignore[assignment]
 
