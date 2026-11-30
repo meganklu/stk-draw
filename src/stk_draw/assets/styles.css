@@ -27,31 +27,36 @@
     justify-content: center;
 }
 
-/* graph drop zone: dcc.Upload over the graph card's section.
-   lets the mouse through to the view, and only catches drags while
+/* graph and building block drop zones: dcc.Upload over the view card's
+   section. lets the mouse through to the view, and only catches drags while
    a file is dragged into the window (the dragging-files class
    is set by assets/drop.js) */
-.graph-drop-section {
+.graph-drop-section,
+.bb-drop-section {
     position: relative;
 }
 
-.graph-drop-section > div:has(> .graph-drop-zone) {
+.graph-drop-section > div:has(> .graph-drop-zone),
+.bb-drop-section > div:has(> .bb-drop-zone) {
     position: absolute;
     inset: 0;
     z-index: 20;
     pointer-events: none;
 }
 
-.dragging-files .graph-drop-section > div:has(> .graph-drop-zone) {
+.dragging-files .graph-drop-section > div:has(> .graph-drop-zone),
+.dragging-files .bb-drop-section > div:has(> .bb-drop-zone:not(.bb-drop-disabled)) {
     pointer-events: auto;
 }
 
-.graph-drop-zone {
+.graph-drop-zone,
+.bb-drop-zone {
     height: 100%;
 }
 
-/* shown while a file is dragged over the graph */
-.graph-drop-active::after {
+/* shown while a file is dragged over the view */
+.graph-drop-active::after,
+.bb-drop-active::after {
     position: absolute;
     inset: 0;
     z-index: 20;
@@ -71,6 +76,10 @@
     font-size: var(--mantine-font-size-lg);
     pointer-events: none;
     content: "Drag and drop to open topology graph from file (.json)";
+}
+
+.bb-drop-active::after {
+    content: "Drag and drop to open building block from file (.mol, .sdf)";
 }
 
 /* cards show whether they have contents with their border */

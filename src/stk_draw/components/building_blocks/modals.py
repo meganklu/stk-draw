@@ -1,7 +1,8 @@
-from dash import html
+from dash import dcc, html
 import dash_mantine_components as dmc
 import dash_bio as dashbio
 
+from stk_utils.building_blocks import SOURCE_EDITOR, SOURCE_FILE
 from components.common.tooltip import with_tooltip
 from components.building_blocks.functional_groups import fg_edit_panel
 from components.building_blocks.view import bb_view
@@ -125,16 +126,8 @@ bb_view_panel = html.Div(
 )
 
 
-bb_edit_panel = html.Div(
-    children=[
-        dmc.TextInput(
-            id="bb-name-input",
-            label="Name",
-            placeholder="bb",
-            value="",
-            debounce=True,  # save on enter or blur
-            mb="xs",
-        ),
+bb_editor = html.Div(
+    [
         dmc.TextInput(
             id="bb-smiles-input",
             label="SMILES",
@@ -149,7 +142,77 @@ bb_edit_panel = html.Div(
             height="55vh",
             smiles="",
             eventSmiles="",
+        )
+    ],
+    id="bb-editor",
+)
+
+
+def bb_upload(index, children, **kwargs):
+    """``dcc.Upload`` that opens the selected building block's molecule
+    from a .mol or .sdf file.
+
+    All instances share one callback via the pattern-matching id
+    ``{"type": "bb-upload", "index": index}``, so ``index`` must be
+    unique per instance. ``kwargs`` go to ``dcc.Upload`` (e.g.,
+    ``disable_click=True`` for a drag-and-drop area).
+    """
+    return dcc.Upload(
+        id={"type": "bb-upload", "index": index},
+        children=children,
+        accept=".mol,.sdf",
+        **kwargs,
+    )
+
+
+# Shown instead of the editor when the source is a file, above the view
+bb_file_panel = html.Div(
+    bb_upload(
+        "bb-button",
+        dmc.Button("Open from file (.mol, .sdf)", id="bb-open-button", n_clicks=0),
+    ),
+    id="bb-file-panel",
+    style={"display": "none"},
+    className="menu-row",
+)
+
+
+bb_edit_panel = html.Div(
+    children=[
+        dmc.Grid(
+            [
+                dmc.GridCol(
+                    dmc.TextInput(
+                        id="bb-name-input",
+                        label="Name",
+                        placeholder="bb",
+                        value="",
+                        debounce=True,  # save on enter or blur
+                    ),
+                    span={"base": 12, "sm": 7}
+                ),
+                dmc.GridCol(
+                    dmc.Select(
+                        id="bb-source-select",
+                        label="Source",
+                        className="menu-select",
+                        data=[
+                            {"value": SOURCE_EDITOR, "label": "Editor"},
+                            {"value": SOURCE_FILE, "label": "File"},
+                        ],
+                        value=SOURCE_EDITOR,
+                        clearable=False,
+                        allowDeselect=False,
+                    ),
+                    span={"base": 12, "sm": 5}
+                ),
+            ],
+            align="center",
+            justify="center",
+            mb="xs",
         ),
+        bb_editor,
+        bb_file_panel,
     ],
 )
 
@@ -184,7 +247,8 @@ bb_tabs = dmc.Tabs(
 )
 
 
-# Shared by the view and edit functional groups tabs (hidden on the edit building block tab)
+# Shared by the view and edit functional groups tabs, and the edit building
+# block tab when the source is a file (hidden when the source is the editor)
 bb_view_card = dmc.Card(
     dmc.CardSection(
         children=[
@@ -203,7 +267,21 @@ bb_view_card = dmc.Card(
                 boxWrapperProps={"w": "100%", "h": "100%"},
                 children=bb_view,
             ),
+            # Drop a .mol or .sdf file on the view to open it (overlay not
+            # wrapped around the view to prevent rendering issues). Only
+            # enabled on the edit building block tab when the source is a file
+            bb_upload(
+                "bb-drop",
+                None,
+                disable_click=True,
+                disabled=True,
+                # bb-drop-disabled lets drags through while disabled
+                className="bb-drop-zone bb-drop-disabled",
+                # Added to className while a file is dragged over it
+                className_active="bb-drop-active",
+            ),
         ],
+        className="bb-drop-section",
         p="md",
         style={"flex": 1, "minHeight": 0},
     ),
@@ -211,6 +289,37 @@ bb_view_card = dmc.Card(
     withBorder=True,
     padding=0,
     h="60vh",
+)
+
+
+bb_source_confirm_modal = dmc.ManagedModal(
+    [
+        dmc.Text(
+            "Changing the building block source from file to editor rebuilds the building block from SMILES, so its geometry from the file could be lost.",
+            mb="md",
+        ),
+        dmc.Group(
+            [
+                dmc.Button(
+                    "Cancel",
+                    id="bb-source-confirm-cancel-button",
+                    variant="default",
+                    n_clicks=0,
+                ),
+                dmc.Button(
+                    "Switch to editor",
+                    id="bb-source-confirm-button",
+                    color="red",
+                    n_clicks=0,
+                ),
+            ],
+            className="modal-footer",
+            justify="flex-end",
+        ),
+    ],
+    id="bb-source-confirm-modal",
+    title="Switch building block source",
+    centered=True,
 )
 
 

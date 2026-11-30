@@ -1,6 +1,8 @@
 import stk
 import atomlite
 from rdkit import Chem
+# Clean up in stk.BuildingBlock.init_from_file
+from stk._internal.utilities.utilities import remake
 
 
 def mol_to_dict(mol: stk.Molecule) -> dict:
@@ -71,6 +73,28 @@ def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
     return stk.BuildingBlock(
         smiles=smiles,
     )
+
+
+def mol_from_file(contents: bytes) -> stk.BuildingBlock:
+    """
+    Get an stk BuildingBlock from the contents of a .mol or .sdf file,
+    keeping its geometry. Only the first molecule of an .sdf file is read.
+
+    Raises:
+        ValueError: If the file has no molecule.
+    """
+    rdkit_molecule = Chem.MolFromMolBlock(
+        contents.decode(), sanitize=False, removeHs=False
+    )
+    if rdkit_molecule is None or rdkit_molecule.GetNumAtoms() == 0:
+        raise ValueError("No molecule found in file")
+
+    # From BuildingBlock.init_from_file
+    # This remake needs to be here because molecules loaded
+    # with rdkit often have issues, because rdkit tries to do
+    # bits of structural analysis like stereocenters. Remake
+    # gets rid of all this problematic metadata.
+    return stk.BuildingBlock.init_from_rdkit_mol(remake(rdkit_molecule))
 
 
 def smiles_from_dict(data: dict) -> str:

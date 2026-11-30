@@ -14,7 +14,7 @@ from dash import (
     Patch,
 )
 from dash.exceptions import PreventUpdate
-from stk_utils.building_blocks import unique_bb_name
+from stk_utils.building_blocks import unique_bb_name, SOURCE_FILE
 from components.common.notification import notify
 
 
@@ -43,23 +43,24 @@ def mol_save_as_bb(n_clicks, mol_data, graph_data, bb_data):
     bb_data = bb_data or []
     names = {bb["name"] for bb in bb_data}
 
-    # Prefer the graph's name; fall back to a unique bb name if it is
-    # missing or already used by another building block
+    # Prefer the graph's name
+    # Add number to make unique bb name if it is
+    # already used by another building block
     graph_name = ((graph_data or {}).get("name") or "").strip()
-    name = graph_name if graph_name and graph_name not in names else unique_bb_name(bb_data)
+    name = graph_name if graph_name and graph_name not in names else unique_bb_name(bb_data, base=graph_name)
 
     new_bb = {
         "name": name,
         "mol": {
             "atomlite": mol_data["atomlite"],
-            # A constructed molecule has no functional groups; they can be
-            # added in the building block editor
             "functional_groups": mol_data.get("functional_groups"),
             "placer_ids": mol_data.get("placer_ids"),
         },
         # Inactive so the new building block does not change the current
         # molecule (unassigned construction uses every active building block)
         "active": False,
+        # Keeps the constructed geometry (not rebuilt from SMILES)
+        "source": SOURCE_FILE,
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)

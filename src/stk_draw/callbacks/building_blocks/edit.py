@@ -24,7 +24,7 @@ from stk_utils.stk_dict import (
     smiles_from_dict,
     canonical_smiles,
 )
-from stk_utils.building_blocks import unique_bb_name
+from stk_utils.building_blocks import unique_bb_name, bb_source, SOURCE_EDITOR, SOURCE_FILE
 from components.common.notification import notify
 
 
@@ -43,6 +43,7 @@ def add_new_bb(n_clicks, bb_data):
         "name": name,
         "mol":  "",
         "active": False,
+        "source": SOURCE_EDITOR,
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
@@ -181,6 +182,10 @@ def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_d
         raise PreventUpdate
     i = int(selected_bb)
     bb = bb_data[i]
+    if bb_source(bb) == SOURCE_FILE:
+        # The SMILES input and editor are hidden
+        # Saving SMILES would rebuild the molecule and lose its geometry
+        raise PreventUpdate
     try:
         unchanged = canonical_smiles(smiles) == canonical_smiles(smiles_from_dict(bb["mol"]))
         if not unchanged:
@@ -293,3 +298,133 @@ def enable_bb_mol_buttons(card_color, smiles):
 )
 def enable_edit_bb_tooltips(*disabled):
     return [not d for d in disabled]
+
+
+@callback(
+    Output("bb-source-select", "value", allow_duplicate=True),
+    Input("bb-selected", "data"),
+    Input("bbs", "data"),
+    prevent_initial_call=True,
+)
+def set_bb_source_select(selected_bb, bb_data):
+    if not selected_bb:
+        raise PreventUpdate
+    return bb_source(bb_data[int(selected_bb)])
+
+
+@callback(
+    Output("bbs", "data", allow_duplicate=True),
+    Output("bb-source-select", "value", allow_duplicate=True),
+    Output("bb-modal-stack", "open", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("bb-source-select", "value"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
+    prevent_initial_call=True,
+)
+def change_bb_source(source, selected_bb, bb_data):
+    if not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    bb = bb_data[i]
+    if source == bb_source(bb):
+        # Set from the building block, not changed by the user
+        raise PreventUpdate
+    if bb_source(bb) == SOURCE_FILE and source == SOURCE_EDITOR and bb["mol"]:
+        # Editing rebuilds the molecule from SMILES, so confirm first and
+        # keep the select on file until confirmed
+        return no_update, SOURCE_FILE, "bb-source-confirm-modal", no_update
+    bb_patch = Patch()
+    bb_patch[i]["source"] = source
+    return (
+        bb_patch,
+        no_update,
+        no_update,
+        notify(f"Set building block {bb['name']} source to {source}", "success"),
+    )
+
+
+@callback(
+    Output("bbs", "data", allow_duplicate=True),
+    Output("bb-modal-stack", "close", allow_duplicate=True),
+    Output("bb-smiles-input", "value", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
+    Input("bb-source-confirm-button", "n_clicks"),
+    State("bb-selected", "data"),
+    State("bbs", "data"),
+    prevent_initial_call=True,
+)
+def confirm_bb_source_editor(n_clicks, selected_bb, bb_data):
+    if not n_clicks or not selected_bb:
+        raise PreventUpdate
+    i = int(selected_bb)
+    bb_patch = Patch()
+    bb_patch[i]["source"] = SOURCE_EDITOR
+    return (
+        bb_patch,
+        "bb-source-confirm-modal",
+        # The SMILES input is only set on selection, so it may be from
+        # before the molecule was opened from a file
+        smiles_from_dict(bb_data[i]["mol"]),
+        notify(f"Set building block {bb_data[i]['name']} source to {SOURCE_EDITOR}", "success"),
+    )
+
+
+@callback(
+    Output("bb-modal-stack", "close", allow_duplicate=True),
+    Input("bb-source-confirm-cancel-button", "n_clicks"),
+    prevent_initial_call=True,
+)
+def cancel_bb_source_editor(n_clicks):
+    return "bb-source-confirm-modal"
+
+
+@callback(
+    Output("bb-editor", "style"),
+    Output("bb-file-panel", "style"),
+    Output("bb-view-card", "style"),
+    Output({"type": "bb-upload", "index": "bb-drop"}, "disabled"),
+    Output({"type": "bb-upload", "index": "bb-drop"}, "className"),
+    Input("bb-tabs", "value"),
+    Input("bb-source-select", "value"),
+    Input("bb-selected", "data"),
+    Input("bbs", "data"),
+)
+def show_bb_source(tab, source, selected_bb, bb_data):
+    """The edit building block tab shows the SMILES input and editor when the
+    source is the editor, and the open from file button, view and drop zone
+    when it is a file. The other tabs always show the view."""
+    hidden = {"display": "none"}
+    from_file = source == SOURCE_FILE
+    editing_file = tab == "edit-bb" and from_file
+    if not editing_file:
+        drop_class = "bb-drop-zone bb-drop-disabled"
+    elif selected_bb and not bb_data[int(selected_bb)]["mol"]:
+        # Empty molecule
+        # Show the drop overlay
+        drop_class = "bb-drop-zone bb-drop-active"
+    else:
+        drop_class = "bb-drop-zone"
+    return (
+        hidden if from_file else {},
+        {"marginBottom": "var(--mantine-spacing-xs)"} if from_file else hidden,
+        hidden if tab == "edit-bb" and not from_file else {},
+        not editing_file,
+        drop_class,
+    )
+
+
+# The editor is collapsed if it was created while hidden, so resize it when
+# it is shown
+clientside_callback(
+    """
+    function (source) {
+        if (source === "editor") {
+            requestAnimationFrame(() => window.stk_draw.resizeJsme("bb-jsme-editor"));
+        }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Input("bb-source-select", "value"),
+    prevent_initial_call=True,
+)

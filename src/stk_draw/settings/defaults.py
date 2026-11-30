@@ -54,7 +54,7 @@ _short_ligand = stk.BuildingBlock(
 
 # Building blocks of DEFAULT_GRAPH (assigned on its vertices above)
 DEFAULT_BBS = [
-    {"name": "bb1", "mol": mol_to_dict(_pd), "active": True},
-    {"name": "bb2", "mol": mol_to_dict(_long_ligand), "active": True},
-    {"name": "bb3", "mol": mol_to_dict(_short_ligand), "active": True},
+    {"name": "bb1", "mol": mol_to_dict(_pd), "active": True, "source": "editor"},
+    {"name": "bb2", "mol": mol_to_dict(_long_ligand), "active": True, "source": "editor"},
+    {"name": "bb3", "mol": mol_to_dict(_short_ligand), "active": True, "source": "editor"},
 ]

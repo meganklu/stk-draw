@@ -3,7 +3,11 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.tooltip import with_tooltip
-from components.building_blocks.modals import bb_set_active_modal, bb_modal
+from components.building_blocks.modals import (
+    bb_set_active_modal,
+    bb_modal,
+    bb_source_confirm_modal,
+)
 from components.building_blocks.functional_groups import (
     fg_edit_modal,
     fg_factory_modal,
@@ -76,6 +80,7 @@ bb_assign_dropdown = dmc.Menu(
 bb_modal_stack = dmc.ModalStack(
     [
         bb_modal,
+        bb_source_confirm_modal,
         fg_factory_modal,
         fg_single_atom_modal,
         fg_edit_modal,

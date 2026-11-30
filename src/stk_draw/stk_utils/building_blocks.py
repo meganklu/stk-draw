@@ -3,10 +3,13 @@ Building blocks store data.
 
 The building-blocks store is a list of records shared by every topology graph:
 
-    {"name": str, "mol": mol dict, "active": bool}
+    {"name": str, "mol": mol dict, "active": bool, "source": str}
 
-Names are unique. Building blocks are assigned to vertices on the graph
-itself: each graph vertex has ``"building_block"``, the name of its building
+Names are unique. ``source`` is where the molecule comes from: "editor"
+(SMILES or the JSME editor, which rebuild its geometry) or "file" (a
+molecule file or a constructed molecule, whose geometry is kept).
+Building blocks are assigned to vertices on the graph itself.
+Each graph vertex has ``"building_block"``, the name of its building
 block (None if unassigned).
 
 If no vertex is assigned, stk assigns the active building blocks to vertices by
@@ -77,6 +80,15 @@ def bb_index_from_name(bb_data, name):
         (str(i) for i, bb in enumerate(bb_data) if bb["name"] == name),
         "",
     )
+
+
+SOURCE_EDITOR = "editor"
+SOURCE_FILE = "file"
+
+
+def bb_source(bb: dict) -> str:
+    """Where the building block's molecule comes from ("editor" or "file")."""
+    return bb.get("source") or SOURCE_EDITOR
 
 
 def unique_bb_name(bb_data: list[dict], base: str = "bb") -> str:

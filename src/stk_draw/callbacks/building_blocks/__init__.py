@@ -5,6 +5,7 @@ from . import (  # noqa: F401
     edit,
     edit_fg,
     fg_factory,
+    file,
     functional_groups,
     hover,
     modal,
