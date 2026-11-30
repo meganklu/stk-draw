@@ -6,7 +6,7 @@ from settings.defaults import DEFAULT_BBS
 bb_stores = html.Div(
     id="bb-stores",
     children=[
-        dcc.Store(id="bbs", data=DEFAULT_BBS),
+        dcc.Store(id="bbs", data=DEFAULT_BBS, storage_type="local"),
         dcc.Store(id="bb-selected", data=""),
         dcc.Store(id="bb-random-seed", data=0),
         dcc.Store(id="bb-rendered-atomlite", data=None),
