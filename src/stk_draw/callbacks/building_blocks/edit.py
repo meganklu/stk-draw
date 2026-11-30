@@ -271,12 +271,14 @@ def enable_edit_bb_buttons(selected):
     Output("fg-edit-tab", "disabled"),
     Output("bb-new-conformer-button", "disabled"),
     Input("bb-view-card", "data-status"),
+    Input("bb-smiles-input", "value"),
 )
-def enable_bb_mol_buttons(card_color):
+def enable_bb_mol_buttons(card_color, smiles):
     # Only enabled when the building block has atoms
-    if card_color == "primary":
-        return False, False
-    return True, True
+    # (determined using card color or SMILES input;
+    # SMILES input may not be saved yet)
+    has_atoms = card_color == "primary"
+    return not (has_atoms or smiles), not has_atoms
 
 
 @callback(
