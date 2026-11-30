@@ -51,8 +51,7 @@ def bb_set_active_switches(bbs, images, direct_assigned=False):
         # stk only uses the active building blocks when no vertex is assigned
         children.append(
             dmc.Alert(
-                "Vertices have direct building block assignments. Remove these to use indirect assignments.",
-                title="Warning",
+                "Remove direct building block vertex assignments to use indirect assignments",
                 color="yellow",
                 variant="light",
             )
