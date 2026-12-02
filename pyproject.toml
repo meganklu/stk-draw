@@ -21,7 +21,6 @@ dependencies = [
     "stk-lite>=2026.10.13.2",
     "stko-lite",
     "gfnff",
-    "dash-bio>=1.0.2",
     "dash-mantine-components>=3.0.0",
     "dash-iconify>=0.1.2",
     "markdown2dash>=0.1.2",
