@@ -3,6 +3,7 @@ from . import (  # noqa: F401
     appearance,
     construction,
     export,
+    file,
     hover,
     optimization,
     render,

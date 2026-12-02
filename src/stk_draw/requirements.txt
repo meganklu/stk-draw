@@ -7,12 +7,7 @@ anyio==4.15.1
 atomlite==4.5.0
     # via stk-lite
 attrs==26.1.0
-    # via
-    #   cyclopts
-    #   jsonschema
-    #   referencing
-biopython==1.88
-    # via dash-bio
+    # via cyclopts
 blinker==1.9.0
     # via flask
 certifi==2026.7.22
@@ -24,12 +19,6 @@ charset-normalizer==3.5.2
     # via requests
 click==8.5.0
     # via flask
-cloudpickle==3.1.2
-    # via joblib
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via tqdm
-colour==0.1.5
-    # via dash-bio
 comm==0.2.3
     # via dash
 contourpy==1.4.0
@@ -38,16 +27,13 @@ cycler==0.12.1
     # via matplotlib
 cyclopts==5.2.0
     # via pyvista
-dash==4.5.0
+dash==4.5.2
     # via
-    #   dash-bio
     #   dash-mantine-components
     #   dash-vtk
     #   markdown2dash
     #   plotly-cloud
     #   stk-draw
-dash-bio==1.0.2
-    # via stk-draw
 dash-iconify==0.1.2
     # via
     #   markdown2dash
@@ -72,12 +58,12 @@ flask==3.1.3
     # via dash
 fonttools==4.67.0
     # via matplotlib
-geoparse==2.0.4
-    # via dash-bio
 gfnff==0.3.1
     # via stk-draw
 gunicorn==21.2.0
-    # via markdown2dash
+    # via
+    #   markdown2dash
+    #   stk-draw
 h11==0.16.0
     # via httpcore
 httpcore==1.0.9
@@ -97,14 +83,8 @@ janus==2.0.0
     # via dash
 jinja2==3.1.6
     # via flask
-joblib==1.6.0
-    # via scikit-learn
 jsonpath==0.82.2
     # via markdown2dash
-jsonschema==4.26.0
-    # via dash-bio
-jsonschema-specifications==2025.9.1
-    # via jsonschema
 kiwisolver==1.5.1
     # via matplotlib
 markdown-it-py==4.2.0
@@ -132,28 +112,21 @@ mistune==3.4.0
 multiprocess==0.70.19
     # via pathos
 narwhals==2.27.1
-    # via
-    #   plotly
-    #   scikit-learn
+    # via plotly
 nest-asyncio==1.6.0
     # via dash
 networkx==3.7
     # via mchammer
 numpy==2.5.4
     # via
-    #   biopython
     #   contourpy
-    #   geoparse
     #   gfnff
     #   matplotlib
     #   mchammer
-    #   pandas
-    #   periodictable
     #   pyvista
     #   pyvista-validation
     #   rdkit
     #   rmsd
-    #   scikit-learn
     #   scipy
     #   stk-draw
 packaging==26.3
@@ -162,16 +135,8 @@ packaging==26.3
     #   matplotlib
     #   plotly
     #   pooch
-pandas==3.1.0
-    # via
-    #   dash-bio
-    #   geoparse
-parmed==4.3.1
-    # via dash-bio
 pathos==0.3.5
     # via stk-lite
-periodictable==2.1.0
-    # via dash-bio
 pillow==12.3.0
     # via
     #   matplotlib
@@ -206,13 +171,9 @@ pyobjc-core==12.2.2 ; sys_platform == 'darwin'
 pyobjc-framework-cocoa==12.2.2 ; sys_platform == 'darwin'
     # via pyvista
 pyparsing==3.3.3
-    # via
-    #   matplotlib
-    #   periodictable
+    # via matplotlib
 python-dateutil==2.9.0.post0
-    # via
-    #   matplotlib
-    #   pandas
+    # via matplotlib
 pyvista==0.49.1
     # via stk-draw
 pyvista-validation==0.2.2
@@ -221,15 +182,9 @@ rdkit==2026.9.2
     # via
     #   atomlite
     #   stk-draw
-referencing==0.37.0
-    # via
-    #   jsonschema
-    #   jsonschema-specifications
 requests==2.34.2
     # via
     #   dash
-    #   dash-bio
-    #   geoparse
     #   pooch
 retrying==1.4.2
     # via dash
@@ -242,18 +197,10 @@ rich-rst==2.2.0
     # via cyclopts
 rmsd==1.7.0
     # via stko-lite
-rpds-py==2026.9.1
-    # via
-    #   jsonschema
-    #   referencing
-scikit-learn==1.9.1
-    # via dash-bio
 scipy==1.18.1
     # via
-    #   dash-bio
     #   mchammer
     #   rmsd
-    #   scikit-learn
     #   stk-lite
 scooby==0.12.0
     # via pyvista
@@ -269,14 +216,10 @@ stk-lite==2026.10.13.2
     #   stko-lite
 stko-lite==2026.10.14.0
     # via stk-draw
-threadpoolctl==3.7.0
-    # via scikit-learn
 tomli==2.5.0
     # via plotly-cloud
 tomli-w==1.2.0
     # via plotly-cloud
-tqdm==4.70.1
-    # via geoparse
 typing-extensions==4.16.0
     # via
     #   anyio
@@ -287,8 +230,6 @@ typing-extensions==4.16.0
     #   typing-inspection
 typing-inspection==0.4.4
     # via pydantic
-tzdata==2026.6 ; sys_platform == 'emscripten' or sys_platform == 'win32'
-    # via pandas
 urllib3==2.8.0
     # via requests
 vtk==9.7.1

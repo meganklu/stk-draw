@@ -23,9 +23,5 @@ def open_bbs_modal(n_clicks):
     return "bb-modal", "view"
 
 
-@callback(
-    Output("bb-view-card", "style"),
-    Input("bb-tabs", "value"),
-)
-def show_bb_view(tab):
-    return {"display": "none"} if tab == "edit-bb" else {}
+# The view card is shown or hidden with the building block source
+# (see edit.show_bb_source)

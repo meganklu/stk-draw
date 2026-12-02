@@ -79,6 +79,13 @@ mol_file_dropdown = dmc.Menu(
         dropdown_target("File", "mol-file-dropdown-button"),
         dmc.MenuDropdown(
             [
+                dmc.MenuItem(
+                    "Save as building block",
+                    id="mol-save-as-bb-button",
+                    n_clicks=0,
+                    disabled=True,
+                ),
+                dmc.MenuDivider(),
                 dmc.MenuLabel("Export"),
                 *(
                     dmc.MenuItem(

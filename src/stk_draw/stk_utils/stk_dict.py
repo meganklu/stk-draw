@@ -1,6 +1,9 @@
 import stk
 import atomlite
 from rdkit import Chem
+from rdkit.Chem import AllChem
+# Clean up in stk.BuildingBlock.init_from_file
+from stk._internal.utilities.utilities import remake
 
 
 def mol_to_dict(mol: stk.Molecule) -> dict:
@@ -73,6 +76,28 @@ def smiles_to_mol(smiles: str) -> stk.BuildingBlock:
     )
 
 
+def mol_from_file(contents: bytes) -> stk.BuildingBlock:
+    """
+    Get an stk BuildingBlock from the contents of a .mol or .sdf file,
+    keeping its geometry. Only the first molecule of an .sdf file is read.
+
+    Raises:
+        ValueError: If the file has no molecule.
+    """
+    rdkit_molecule = Chem.MolFromMolBlock(
+        contents.decode(), sanitize=False, removeHs=False
+    )
+    if rdkit_molecule is None or rdkit_molecule.GetNumAtoms() == 0:
+        raise ValueError("No molecule found in file")
+
+    # From BuildingBlock.init_from_file
+    # This remake needs to be here because molecules loaded
+    # with rdkit often have issues, because rdkit tries to do
+    # bits of structural analysis like stereocenters. Remake
+    # gets rid of all this problematic metadata.
+    return stk.BuildingBlock.init_from_rdkit_mol(remake(rdkit_molecule))
+
+
 def smiles_from_dict(data: dict) -> str:
     """
     Get SMILES from a dictionary.
@@ -88,6 +113,18 @@ def canonical_smiles(smiles: str) -> str:
     Get a canonical form of a SMILES string for comparing molecules.
     """
     return Chem.MolToSmiles(Chem.MolFromSmiles(smiles)) if smiles else ""
+
+
+def smiles_to_molblock(smiles: str) -> str:
+    """
+    Get a molfile with 2D coordinates from SMILES.
+    Used by the molecule editor.
+    """
+    rdkit_molecule = Chem.MolFromSmiles(smiles)
+    if rdkit_molecule is None:
+        raise ValueError(f"Invalid SMILES {smiles}")
+    AllChem.Compute2DCoords(rdkit_molecule)
+    return Chem.MolToMolBlock(rdkit_molecule)
 
 
 def rdkit_mol_from_dict(data: dict) -> Chem.Mol | None:
