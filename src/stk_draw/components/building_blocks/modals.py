@@ -1,9 +1,9 @@
 from dash import dcc, html
 import dash_mantine_components as dmc
-import dash_bio as dashbio
 
 from stk_utils.building_blocks import SOURCE_EDITOR, SOURCE_FILE
 from components.common.tooltip import with_tooltip
+from components.common.molecule_editor import molecule_editor
 from components.building_blocks.functional_groups import fg_edit_panel
 from components.building_blocks.view import bb_view
 
@@ -136,13 +136,7 @@ bb_editor = html.Div(
             debounce=True,  # save on enter or blur
             mb="xs",
         ),
-        dashbio.Jsme(
-            id="bb-jsme-editor",
-            width="100%",
-            height="55vh",
-            smiles="",
-            eventSmiles="",
-        )
+        molecule_editor("bb-molecule-editor", style={"height": "55vh"}),
     ],
     id="bb-editor",
 )

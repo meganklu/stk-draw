@@ -6,7 +6,7 @@ The building-blocks store is a list of records shared by every topology graph:
     {"name": str, "mol": mol dict, "active": bool, "source": str}
 
 Names are unique. ``source`` is where the molecule comes from: "editor"
-(SMILES or the JSME editor, which rebuild its geometry) or "file" (a
+(SMILES or the molecule editor, which rebuild its geometry) or "file" (a
 molecule file or a constructed molecule, whose geometry is kept).
 Building blocks are assigned to vertices on the graph itself.
 Each graph vertex has ``"building_block"``, the name of its building

@@ -21,6 +21,7 @@ from dash.exceptions import PreventUpdate
 from stk_utils.stk_dict import (
     mol_to_dict,
     smiles_to_mol,
+    smiles_to_molblock,
     smiles_from_dict,
     canonical_smiles,
 )
@@ -162,7 +163,7 @@ def save_bb_name(name, selected_bb, bb_data, graph_data, graphs):
 @callback(
     Output("bbs", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    # Typed SMILES save on enter or blur. JSME edits only update the input's
+    # Typed SMILES save on enter or blur. Editor edits only update the input's
     # value, so they save when leaving the edit tab or closing the modal.
     Input("bb-smiles-input", "n_submit"),
     Input("bb-smiles-input", "n_blur"),
@@ -234,28 +235,53 @@ def set_bb_smiles_input(selected_bb, bb_data):
 
 @callback(
     Output("bb-smiles-input", "value", allow_duplicate=True),
-    Output("bb-jsme-editor", "smiles"),
-    Output("bb-jsme-editor", "eventSmiles"),
+    Output("bb-molecule-editor-load", "data"),
     Input("bb-smiles-input", "value"),
-    Input("bb-jsme-editor", "eventSmiles"),
+    Input("bb-molecule-editor-smiles", "data"),
     prevent_initial_call=True,
 )
 def sync_smiles(input, editor):
-    smiles = editor if ctx.triggered_id == "bb-jsme-editor" else input
-    return smiles, smiles, smiles
+    """Show typed SMILES in the editor, and editor drawings in the SMILES
+    input."""
+    if ctx.triggered_id == "bb-molecule-editor-smiles":
+        try:
+            unchanged = canonical_smiles(editor) == canonical_smiles(input)
+        except Exception:
+            unchanged = False  # invalid SMILES are reported when saved
+        if unchanged:
+            raise PreventUpdate  # keep the SMILES as typed
+        return editor, no_update
+    if not input:
+        return no_update, ""
+    try:
+        return no_update, smiles_to_molblock(input)
+    except Exception:
+        raise PreventUpdate  # invalid SMILES are reported when saved
 
 
 clientside_callback(
-    ClientsideFunction(namespace="jsme", function_name="resize_bb_editor"),
-    Input("bb-tabs", "value"),
+    ClientsideFunction(namespace="molecule_editor", function_name="load"),
+    Input("bb-molecule-editor-load", "data"),
+    State("bb-molecule-editor", "id"),
     prevent_initial_call=True,
 )
 
 
+# Kekule lays out the editor from its size
+# Create or resize it when it is shown
 clientside_callback(
-    ClientsideFunction(namespace="jsme", function_name="clear_bb_editor"),
-    Input("bb-jsme-editor", "smiles"),
-    prevent_initial_call=True,
+    ClientsideFunction(namespace="molecule_editor", function_name="show"),
+    Input("bb-tabs", "value"),
+    Input("bb-editor", "style"),
+    Input("bb-modal-stack", "state"),
+    State("bb-molecule-editor", "id"),
+)
+
+
+clientside_callback(
+    ClientsideFunction(namespace="molecule_editor", function_name="recolor"),
+    Input("color-mode-toggle", "computedColorScheme"),
+    State("bb-molecule-editor", "id"),
 )
 
 
@@ -412,19 +438,3 @@ def show_bb_source(tab, source, selected_bb, bb_data):
         not editing_file,
         drop_class,
     )
-
-
-# The editor is collapsed if it was created while hidden, so resize it when
-# it is shown
-clientside_callback(
-    """
-    function (source) {
-        if (source === "editor") {
-            requestAnimationFrame(() => window.stk_draw.resizeJsme("bb-jsme-editor"));
-        }
-        return window.dash_clientside.no_update;
-    }
-    """,
-    Input("bb-source-select", "value"),
-    prevent_initial_call=True,
-)

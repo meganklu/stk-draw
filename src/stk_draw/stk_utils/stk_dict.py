@@ -1,6 +1,7 @@
 import stk
 import atomlite
 from rdkit import Chem
+from rdkit.Chem import AllChem
 # Clean up in stk.BuildingBlock.init_from_file
 from stk._internal.utilities.utilities import remake
 
@@ -112,6 +113,18 @@ def canonical_smiles(smiles: str) -> str:
     Get a canonical form of a SMILES string for comparing molecules.
     """
     return Chem.MolToSmiles(Chem.MolFromSmiles(smiles)) if smiles else ""
+
+
+def smiles_to_molblock(smiles: str) -> str:
+    """
+    Get a molfile with 2D coordinates from SMILES.
+    Used by the molecule editor.
+    """
+    rdkit_molecule = Chem.MolFromSmiles(smiles)
+    if rdkit_molecule is None:
+        raise ValueError(f"Invalid SMILES {smiles}")
+    AllChem.Compute2DCoords(rdkit_molecule)
+    return Chem.MolToMolBlock(rdkit_molecule)
 
 
 def rdkit_mol_from_dict(data: dict) -> Chem.Mol | None:
