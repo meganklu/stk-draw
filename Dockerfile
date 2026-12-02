@@ -14,11 +14,10 @@ ENV PYTHONUNBUFFERED=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH="/app/.venv/bin:$PATH"
 
-# Shared libraries needed by the VTK (PyVista) and RDKit wheels, and g++
-# to compile parmed (a dash-bio dependency with no Python 3.13 wheel)
+# Shared libraries needed by the VTK (PyVista) and RDKit wheels
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        g++ libgl1 libglib2.0-0 libx11-6 libxext6 libxrender1 \
+        libgl1 libglib2.0-0 libx11-6 libxext6 libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
