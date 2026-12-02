@@ -378,3 +378,103 @@
     font-size: inherit;
     color: var(--mantine-color-dimmed);
 }
+
+/* Kekule.js molecule editor (assets/molecule_editor.js): app font, theme
+   colors and dark mode on Kekule's .K-* classes. Atom and selection colors
+   are set in molecule_editor.js. */
+.molecule-editor {
+    overflow: hidden;
+}
+
+.molecule-editor .K-Widget,
+.molecule-editor button {
+    font-family: var(--mantine-font-family) !important;
+}
+
+.molecule-editor .K-Chem-Composer {
+    border: 0;
+    /* Fill the editor div exactly. Kekule's margin and inline-grid push it
+       past the div's bottom, clipping the bottom toolbar's border. */
+    display: grid !important;
+    margin: 0 !important;
+}
+
+.molecule-editor .K-Chem-Composer,
+.molecule-editor .K-Chem-Editor-Client,
+.molecule-editor .K-Panel {
+    background-color: var(--mantine-color-body) !important;
+    color: var(--mantine-color-text) !important;
+}
+
+/* Drawing area */
+.molecule-editor .K-Chem-Composer .K-Chem-Editor {
+    box-sizing: border-box;
+    outline: none !important;
+    /* Bordered like a dmc input */
+    border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--mantine-color-body) !important;
+}
+
+.molecule-editor .K-Chem-Editor .K-Chem-Editor-Client {
+    outline: none !important;
+}
+
+/* Toolbars: buttons like dmc.Button variant="default" in a dmc.ButtonGroup,
+   and the selected tool like variant="light" */
+.molecule-editor .K-Toolbar {
+    background: transparent !important;
+}
+
+.molecule-editor .K-Button {
+    background: var(--mantine-color-default) !important;
+    color: var(--mantine-color-default-color) !important;
+    border: 1px solid var(--mantine-color-default-border) !important;
+    border-radius: 0 !important;
+}
+
+.molecule-editor .K-Button:hover {
+    background: var(--mantine-color-default-hover) !important;
+}
+
+.molecule-editor .K-Button.K-State-Active,
+.molecule-editor .K-Button.K-State-Checked {
+    background: var(--mantine-primary-color-light) !important;
+    color: var(--mantine-primary-color-light-color) !important;
+}
+
+.molecule-editor .K-Button.K-State-Active:hover,
+.molecule-editor .K-Button.K-State-Checked:hover {
+    background: var(--mantine-primary-color-light-hover) !important;
+}
+
+.molecule-editor .K-Button.K-State-Disabled {
+    background: var(--mantine-color-disabled) !important;
+    color: var(--mantine-color-disabled-color) !important;
+}
+
+/* Round the outer corners of each group, as in a dmc.ButtonGroup */
+.molecule-editor .K-Layout-H > .K-Button.K-First-Child {
+    border-top-left-radius: var(--mantine-radius-default) !important;
+    border-bottom-left-radius: var(--mantine-radius-default) !important;
+}
+
+.molecule-editor .K-Layout-H > .K-Button.K-Last-Child {
+    border-top-right-radius: var(--mantine-radius-default) !important;
+    border-bottom-right-radius: var(--mantine-radius-default) !important;
+}
+
+.molecule-editor .K-Layout-V > .K-Button.K-First-Child {
+    border-top-left-radius: var(--mantine-radius-default) !important;
+    border-top-right-radius: var(--mantine-radius-default) !important;
+}
+
+.molecule-editor .K-Layout-V > .K-Button.K-Last-Child {
+    border-bottom-left-radius: var(--mantine-radius-default) !important;
+    border-bottom-right-radius: var(--mantine-radius-default) !important;
+}
+
+/* Kekule's icons are black images */
+[data-mantine-color-scheme="dark"] .molecule-editor .K-Button .K-Pri-Glyph-Content {
+    filter: invert(0.85);
+}
