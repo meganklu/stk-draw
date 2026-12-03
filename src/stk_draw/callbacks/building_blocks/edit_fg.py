@@ -118,7 +118,7 @@ def draw_edit_fg(values, highlighted, selected_bb, bb_data, color_mode):
                 add_atom_indices=True,
                 highlights=highlights,
             )
-    return ""
+    return None
 
 
 @callback(

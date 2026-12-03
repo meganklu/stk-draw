@@ -63,7 +63,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
                 add_atom_indices=True,
                 highlights={"atoms": [int(selected_atom)]} if selected_atom else None,
             )
-    return ""
+    return None
 
 
 @callback(

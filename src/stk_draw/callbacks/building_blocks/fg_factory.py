@@ -157,7 +157,7 @@ def draw_smarts(
                 add_atom_indices=True,
                 highlights=highlights,
             )
-    return ""
+    return None
 
 
 @callback(
