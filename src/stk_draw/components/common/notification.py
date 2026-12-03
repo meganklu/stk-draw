@@ -60,18 +60,32 @@ def update_notification(
     ]
 
 
-def loading(
-    message: str, color: str = "info"
-):  # TODO: use this when loading optimization
-    id = uuid4().hex
-    return [
-        {
-            "action": "show",
-            "id": id,
-            "message": message,
-            "color": COLORS[color],
-            "loading": True,
-            "autoClose": False,
-            "style": {"whiteSpace": "pre-line"},
-        }
-    ], id
+def loading(message: str, color: str = "info"):
+    """Show a notification with a spinner that stays open until it is
+    updated with `finish_loading`.
+
+    Returns the notifications to send and the notification itself, to pass
+    to `finish_loading` later."""
+    notification = {
+        "action": "show",
+        "id": uuid4().hex,
+        "message": message,
+        "color": COLORS[color],
+        "loading": True,
+        "autoClose": False,
+        "style": {"whiteSpace": "pre-line"},
+    }
+    return [notification], notification
+
+
+def finish_loading(
+    notification: dict, message: str, color: str = "success"
+):
+    """Replace a `loading` notification's spinner with the icon for `color`:
+    3 s for success, 6 s for anything else (warnings and errors)."""
+    return update_notification(
+        notification,
+        message,
+        color=color,
+        duration=3000 if color == "success" else 6000,
+    )
