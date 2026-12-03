@@ -8,6 +8,8 @@ from components.common.menus import (
     submenu_target,
 )
 from components.common.tooltip import with_tooltip
+from components.stk_molecule.modals import mol_optimize_modal
+from stko_utils.registry import OPTIMIZATION_METHODS
 
 
 # Molecule export formats: file extension -> menu label.
@@ -20,6 +22,32 @@ MOL_EXPORT_FORMATS = {
 }
 
 
+OPTIMIZE_STAGE_LABELS = {
+    "build": "While building (stk)",
+    "molecule": "Built molecule (stko)",
+}
+
+
+def optimize_menu_items() -> list:
+    """One item per registered optimization method, grouped by stage. Each
+    opens the parameters modal (callbacks/stk_molecule/optimization.py)."""
+    items = []
+    for stage, label in OPTIMIZE_STAGE_LABELS.items():
+        if items:
+            items.append(dmc.MenuDivider())
+        items.append(dmc.MenuLabel(label))
+        items += [
+            dmc.MenuItem(
+                method.label,
+                id={"type": "mol-optimize-method-button", "method": method.key},
+                n_clicks=0,
+            )
+            for method in OPTIMIZATION_METHODS.values()
+            if method.stage == stage
+        ]
+    return items
+
+
 mol_optimize_dropdown = dmc.Menu(
     [
         dmc.MenuTarget(
@@ -30,15 +58,12 @@ mol_optimize_dropdown = dmc.Menu(
             ),
             boxWrapperProps={"w": "100%"},
         ),
-        dmc.MenuDropdown(
-            [
-                dmc.MenuItem("Collapser", id="mol-collapser-button", n_clicks=0),
-                dmc.MenuItem("MCHammer", id="mol-mchammer-button", n_clicks=0),
-                dmc.MenuItem("GFN-FF", id="mol-gfnff-button", n_clicks=0),
-            ]
-        ),
+        dmc.MenuDropdown(optimize_menu_items()),
     ],
     id="mol-optimize-dropdown",
+    # Keeps the items mounted for the pattern-matching callback that opens
+    # the parameters modal
+    keepMounted=True,
     position="bottom-start",
 )
 
@@ -160,5 +185,6 @@ mol_menu = html.Div(
             gap="sm",
             className="menu-row",
         ),
+        mol_optimize_modal,
     ]
 )
