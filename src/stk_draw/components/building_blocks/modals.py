@@ -1,5 +1,6 @@
 from dash import dcc, html
 import dash_mantine_components as dmc
+from dash_iconify import DashIconify
 
 from stk_utils.building_blocks import SOURCE_EDITOR, SOURCE_FILE
 from components.common.tooltip import with_tooltip
@@ -54,6 +55,7 @@ def bb_set_active_switches(bbs, images, direct_assigned=False):
         children.append(
             dmc.Alert(
                 "Remove direct building block vertex assignments to use indirect assignments",
+                icon=DashIconify(icon="radix-icons:exclamation-triangle", width=18),
                 color="yellow",
                 variant="light",
             )
