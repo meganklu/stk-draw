@@ -386,8 +386,12 @@
     overflow: hidden;
 }
 
-.molecule-editor .K-Widget,
-.molecule-editor button {
+/* Rules for :is(.molecule-editor, .K-Top-Layer) also cover Kekule's popup
+   panels (e.g., atom, charge and bond settings), which Kekule puts in
+   .K-Top-Layer at the end of <body>, outside the editor div */
+.molecule-editor *,
+.K-Top-Layer,
+.K-Top-Layer * {
     font-family: var(--mantine-font-family) !important;
 }
 
@@ -401,7 +405,8 @@
 
 .molecule-editor .K-Chem-Composer,
 .molecule-editor .K-Chem-Editor-Client,
-.molecule-editor .K-Panel {
+:is(.molecule-editor, .K-Top-Layer) .K-Panel,
+.K-Top-Layer .K-Normal-Background {
     background-color: var(--mantine-color-body) !important;
     color: var(--mantine-color-text) !important;
 }
@@ -420,61 +425,230 @@
     outline: none !important;
 }
 
+/* Popup panels: like a dmc.Popover dropdown */
+.K-Top-Layer > .K-Panel {
+    border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-gray-2) !important;
+    border-radius: var(--mantine-radius-default) !important;
+    box-shadow: var(--mantine-shadow-md) !important;
+}
+
+[data-mantine-color-scheme="dark"] .K-Top-Layer > .K-Panel {
+    border-color: var(--mantine-color-dark-4) !important;
+}
+
+.K-Top-Layer .K-Panel .K-Panel {
+    border-color: var(--mantine-color-default-border) !important;
+}
+
+.K-Top-Layer .K-Panel-Caption {
+    color: var(--mantine-color-text) !important;
+    font-weight: 500;
+    border-color: var(--mantine-color-default-border) !important;
+}
+
+/* Text boxes: like a dmc.TextInput */
+.K-Top-Layer input.K-TextBox,
+.K-Top-Layer .K-TextBox input {
+    background: var(--mantine-color-default) !important;
+    color: var(--mantine-color-text) !important;
+    border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border) !important;
+    border-radius: var(--mantine-radius-default) !important;
+}
+
+.K-Top-Layer input.K-TextBox:focus,
+.K-Top-Layer .K-TextBox input:focus {
+    outline: none;
+    border-color: var(--mantine-primary-color-filled) !important;
+}
+
+/* Dialogs (e.g., the periodic table from the atom panel's "...") */
+.K-Top-Layer .K-Dialog {
+    border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-gray-2) !important;
+    border-radius: var(--mantine-radius-default) !important;
+    box-shadow: var(--mantine-shadow-md) !important;
+}
+
+[data-mantine-color-scheme="dark"] .K-Top-Layer .K-Dialog {
+    border-color: var(--mantine-color-dark-4) !important;
+}
+
+.K-Top-Layer .K-Dialog .K-Dialog-Caption {
+    background: transparent !important;
+    color: var(--mantine-color-text) !important;
+    text-shadow: none !important;
+    font-size: var(--mantine-font-size-md);
+    font-weight: 500;
+    border-color: var(--mantine-color-default-border) !important;
+}
+
+.K-Top-Layer .K-Dialog .K-Dialog-Client {
+    background-color: var(--mantine-color-body) !important;
+}
+
+/* Periodic table: Kekule's light element colors in both modes, so the
+   element text stays dark */
+.K-Top-Layer .K-Chem-Periodic-Table-Elem-Cell-Content {
+    color: var(--mantine-color-black) !important;
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table td.K-Chem-Periodic-Table-Elem-Cell .K-Chem-Periodic-Table-Elem-Cell-Content:hover {
+    outline-color: var(--mantine-color-text);
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table td.K-State-Selected {
+    border-color: transparent;
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table .K-State-Selected .K-Chem-Periodic-Table-Elem-Cell-Content {
+    outline: 2px solid var(--mantine-primary-color-filled);
+}
+
+/* Legend: a default button, with its color key in a popup panel */
+.K-Top-Layer .K-Chem-Periodic-Table .K-Chem-Periodic-Table-Legend {
+    background: var(--mantine-color-default);
+    color: var(--mantine-color-default-color);
+    border-color: var(--mantine-color-default-border);
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table .K-Chem-Periodic-Table-Legend:hover {
+    background: var(--mantine-color-default-hover);
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table .K-Chem-Periodic-Table-Legend-Content {
+    background-color: var(--mantine-color-body);
+    color: var(--mantine-color-text);
+    border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border);
+    box-shadow: var(--mantine-shadow-md);
+}
+
+.K-Top-Layer .K-Chem-Periodic-Table .K-Chem-Periodic-Table-Legend .K-Chem-Periodic-Table-Legend-Color {
+    color: var(--mantine-color-black);
+    border-color: var(--mantine-color-default-border);
+}
+
+/* Box around the options of each tab */
+.K-Top-Layer .K-TabView-Page-Container {
+    border-color: var(--mantine-color-default-border) !important;
+}
+
 /* Toolbars: buttons like dmc.Button variant="default" in a dmc.ButtonGroup,
    and the selected tool like variant="light" */
-.molecule-editor .K-Toolbar {
+:is(.molecule-editor, .K-Top-Layer) .K-Toolbar {
     background: transparent !important;
 }
 
-.molecule-editor .K-Button {
+:is(.molecule-editor, .K-Top-Layer) .K-Button {
     background: var(--mantine-color-default) !important;
     color: var(--mantine-color-default-color) !important;
     border: 1px solid var(--mantine-color-default-border) !important;
     border-radius: 0 !important;
 }
 
-.molecule-editor .K-Button:hover {
+/* Buttons on their own (e.g., the elements in the atom panel) are fully
+   rounded */
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-Corner-All {
+    border-radius: var(--mantine-radius-default) !important;
+}
+
+:is(.molecule-editor, .K-Top-Layer) .K-Button:hover {
     background: var(--mantine-color-default-hover) !important;
 }
 
-.molecule-editor .K-Button.K-State-Active,
-.molecule-editor .K-Button.K-State-Checked {
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-State-Active,
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-State-Checked {
     background: var(--mantine-primary-color-light) !important;
     color: var(--mantine-primary-color-light-color) !important;
 }
 
-.molecule-editor .K-Button.K-State-Active:hover,
-.molecule-editor .K-Button.K-State-Checked:hover {
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-State-Active:hover,
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-State-Checked:hover {
     background: var(--mantine-primary-color-light-hover) !important;
 }
 
-.molecule-editor .K-Button.K-State-Disabled {
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-State-Disabled {
     background: var(--mantine-color-disabled) !important;
     color: var(--mantine-color-disabled-color) !important;
 }
 
 /* Round the outer corners of each group, as in a dmc.ButtonGroup */
-.molecule-editor .K-Layout-H > .K-Button.K-First-Child {
+:is(.molecule-editor, .K-Top-Layer) .K-Layout-H > .K-Button.K-First-Child {
     border-top-left-radius: var(--mantine-radius-default) !important;
     border-bottom-left-radius: var(--mantine-radius-default) !important;
 }
 
-.molecule-editor .K-Layout-H > .K-Button.K-Last-Child {
+:is(.molecule-editor, .K-Top-Layer) .K-Layout-H > .K-Button.K-Last-Child {
     border-top-right-radius: var(--mantine-radius-default) !important;
     border-bottom-right-radius: var(--mantine-radius-default) !important;
 }
 
-.molecule-editor .K-Layout-V > .K-Button.K-First-Child {
+:is(.molecule-editor, .K-Top-Layer) .K-Layout-V > .K-Button.K-First-Child {
     border-top-left-radius: var(--mantine-radius-default) !important;
     border-top-right-radius: var(--mantine-radius-default) !important;
 }
 
-.molecule-editor .K-Layout-V > .K-Button.K-Last-Child {
+:is(.molecule-editor, .K-Top-Layer) .K-Layout-V > .K-Button.K-Last-Child {
     border-bottom-left-radius: var(--mantine-radius-default) !important;
     border-bottom-right-radius: var(--mantine-radius-default) !important;
+}
+
+/* Tabs (e.g., Atom and Subgroup): like dmc.Tabs variant="default". After
+   the button rules to replace them. */
+.K-Top-Layer .K-TabButtonGroup {
+    --tab-border-color: var(--mantine-color-gray-3);
+    --tab-hover-color: var(--mantine-color-gray-0);
+    border-bottom: calc(0.125rem * var(--mantine-scale)) solid var(--tab-border-color) !important;
+}
+
+[data-mantine-color-scheme="dark"] .K-Top-Layer .K-TabButtonGroup {
+    --tab-border-color: var(--mantine-color-dark-4);
+    --tab-hover-color: var(--mantine-color-dark-6);
+}
+
+.K-Top-Layer .K-TabButtonGroup.K-Layout-H > .K-Button.K-Button {
+    background: transparent !important;
+    color: var(--mantine-color-text) !important;
+    border: 0 !important;
+    border-bottom: calc(0.125rem * var(--mantine-scale)) solid transparent !important;
+    /* Overlap the list's line, as dmc.Tabs does */
+    margin-bottom: calc(-0.125rem * var(--mantine-scale));
+    border-radius: var(--mantine-radius-default) var(--mantine-radius-default) 0 0 !important;
+}
+
+.K-Top-Layer .K-TabButtonGroup.K-Layout-H > .K-Button.K-Button:hover {
+    background: var(--tab-hover-color) !important;
+    border-bottom-color: var(--tab-border-color) !important;
+}
+
+.K-Top-Layer .K-TabButtonGroup.K-Layout-H > .K-Button.K-State-Active,
+.K-Top-Layer .K-TabButtonGroup.K-Layout-H > .K-Button.K-State-Active:hover {
+    border-bottom-color: var(--mantine-primary-color-filled) !important;
+}
+
+.K-Top-Layer .K-TabButtonGroup.K-Layout-H > .K-Button.K-State-Active:hover {
+    background: var(--tab-hover-color) !important;
 }
 
 /* Kekule's icons are black images */
-[data-mantine-color-scheme="dark"] .molecule-editor .K-Button .K-Pri-Glyph-Content {
+[data-mantine-color-scheme="dark"] :is(.molecule-editor, .K-Top-Layer) .K-Button .K-Pri-Glyph-Content {
     filter: invert(0.85);
+}
+
+/* Hover hints (assets/molecule_editor.js): like dmc.Tooltip */
+.molecule-editor-tooltip {
+    position: fixed;
+    z-index: 10000;
+    max-width: 300px;
+    padding: calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-xs);
+    border-radius: var(--mantine-radius-default);
+    font-family: var(--mantine-font-family);
+    font-size: var(--mantine-font-size-sm);
+    line-height: var(--mantine-line-height-sm);
+    pointer-events: none;
+    background-color: var(--mantine-color-gray-9);
+    color: var(--mantine-color-white);
+}
+
+[data-mantine-color-scheme="dark"] .molecule-editor-tooltip {
+    background-color: var(--mantine-color-gray-2);
+    color: var(--mantine-color-black);
 }

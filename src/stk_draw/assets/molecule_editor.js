@@ -158,9 +158,9 @@
             return window.dash_clientside.no_update;
         },
 
-        // Create or resize the editor when it may have been shown. The inputs
-        // only trigger it; the last argument is the editor id. Does nothing
-        // while the editor is hidden.
+        // Create or resize the editor when it may have been shown, and close
+        // its popup panels when it is hidden. The inputs only trigger it; the
+        // last argument is the editor id.
         show: function (...args) {
             const id = args[args.length - 1];
             // Wait for the editor's tab or panel to be shown before measuring
@@ -168,6 +168,11 @@
                 const composer = getEditor(id);
                 if (composer) {
                     composer.resized();
+                } else if (window.Kekule) {
+                    // Kekule closes its panels on clicks outside them, but not
+                    // when the editor is hidden another way (e.g., Escape
+                    // closing the modal)
+                    Kekule.Widget.globalManager.hidePopupWidgets();
                 }
             });
             return window.dash_clientside.no_update;
@@ -185,4 +190,89 @@
             return window.dash_clientside.no_update;
         },
     };
+
+    // Kekule's hints are native title tooltips, which the browser draws and CSS
+    // can't style. Show them in a tooltip styled like dmc.Tooltip instead
+    // (.molecule-editor-tooltip in styles.css). Kekule's popup panels are in
+    // .K-Top-Layer, outside the editor div.
+    const TOOLTIP_TARGETS = [".molecule-editor", ".K-Top-Layer"]
+        .flatMap((scope) => [`${scope} [title]`, `${scope} [data-tooltip]`])
+        .join(", ");
+    // px between the tooltip and the pointer, as for the dmc.FloatingTooltip on
+    // the building block view (offset=15)
+    const TOOLTIP_OFFSET = 15;
+
+    function setupTooltips() {
+        const tooltip = document.createElement("div");
+        tooltip.className = "molecule-editor-tooltip";
+        tooltip.hidden = true;
+        document.body.appendChild(tooltip);
+        let target = null;
+
+        function hide() {
+            target = null;
+            tooltip.hidden = true;
+        }
+
+        // Below and to the right of the pointer (like dmc.FloatingTooltip)
+        // flipped to the other side near the window's right or bottom edge
+        function place(x, y) {
+            const size = tooltip.getBoundingClientRect();
+            let left = x + TOOLTIP_OFFSET;
+            if (left + size.width > window.innerWidth) {
+                left = Math.max(x - TOOLTIP_OFFSET - size.width, 0);
+            }
+            let top = y + TOOLTIP_OFFSET;
+            if (top + size.height > window.innerHeight) {
+                top = Math.max(y - TOOLTIP_OFFSET - size.height, 0);
+            }
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+        }
+
+        // Follow the pointer while the tooltip is shown
+        document.addEventListener("pointermove", (event) => {
+            if (!tooltip.hidden && event.pointerType !== "touch") {
+                place(event.clientX, event.clientY);
+            }
+        });
+
+        document.addEventListener("pointerover", (event) => {
+            // Mouse, trackpad and pen hover to show tooltips.
+            if (event.pointerType === "touch") {
+                hide();
+                return;
+            }
+            const el = event.target.closest?.(TOOLTIP_TARGETS) || null;
+            if (el === target) {
+                return;
+            }
+            target = el;
+            if (!el) {
+                tooltip.hidden = true;
+                return;
+            }
+            // Move the hint off title so the browser doesn't show it too.
+            // Kekule may set title again when the hint changes.
+            if (el.hasAttribute("title")) {
+                el.dataset.tooltip = el.getAttribute("title");
+                el.removeAttribute("title");
+            }
+            if (!el.dataset.tooltip) {
+                tooltip.hidden = true;
+                return;
+            }
+            tooltip.textContent = el.dataset.tooltip;
+            tooltip.hidden = false;
+            place(event.clientX, event.clientY);
+        });
+        document.addEventListener("pointerdown", hide, true);
+        document.addEventListener("scroll", hide, true);
+    }
+
+    if (document.body) {
+        setupTooltips();
+    } else {
+        document.addEventListener("DOMContentLoaded", setupTooltips);
+    }
 })();
