@@ -35,7 +35,7 @@ max_instances := "5"
 
 # Deploy with Google Cloud Run
 deploy:
-    gcloud run deploy stk-draw --source . --region us-central1 \
+    gcloud run deploy stk-draw --source . --region europe-west1 \
         --allow-unauthenticated \
         --cpu {{cpu}} --memory {{memory}} \
         --concurrency {{concurrency}} --timeout {{timeout}} \
