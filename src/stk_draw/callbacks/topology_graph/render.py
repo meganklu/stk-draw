@@ -15,9 +15,11 @@ from dash import (
 )
 from topology_graph.topology_graph import TopologyGraph
 from mesh_states.topology_graph import (
+    edge_n_lines,
     edges_mesh_state,
     vertices_mesh_state,
 )
+from utils.geometry import parallel_line_half_width
 from mesh_states.selection import (
     highlight_spheres_mesh_state,
     highlight_tubes_mesh_state,
@@ -38,7 +40,7 @@ import time
 def render_graph(graph_data, tube_radius, sphere_radius, vtk_settled):
     graph = TopologyGraph.from_dict(graph_data)
     return (
-        edges_mesh_state(graph, tube_radius),
+        edges_mesh_state(graph, tube_radius, sphere_radius),
         vertices_mesh_state(graph, sphere_radius),
         False,
     )
@@ -68,9 +70,10 @@ def render_selected_vertices(selected_vertices, sphere_radius, graph_data):
     Output("graph-highlight-edges-rep", "actor"),
     Input("graph-selected-edges", "data"),
     Input("graph-tube-radius", "data"),
+    Input("graph-sphere-radius", "data"),
     Input("graph", "data"),
 )
-def render_selected_edges(selected_edges, tube_radius, graph_data):
+def render_selected_edges(selected_edges, tube_radius, sphere_radius, graph_data):
     if selected_edges is None:
         return no_update, {"visibility": False}
     graph = TopologyGraph.from_dict(graph_data)
@@ -84,6 +87,16 @@ def render_selected_edges(selected_edges, tube_radius, graph_data):
                 for vertex1_id, vertex2_id in selected_edges
             ],
             tube_radius,
+            [
+                parallel_line_half_width(
+                    edge_n_lines(
+                        graph.get_edge(vertex1_id, vertex2_id).num_connections
+                    ),
+                    sphere_radius,
+                    tube_radius,
+                )
+                for vertex1_id, vertex2_id in selected_edges
+            ],
         ),
         {"visibility": True},
     )
