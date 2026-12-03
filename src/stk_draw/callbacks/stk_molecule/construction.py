@@ -16,9 +16,9 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from stk_utils.stk_dict import mol_to_dict
-from stk_utils.building_blocks import bbs_from_data
-from topology_types.registry import TOPOLOGY_TYPES
+from stk_utils.build import BuildError, build
 from components.common.notification import notify
+from callbacks.stk_molecule.optimization import optimization_canceled
 import stk
 
 
@@ -28,56 +28,42 @@ import stk
     Output("mol-optimizer", "data", allow_duplicate=True),
     Input("graph", "data"),
     Input("bbs", "data"),
-    Input("mol-optimizer", "data"),
+    State("mol-optimizer", "data"),
     State("graph-drag-info", "data"),
     prevent_initial_call=True,
 )
-def build_mol(graph_data, bb_data, optimizer, drag):
+def build_mol(graph_data, bb_data, request, drag):
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
-    topology_type = TOPOLOGY_TYPES.get(graph_data["type"])
-    if topology_type is None:
-        return (
-            None,
-            notify("Select a topology graph type", "danger", duration=6000),
-            no_update,
-        )
-    if not topology_type.supported:
-        # Nothing to build until the type has a molecule builder
-        return None, no_update, no_update
-    if not graph_data["vertices"]:
-        return None, notify("Add vertices to the graph", "warning", duration=4000), no_update
-
+    notifications = []
     try:
-        building_blocks = bbs_from_data(bb_data, graph_data)
+        mol = build(graph_data, bb_data, stk.NullOptimizer())
+    except BuildError as e:
+        mol = None
+        notifications = notify(str(e), e.color, duration=e.duration)
     except ValueError as e:
-        return None, notify(str(e), "danger", duration=6000), no_update
-
-    stk_optimizer = stk.NullOptimizer()
-    notification = no_update
-    if optimizer == "collapser":
-        stk_optimizer = stk.Collapser()
-        notification = notify("Molecule optimized with Collapser", "success", duration=3000)
-    elif optimizer == "mchammer":
-        stk_optimizer = stk.MCHammer()
-        notification = notify("Molecule optimized with MCHammer", "success", duration=3000)
-
-    try:
-        mol = topology_type.build_molecule(
-            graph_data, building_blocks, stk_optimizer
-        )
-    except ValueError as e:
-        return None, notify(str(e), "danger", duration=6000), no_update
+        mol = None
+        notifications = notify(str(e), "danger", duration=6000)
     except Exception as e:
-        return (
-            None,
-            notify(
-                f"Unable to build stk molecule: {type(e).__name__}: {e}",
-                "danger",
-                duration=6000,
-            ),
-            no_update,
+        mol = None
+        notifications = notify(
+            f"Unable to build stk molecule: {type(e).__name__}: {e}",
+            "danger",
+            duration=6000,
         )
 
-    return mol_to_dict(mol), notification, None
+    cleared_request = no_update
+    if request:
+        # The running optimization was for the old molecule
+        # Clearing the request drops its result when it arrives
+        notifications = (
+            optimization_canceled(request, "the molecule was rebuilt") + notifications
+        )
+        cleared_request = None
+
+    return (
+        None if mol is None else mol_to_dict(mol),
+        notifications or no_update,
+        cleared_request,
+    )
