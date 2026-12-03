@@ -3,7 +3,7 @@ import dash_mantine_components as dmc
 
 from stk_utils.building_blocks import SOURCE_EDITOR, SOURCE_FILE
 from components.common.tooltip import with_tooltip
-from components.common.molecule_editor import molecule_editor
+from components.building_blocks.molecule_editor import molecule_editor
 from components.building_blocks.functional_groups import fg_edit_panel
 from components.building_blocks.view import bb_view
 
