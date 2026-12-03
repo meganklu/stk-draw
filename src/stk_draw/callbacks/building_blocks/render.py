@@ -86,7 +86,7 @@ def draw_bb(selected_bb, bb_data, color_mode):
         if bb_mol_data:
             src = draw_image(rdkit_mol_from_dict(bb_mol_data), 500, 300, color_mode)
             return src, "horizontal-card"
-    return "", "horizontal-card no-image"
+    return None, "horizontal-card no-image"
 
 
 @callback(

@@ -69,6 +69,7 @@ def export_stk_code_message(export_data):
     return notify(
         f"Exported topology graph stk code to file {export_data['filename']}",
         "success",
+        duration=3000,
     )
 
 
@@ -81,4 +82,5 @@ def export_png_message(export_data):
     return notify(
         f"Exported topology graph to file {export_data['filename']}",
         "success",
+        duration=3000,
     )

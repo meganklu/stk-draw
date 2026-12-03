@@ -70,6 +70,7 @@ def export_mol_message(export_data):
     return notify(
         f"Exported stk molecule to file {export_data['filename']}",
         "success",
+        duration=3000,
     )
 
 
@@ -91,4 +92,5 @@ def export_png_message(export_data):
     return notify(
         f"Exported stk molecule to file {export_data['filename']}",
         "success",
+        duration=6000,
     )

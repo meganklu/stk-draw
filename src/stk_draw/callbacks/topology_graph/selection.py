@@ -110,6 +110,7 @@ def select_graph(
                     notify(
                         f"Vertex {mapped_selected[1]}: ({x:.2f}, {y:.2f}, {z:.2f})\nAdded a new edge between vertex {mapped_selected[0]} and vertex {mapped_selected[1]}",
                         "success",
+                        duration=3000,
                     ),
                     None,
                     None,

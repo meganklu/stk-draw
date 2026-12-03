@@ -14,6 +14,8 @@ from dash import (
     no_update,
 )
 from stk_utils.stk_dict import mol_from_dict
+from stk_utils.pyvista_info import bond_n_lines
+from utils.geometry import parallel_line_half_width
 from mesh_states.stk_molecule import (
     atoms_mesh_state,
     bonds_mesh_state,
@@ -76,17 +78,32 @@ def render_selected_atoms(selected_atoms, sphere_radius, mol_data):
     Output("mol-highlight-bonds-rep", "actor"),
     Input("mol-selected-bonds", "data"),
     Input("mol-tube-radius", "data"),
+    Input("mol-sphere-radius", "data"),
     Input("mol", "data"),
 )
-def render_selected_bonds(selected_bonds, tube_radius, mol_data):
+def render_selected_bonds(selected_bonds, tube_radius, sphere_radius, mol_data):
     if selected_bonds is None or mol_data is None:
         return no_update, {"visibility": False}
     mol = mol_from_dict(mol_data)
     positions = mol.get_position_matrix()
+    bond_orders = {
+        tuple(sorted((bond.get_atom1().get_id(), bond.get_atom2().get_id()))): bond.get_order()
+        for bond in mol.get_bonds()
+    }
     return (
         highlight_tubes_mesh_state(
             [(positions[atom1], positions[atom2]) for atom1, atom2 in selected_bonds],
             tube_radius,
+            [
+                parallel_line_half_width(
+                    bond_n_lines(
+                        bond_orders.get(tuple(sorted((atom1, atom2))), 1)
+                    ),
+                    sphere_radius,
+                    tube_radius,
+                )
+                for atom1, atom2 in selected_bonds
+            ],
         ),
         {"visibility": True},
     )

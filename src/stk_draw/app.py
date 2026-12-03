@@ -61,7 +61,8 @@ app.layout = dmc.MantineProvider(
             id="notifications",
             position="top-right",
             withAutoCloseProgress=True,
-            limit=3,
+            layout="stacked",
+            limit=25,
         ),
         dmc.Container(
             fluid=True,

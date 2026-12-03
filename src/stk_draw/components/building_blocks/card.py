@@ -8,7 +8,7 @@ bb_card = dmc.Card(
     [
         html.Div(bb_menu, className="menu-card-header"),
         html.Div(
-            dmc.Image(id="bb-image", src="", fit="contain"),
+            dmc.Image(id="bb-image", src=None, fit="contain"),
             className="card-body card-image-body",
         ),
     ],

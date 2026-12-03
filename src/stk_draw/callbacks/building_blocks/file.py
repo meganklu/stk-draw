@@ -54,7 +54,7 @@ def open_bb_from_file(all_contents, all_filenames, selected_bb, bb_data):
     except Exception:
         return (
             no_update,
-            notify(f"Unable to open file {filename}", "danger"),
+            notify(f"Unable to open file {filename}", "danger", duration=4000),
             cleared,
         )
     bb_patch = Patch()
@@ -65,6 +65,6 @@ def open_bb_from_file(all_contents, all_filenames, selected_bb, bb_data):
         bb_patch[i]["active"] = True
     return (
         bb_patch,
-        notify(f"Opened building block {bb['name']} from file {filename}", "success"),
+        notify(f"Opened building block {bb['name']} from file {filename}", "success", duration=3000),
         cleared,
     )
