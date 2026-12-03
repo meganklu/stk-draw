@@ -343,7 +343,7 @@
     mask: url("/assets/trg.svg") center / contain no-repeat;
 }
 
-/* Long notification messages (e.g. stk build errors) scroll instead of
+/* long notification messages (e.g. stk build errors) scroll instead of
    growing past the screen. Hovering a notification pauses its auto-close,
    so there is time to scroll through it. */
 .mantine-Notification-description {
@@ -352,7 +352,35 @@
     overflow-wrap: anywhere;
 }
 
-/* Stacked notifications: hovering the stack lists every notification in a
+/* notification icons without filled circle */
+.mantine-Notification-icon {
+    background-color: transparent;
+    color: var(--notification-color);
+}
+
+/* icon is drawn larger than the loading spinner's size (28 px) so
+   its shape, not its padded 24px grid, fills it */
+.mantine-Notification-icon svg {
+    flex-shrink: 0;
+}
+
+/* alert icons styled similar to notification icons */
+.mantine-Alert-wrapper {
+    align-items: center;
+}
+
+.mantine-Alert-icon {
+    width: 24px;
+    height: 24px;
+    margin-top: 0;
+    justify-content: center;
+}
+
+.mantine-Alert-icon svg {
+    flex-shrink: 0;
+}
+
+/* stacked notifications: hovering the stack lists every notification in a
    column that scrolls once it reaches the bottom of the screen. */
 /*.mantine-Notifications-root[data-layout="stacked"]:hover {
     max-height: calc(100vh - 2 * var(--mantine-spacing-md));
@@ -409,7 +437,7 @@
     overflow: hidden;
 }
 
-/* Rules for :is(.molecule-editor, .K-Top-Layer) also cover Kekule's popup
+/* rules for :is(.molecule-editor, .K-Top-Layer) also cover Kekule's popup
    panels (e.g., atom, charge and bond settings), which Kekule puts in
    .K-Top-Layer at the end of <body>, outside the editor div */
 .molecule-editor *,
@@ -420,7 +448,7 @@
 
 .molecule-editor .K-Chem-Composer {
     border: 0;
-    /* Fill the editor div exactly. Kekule's margin and inline-grid push it
+    /* fill the editor div exactly. Kekule's margin and inline-grid push it
        past the div's bottom, clipping the bottom toolbar's border. */
     display: grid !important;
     margin: 0 !important;
@@ -434,11 +462,11 @@
     color: var(--mantine-color-text) !important;
 }
 
-/* Drawing area */
+/* drawing area */
 .molecule-editor .K-Chem-Composer .K-Chem-Editor {
     box-sizing: border-box;
     outline: none !important;
-    /* Bordered like a dmc input */
+    /* bordered like a dmc input */
     border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border);
     border-radius: var(--mantine-radius-default);
     background-color: var(--mantine-color-body) !important;
@@ -448,7 +476,7 @@
     outline: none !important;
 }
 
-/* Popup panels: like a dmc.Popover dropdown */
+/* popup panels: styled like a dmc.Popover dropdown */
 .K-Top-Layer > .K-Panel {
     border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-gray-2) !important;
     border-radius: var(--mantine-radius-default) !important;
@@ -469,7 +497,7 @@
     border-color: var(--mantine-color-default-border) !important;
 }
 
-/* Text boxes: like a dmc.TextInput */
+/* text boxes: styled like a dmc.TextInput */
 .K-Top-Layer input.K-TextBox,
 .K-Top-Layer .K-TextBox input {
     background: var(--mantine-color-default) !important;
@@ -484,7 +512,7 @@
     border-color: var(--mantine-primary-color-filled) !important;
 }
 
-/* Dialogs (e.g., the periodic table from the atom panel's "...") */
+/* dialogs (e.g., the periodic table from the atom panel's "...") */
 .K-Top-Layer .K-Dialog {
     border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-gray-2) !important;
     border-radius: var(--mantine-radius-default) !important;
@@ -508,7 +536,7 @@
     background-color: var(--mantine-color-body) !important;
 }
 
-/* Periodic table: Kekule's light element colors in both modes, so the
+/* periodic table: Kekule's light element colors in both modes, so the
    element text stays dark */
 .K-Top-Layer .K-Chem-Periodic-Table-Elem-Cell-Content {
     color: var(--mantine-color-black) !important;
@@ -526,7 +554,7 @@
     outline: 2px solid var(--mantine-primary-color-filled);
 }
 
-/* Legend: a default button, with its color key in a popup panel */
+/* legend: a default button, with its color key in a popup panel */
 .K-Top-Layer .K-Chem-Periodic-Table .K-Chem-Periodic-Table-Legend {
     background: var(--mantine-color-default);
     color: var(--mantine-color-default-color);
@@ -549,12 +577,12 @@
     border-color: var(--mantine-color-default-border);
 }
 
-/* Box around the options of each tab */
+/* box around the options of each tab */
 .K-Top-Layer .K-TabView-Page-Container {
     border-color: var(--mantine-color-default-border) !important;
 }
 
-/* Toolbars: buttons like dmc.Button variant="default" in a dmc.ButtonGroup,
+/* toolbars: buttons like dmc.Button variant="default" in a dmc.ButtonGroup,
    and the selected tool like variant="light" */
 :is(.molecule-editor, .K-Top-Layer) .K-Toolbar {
     background: transparent !important;
@@ -567,7 +595,7 @@
     border-radius: 0 !important;
 }
 
-/* Buttons on their own (e.g., the elements in the atom panel) are fully
+/* buttons on their own (e.g., the elements in the atom panel) are fully
    rounded */
 :is(.molecule-editor, .K-Top-Layer) .K-Button.K-Corner-All {
     border-radius: var(--mantine-radius-default) !important;
@@ -593,7 +621,7 @@
     color: var(--mantine-color-disabled-color) !important;
 }
 
-/* Round the outer corners of each group, as in a dmc.ButtonGroup */
+/* round the outer corners of each group, as in a dmc.ButtonGroup */
 :is(.molecule-editor, .K-Top-Layer) .K-Layout-H > .K-Button.K-First-Child {
     border-top-left-radius: var(--mantine-radius-default) !important;
     border-bottom-left-radius: var(--mantine-radius-default) !important;
@@ -614,7 +642,7 @@
     border-bottom-right-radius: var(--mantine-radius-default) !important;
 }
 
-/* Tabs (e.g., Atom and Subgroup): like dmc.Tabs variant="default". After
+/* tabs (e.g., Atom and Subgroup): like dmc.Tabs variant="default". After
    the button rules to replace them. */
 .K-Top-Layer .K-TabButtonGroup {
     --tab-border-color: var(--mantine-color-gray-3);
@@ -632,7 +660,7 @@
     color: var(--mantine-color-text) !important;
     border: 0 !important;
     border-bottom: calc(0.125rem * var(--mantine-scale)) solid transparent !important;
-    /* Overlap the list's line, as dmc.Tabs does */
+    /* overlap the list's line, as dmc.Tabs does */
     margin-bottom: calc(-0.125rem * var(--mantine-scale));
     border-radius: var(--mantine-radius-default) var(--mantine-radius-default) 0 0 !important;
 }
@@ -656,7 +684,7 @@
     filter: invert(0.85);
 }
 
-/* Hover hints (assets/molecule_editor.js): like dmc.Tooltip */
+/* hover hints (assets/molecule_editor.js): styled like dmc.Tooltip */
 .molecule-editor-tooltip {
     position: fixed;
     z-index: 10000;
