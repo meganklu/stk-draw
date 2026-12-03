@@ -41,8 +41,8 @@ header = dmc.Group(
                 dmc.Anchor(
                     dmc.ActionIcon(
                         DashIconify(
-                            icon="tabler:brand-github",
-                            width=35,
+                            icon="radix-icons:github-logo",
+                            width=32,
                         ),
                         variant="transparent",
                         size="xl",
@@ -51,8 +51,8 @@ header = dmc.Group(
                     target="_blank",
                 ),
                 dmc.ColorSchemeToggle(
-                    lightIcon=dmc.Tooltip(DashIconify(icon="tabler:sun-high", width=35), label="Switch to dark mode"),
-                    darkIcon=dmc.Tooltip(DashIconify(icon="tabler:moon-stars", width=35), label="Switch to light mode"),
+                    lightIcon=dmc.Tooltip(DashIconify(icon="tabler:sun-high-filled", width=34), label="Switch to dark mode"),
+                    darkIcon=dmc.Tooltip(DashIconify(icon="tabler:moon-filled", width=33), label="Switch to light mode"),
                     id="color-mode-toggle",
                     variant="transparent",
                     size="xl",
