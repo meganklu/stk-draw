@@ -21,7 +21,7 @@ bb_assign_dropdown = dmc.Menu(
             dmc.Button(
                 "Assign building blocks to vertices",
                 id="bb-assign-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+                rightSection=DashIconify(icon="tabler:chevron-down", width=16),
             ),
             boxWrapperProps={"w": "100%"},
         ),

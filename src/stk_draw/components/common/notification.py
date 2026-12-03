@@ -4,15 +4,15 @@ from dash_iconify import DashIconify
 
 COLORS = {"info": "blue", "success": "green", "warning": "yellow", "danger": "red"}
 ICONS = {
-    "info": "radix-icons:info-circled",
-    "success": "radix-icons:check-circled",
-    "warning": "radix-icons:exclamation-triangle",
-    "danger": "radix-icons:exclamation-circled",
+    "info": "tabler:info-circle-filled",
+    "success": "tabler:circle-check-filled",
+    "warning": "tabler:alert-triangle-filled",
+    "danger": "tabler:alert-octagon-filled",
 }
 
 
 def notification_icon(color: str):
-    return DashIconify(icon=ICONS[color], width=18)
+    return DashIconify(icon=ICONS[color], width=32)
 
 
 def notify(message: str, color: str = "info", duration: int | float = 6000):

@@ -321,7 +321,7 @@ fg_add_dropdown = dmc.Menu(
             dmc.Button(
                 "Add new functional group",
                 id="fg-add-dropdown-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+                rightSection=DashIconify(icon="tabler:chevron-down", width=16),
             ),
             boxWrapperProps={"w": "100%"},
         ),
@@ -345,7 +345,7 @@ fg_select_dropdown = dmc.Menu(
             dmc.Button(
                 "Select functional group atoms",
                 id="fg-select-dropdown-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+                rightSection=DashIconify(icon="tabler:chevron-down", width=16),
             ),
             boxWrapperProps={"w": "100%"},
         ),
