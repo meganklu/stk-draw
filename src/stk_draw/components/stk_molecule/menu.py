@@ -54,7 +54,7 @@ mol_optimize_dropdown = dmc.Menu(
             dmc.Button(
                 "Optimize",
                 id="mol-optimize-dropdown-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+                rightSection=DashIconify(icon="tabler:chevron-down", width=16),
             ),
             boxWrapperProps={"w": "100%"},
         ),
@@ -74,7 +74,7 @@ mol_add_reaction_factory_dropdown = dmc.Menu(
             dmc.Button(
                 "Add reaction factory",
                 id="mol-add-reaction-factory-dropdown-button",
-                rightSection=DashIconify(icon="radix-icons:chevron-down"),
+                rightSection=DashIconify(icon="tabler:chevron-down", width=16),
             ),
             boxWrapperProps={"w": "100%"},
         ),

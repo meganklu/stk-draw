@@ -11,7 +11,7 @@ def dropdown_target(label: str, id: str):
             label,
             id=id,
             variant="transparent",
-            rightSection=DashIconify(icon="radix-icons:chevron-down"),
+            rightSection=DashIconify(icon="tabler:chevron-down", width=16),
         ),
     )
 
@@ -21,7 +21,7 @@ def submenu_target(label: str):
     return dmc.SubMenuTarget(
         dmc.SubMenuItem(
             label,
-            rightSection=DashIconify(icon="radix-icons:chevron-right"),
+            rightSection=DashIconify(icon="tabler:chevron-right", width=16),
         )
     )
 

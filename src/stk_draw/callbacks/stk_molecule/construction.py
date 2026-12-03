@@ -12,6 +12,7 @@ from dash import (
     Input,
     Output,
     State,
+    ctx,
     no_update,
 )
 from dash.exceptions import PreventUpdate
@@ -30,9 +31,14 @@ import stk
     Input("bbs", "data"),
     State("mol-optimizer", "data"),
     State("graph-drag-info", "data"),
-    prevent_initial_call=True,
+    State("mol", "data"),
+    # Build on page load
+    prevent_initial_call="initial_duplicate",
 )
-def build_mol(graph_data, bb_data, request, drag):
+def build_mol(graph_data, bb_data, request, drag, mol_data):
+    if ctx.triggered_id is None and mol_data:
+        # Keep stored molecule loaded with page
+        raise PreventUpdate
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
 
