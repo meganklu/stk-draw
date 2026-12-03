@@ -3,6 +3,15 @@ import numpy as np
 import stk
 
 from settings.atom_colors import get_atom_color
+from utils.geometry import offset_direction, parallel_line_spacing
+
+
+def bond_n_lines(bond_order: int) -> int:
+    """
+    Number of parallel lines drawn for a bond.
+    Double and triple bonds are drawn as 2 and 3 lines; all other bond orders as 1.
+    """
+    return bond_order if bond_order in (2, 3) else 1
 
 
 def _extract_mol_info(
@@ -28,11 +37,7 @@ def _extract_mol_info(
     n_lines = []
     for bond in clone.get_bonds():
         bonds.append([bond.get_atom1().get_id(), bond.get_atom2().get_id()])
-        bond_order = bond.get_order()
-        if bond_order == 2 or bond_order == 3:
-            n_lines.append(bond_order)
-        else:
-            n_lines.append(1)
+        n_lines.append(bond_n_lines(bond.get_order()))
 
     return (
         np.array(atom_positions, dtype=np.float64),
@@ -40,44 +45,6 @@ def _extract_mol_info(
         np.array(atom_colors, dtype=np.uint8).reshape(-1, 3),
         np.array(n_lines, dtype=int),
     )
-
-
-def _offset_direction(
-    positions: np.ndarray, neighbors: list[list[int]], atom1: int, atom2: int
-) -> np.ndarray:
-    """
-    Unit vector perpendicular to bond atom1-atom2 along which the parallel lines are spread.
-
-    Uses a neighboring atom so the lines lie in the local molecular plane
-    (e.g., the plane of a benzene ring).
-    Falls back to an arbitrary perpendicular for linear or isolated fragments (e.g., CO2, N2).
-    """
-    # Unit vector from atom1 to atom2
-    axis = positions[atom2] - positions[atom1]
-    axis = axis / np.linalg.norm(axis)
-
-    # Check neighbor of each end of the bond
-    for anchor, other in ((atom1, atom2), (atom2, atom1)):
-        for neighbor in neighbors[anchor]:
-            if neighbor == other:
-                continue
-            # Vector from anchor (atom1 or atom2) to neighbor
-            v = positions[neighbor] - positions[anchor]
-            # Removes part of v along the bond (get only the part of v perpindicular to the bond)
-            perp = v - np.dot(v, axis) * axis
-            length = np.linalg.norm(perp)
-            # Skip collinear neighbors (checks if neighbor is almost exactly in line with the bond)
-            if length > 1e-3 * np.linalg.norm(v):
-                return perp / length
-
-    # Neither atom has a usable neighbor (linear or isolated fragments)
-    trial = (
-        np.array([1.0, 0.0, 0.0])
-        if abs(axis[0]) < 0.9
-        else np.array([0.0, 1.0, 0.0])
-    )
-    perp = np.cross(axis, trial)
-    return perp / np.linalg.norm(perp)
 
 
 def get_pyvista_atom_info(
@@ -123,7 +90,7 @@ def get_pyvista_bond_info(
         neighbors[j].append(i)
     directions = np.zeros((n_bonds, 3))
     for k in np.flatnonzero(n_lines > 1):
-        directions[k] = _offset_direction(
+        directions[k] = offset_direction(
             positions, neighbors, bond_atom1[k], bond_atom2[k]
         )
 
@@ -138,9 +105,7 @@ def get_pyvista_bond_info(
     # Center the lines on the bond axis
     # 1 line -> 0; 2 lines -> -0.5, +0.5; 3 lines -> -1, 0, +1
     factors = index_in_bond - (n_lines[line_bond] - 1) / 2
-    # Determine bond line spacing based on sphere and tube radius
-    # Conditions: leave a gap beteween the tubes and keep the outer tubes inside the sphere
-    bond_line_spacing = min(3 * tube_radius, sphere_radius - tube_radius)
+    bond_line_spacing = parallel_line_spacing(sphere_radius, tube_radius)
     offsets = factors[:, None] * bond_line_spacing * directions[line_bond]
 
     # Make array with multiple lines per bond
