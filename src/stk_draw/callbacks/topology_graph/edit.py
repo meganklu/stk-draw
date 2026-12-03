@@ -64,7 +64,7 @@ def change_vertex_type(vertex_type, graph_data, selected_vertices, selected_edge
         f"Vertex {id_map[id]}: {old_type} → {vertex_type}"
         for id, old_type in changes
     )
-    return graph.to_dict(), mapped_selected, mapped_edges, notify(message, "success")
+    return graph.to_dict(), mapped_selected, mapped_edges, notify(message, "success", duration=3000)
 
 
 @callback(
@@ -91,6 +91,7 @@ def add_vertex(n_clicks, vertex_type, graph_data):
         notify(
             f"Added vertex {mapped_selected}: {vertex.type} at ({x:.2f}, {y:.2f}, {z:.2f})",
             "success",
+            duration=3000,
         ),
     )
 
@@ -142,7 +143,7 @@ def delete_selection(
         graph.to_dict(),
         None,
         None,
-        notify("\n".join(message), "success"),
+        notify("\n".join(message), "success", duration=3000),
         None,
     )
 
@@ -258,6 +259,7 @@ def apply_vertex_settings(
                 notify(
                     f"Vertex {id} has {num_edges} edge(s). Choose an aligner edge between 0 and {num_edges - 1}",
                     "danger",
+                    duration=6000,
                 ),
                 no_update,
                 0,
@@ -267,7 +269,7 @@ def apply_vertex_settings(
         message[-1] += (
             f", aligner edge {vertex.aligner_edge} (to vertex {neighbor_id})"
         )
-    return graph.to_dict(), notify("\n".join(message), "success"), False, 0
+    return graph.to_dict(), notify("\n".join(message), "success", duration=3000), False, 0
 
 
 @callback(
@@ -364,7 +366,7 @@ def move_vertex(drag, origin, graph_data, selected_vertices):
 
     if not drag["dragging"]:
         # Only notify once the drag ends
-        notification = notify("\n".join(message), "success")
+        notification = notify("\n".join(message), "success", duration=3000)
     else:
         notification = no_update
 
@@ -393,5 +395,5 @@ def clean_up_layout(n_clicks, opened, graph_data, scale):
         graph = TopologyGraph.from_dict(graph_data)
         scale = scale if scale else 1
         graph.clean_up_layout(scale=scale)
-        return graph.to_dict(), notify(f"Cleaned graph with scale {scale:.2f}", "success")
+        return graph.to_dict(), notify(f"Cleaned graph with scale {scale:.2f}", "success", duration=3000)
     raise PreventUpdate

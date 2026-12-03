@@ -85,5 +85,5 @@ def change_vertex_color(values, graph_data, last_notification):
             notification=last_notification, message=message, color="success"
         )
     else:
-        notification = notify(message, "success")
+        notification = notify(message, "success", duration=3000)
     return graph_patch, notification

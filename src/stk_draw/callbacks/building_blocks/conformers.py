@@ -70,7 +70,7 @@ def new_conformer(n_clicks, selected_bb, bb_data, random_seed, last_notification
             color="success"
         )
     else:
-        notification = notify(f"Generated new conformer for building block {bb_data[i]["name"]}", "success")
+        notification = notify(f"Generated new conformer for building block {bb_data[i]["name"]}", "success", duration=3000)
 
     return (
         bb_patch,

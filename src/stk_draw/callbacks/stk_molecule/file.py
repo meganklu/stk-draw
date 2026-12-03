@@ -68,4 +68,4 @@ def mol_save_as_bb(n_clicks, mol_data, graph_data, bb_data):
     message = f"Saved molecule as building block {name}"
     if graph_name and name != graph_name:
         message += f" (a building block named {graph_name} already exists)"
-    return bb_patch, str(len(bb_data)), "edit-bb", notify(message, "success")
+    return bb_patch, str(len(bb_data)), "edit-bb", notify(message, "success", duration=3000)

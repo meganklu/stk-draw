@@ -46,7 +46,7 @@ def new_graph(n_clicks, pathname):
         graph.to_dict(),
         None,
         None,
-        notify(f"New {label} topology graph created", "success"),
+        notify(f"New {label} topology graph created", "success", duration=3000),
     )
 
 
@@ -95,10 +95,10 @@ def open_from_file(all_contents, all_filenames, pathname, graphs):
             no_update,
             no_update,
             no_update,
-            notify(f"Unable to open file {filename}", "danger"),
+            notify(f"Unable to open file {filename}", "danger", duration=4000),
             cleared,
         )
-    message = notify(f"Opened topology graph from file {filename}", "success")
+    message = notify(f"Opened topology graph from file {filename}", "success", duration=3000)
     if graph.type == page_type:
         return graph.to_dict(), no_update, no_update, None, None, message, cleared
     # Shown once its type opens (see type_switch.switch_type_graph)
@@ -128,7 +128,7 @@ def save_to_file(n_clicks, graph_data):
             filename=f"{graph.name}_graph.json",
         ),
         notify(
-            f"Saved topology graph to file {graph.name}_graph.json", "success"
+            f"Saved topology graph to file {graph.name}_graph.json", "success", duration=3000
         ),
     )
 

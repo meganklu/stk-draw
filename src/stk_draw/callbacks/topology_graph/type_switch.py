@@ -73,8 +73,8 @@ def change_graph_type(n_clicks, new_type, graph_data, graphs):
         None,
         None,
         notify(
-            f"Converted topology graph {graph_data['name']} from "
-            f"{old_label} to {new_label}",
+            f"Converted topology graph {graph_data['name']} from {old_label} to {new_label}",
             "success",
+            duration=3000,
         ),
     )

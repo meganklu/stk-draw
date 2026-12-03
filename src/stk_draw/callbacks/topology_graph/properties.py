@@ -44,7 +44,7 @@ def change_graph_name(name, graph_data):
     graph_patch["name"] = name
     return (
         graph_patch,
-        notify(f"Renamed topology graph {old_name} to {name}", "success"),
+        notify(f"Renamed topology graph {old_name} to {name}", "success", duration=3000),
     )
 
 

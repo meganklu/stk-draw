@@ -178,4 +178,5 @@ def save_edit_fg(n_clicks, values, selected_fg, selected_bb, bb_data):
     return "fg-edit-modal", bb_patch, notify(
         f"Edited functional group {selected_fg} of building block {bb_data[i]['name']}",
         "success",
+        duration=3000,
     )

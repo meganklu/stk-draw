@@ -48,7 +48,7 @@ def save_new_fgs(bb_data, selected_bb, new_fgs, description):
     name = bb_data[i]["name"]
     if not new_fgs:
         return no_update, no_update, no_update, notify(
-            f"No {description} functional groups found in building block {name}", "warning"
+            f"No {description} functional groups found in building block {name}", "warning", duration=4000
         )
     fgs = bb_data[i]["mol"]["functional_groups"] or []
     all_fgs = fgs + new_fgs
@@ -59,6 +59,7 @@ def save_new_fgs(bb_data, selected_bb, new_fgs, description):
     return bb_patch, fg_options(all_fgs), str(len(fgs)), notify(
         f"Added {count} {description} functional group{'s' if count > 1 else ''} to building block {name}",
         "success",
+        duration=4000,
     )
 
 
@@ -119,6 +120,7 @@ def delete_fg(n_clicks, selected, selected_bb, bb_data):
     return bb_patch, None, notify(
         f"Deleted functional group {selected} from building block {bb_data[i]['name']}",
         "success",
+        duration=3000,
     )
 
 

@@ -80,5 +80,5 @@ def optimize_gfnff(n_clicks, mol_data):
     mol_optimized = gfnff.optimize(mol)
     if mol_optimized:
         return mol_to_dict(mol_optimized), notify(
-            "Molecule optimized with GFN-FF", "success"
+            "Molecule optimized with GFN-FF", "success", duration=3000
         )

@@ -98,7 +98,7 @@ def bb_set_active(checked, bb_data):
     bb_patch = Patch()
     bb_patch[index]["active"] = bool(active)
     state = "active" if active else "inactive"
-    return bb_patch, notify(f"Set building block {name} {state}", "success")
+    return bb_patch, notify(f"Set building block {name} {state}", "success", duration=3000)
 
 
 @callback(
@@ -131,7 +131,7 @@ def bb_assign_vertices(n_clicks, selected_vertices, selected_bb, bb_data, graph_
     message = f"Assigned vertices {sorted(selected)} to building block {name}"
     for previous, ids in moved.items():
         message += f"\nRemoved vertices {ids} from building block {previous}"
-    return graph_patch, notify(message, "success")
+    return graph_patch, notify(message, "success", duration=3000)
 
 
 @callback(
@@ -153,10 +153,10 @@ def bb_show_assigned_vertices(n_clicks, selected_bb, bb_data, graph_data):
         if vertex.get("building_block") == name
     ]
     if not vertices:
-        return None, notify(f"No vertices assigned to building block {name}", "info")
+        return None, notify(f"No vertices assigned to building block {name}", "info", duration=4000)
     return (
         vertices,
-        notify(f"Highlighted assigned vertices {vertices} for building block {name}", "info"),
+        notify(f"Highlighted assigned vertices {vertices} for building block {name}", "info", duration=4000),
     )
 
 
@@ -186,12 +186,13 @@ def bb_remove_assignment(n_clicks, selected_vertices, graph_data):
         return no_update, notify(
             f"Vertices {sorted(selected)} are not assigned to a building block",
             "info",
+            duration=4000,
         )
     message = "\n".join(
         f"Removed vertices {ids} from building block {name}"
         for name, ids in removed.items()
     )
-    return graph_patch, notify(message, "success")
+    return graph_patch, notify(message, "success", duration=3000)
 
 
 @callback(

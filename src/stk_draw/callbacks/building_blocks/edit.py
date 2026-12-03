@@ -48,7 +48,7 @@ def add_new_bb(n_clicks, bb_data):
     }
     bb_patch = Patch()
     bb_patch.append(new_bb)
-    return bb_patch, str(len(bb_data)), "edit-bb", notify(f"Added building block {name}", "success")
+    return bb_patch, str(len(bb_data)), "edit-bb", notify(f"Added building block {name}", "success", duration=3000)
 
 
 @callback(
@@ -119,7 +119,7 @@ def delete_bb(n_clicks, selected_bb, bb_data, graph_data, graphs):
         reassign_vertices(graph_data, name, None),
         reassign_stashed_vertices(graphs, name, None),
         None,
-        notify(f"Deleted building block {name}", "success"),
+        notify(f"Deleted building block {name}", "success", duration=3000),
     )
 
 
@@ -145,10 +145,10 @@ def save_bb_name(name, selected_bb, bb_data, graph_data, graphs):
     if name == old_name:
         raise PreventUpdate  # set from the building block, not changed by the user
     if not name:
-        return no_update, no_update, no_update, old_name, notify("Building block name cannot be empty", "warning")
+        return no_update, no_update, no_update, old_name, notify("Building block name cannot be empty", "warning", duration=4000)
     if name in [bb["name"] for bb in bb_data]:
         # names must be unique
-        return no_update, no_update, no_update, old_name, notify(f"Building block {name} already exists", "warning")
+        return no_update, no_update, no_update, old_name, notify(f"Building block {name} already exists", "warning", duration=4000)
     bb_patch = Patch()
     bb_patch[i]["name"] = name
     return (
@@ -156,7 +156,7 @@ def save_bb_name(name, selected_bb, bb_data, graph_data, graphs):
         reassign_vertices(graph_data, old_name, name),
         reassign_stashed_vertices(graphs, old_name, name),
         no_update,
-        notify(f"Renamed building block {old_name} to {name}", "success"),
+        notify(f"Renamed building block {old_name} to {name}", "success", duration=3000),
     )
 
 
@@ -192,7 +192,7 @@ def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_d
         if not unchanged:
             mol = mol_to_dict(smiles_to_mol(smiles)) if smiles else ""
     except Exception:
-        return no_update, notify(f"Invalid SMILES {smiles}", "warning")
+        return no_update, notify(f"Invalid SMILES {smiles}", "warning", duration=4000)
     if unchanged:
         raise PreventUpdate  # same molecule (e.g. set from the building block)
     bb_patch = Patch()
@@ -205,7 +205,7 @@ def save_bb_smiles(n_submit, n_blur, tab, stack_state, smiles, selected_bb, bb_d
         message = f"Changed building block {bb['name']} SMILES to {smiles}"
     else:
         message = f"Removed molecule from building block {bb['name']}"
-    return bb_patch, notify(message, "success")
+    return bb_patch, notify(message, "success", duration=3000)
 
 
 @callback(
@@ -366,7 +366,7 @@ def change_bb_source(source, selected_bb, bb_data):
         bb_patch,
         no_update,
         no_update,
-        notify(f"Set building block {bb['name']} source to {source}", "success"),
+        notify(f"Set building block {bb['name']} source to {source}", "success", duration=3000),
     )
 
 
@@ -392,7 +392,7 @@ def confirm_bb_source_editor(n_clicks, selected_bb, bb_data):
         # The SMILES input is only set on selection, so it may be from
         # before the molecule was opened from a file
         smiles_from_dict(bb_data[i]["mol"]),
-        notify(f"Set building block {bb_data[i]['name']} source to {SOURCE_EDITOR}", "success"),
+        notify(f"Set building block {bb_data[i]['name']} source to {SOURCE_EDITOR}", "success", duration=3000),
     )
 
 
