@@ -19,6 +19,28 @@
         return [B.manipulate, B.erase, B.molBond, B.molAtom, B.molRing, B.molCharge];
     }
 
+    // With no charge, Kekule's charge button (shown while one atom is
+    // selected) reads "+/-" as text. Mark it with stkd-charge-zero so CSS
+    // (assets/styles.css) shows the charge tool's icon instead.
+    function patchChargeModifier() {
+        const proto = Kekule.Editor.ObjModifier.Charge.prototype;
+        if (proto._stkdPatched) {
+            return;
+        }
+        const load = proto.doLoadFromTargets;
+        proto.doLoadFromTargets = function (...args) {
+            const result = load.apply(this, args);
+            const widget = this.getWidget();
+            if (this._valueStorage.charge) {
+                widget.removeClassName("stkd-charge-zero");
+            } else {
+                widget.addClassName("stkd-charge-zero");
+            }
+            return result;
+        };
+        proto._stkdPatched = true;
+    }
+
     // Kekule's 2D atom color table (by atomic number) is shared by every
     // editor. Keep original colors for elements without stk-draw custom colors.
     let defaultAtomColors = null;
@@ -127,6 +149,7 @@
         // it a child that fills the editor div (which Dash sizes)
         const host = document.createElement("div");
         el.appendChild(host);
+        patchChargeModifier();
         const composer = new Kekule.Editor.Composer(host);
         composer.setDimension("100%", "100%");
         composer.setEnableStyleToolbar(false);

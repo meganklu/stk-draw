@@ -679,9 +679,87 @@
     background: var(--tab-hover-color) !important;
 }
 
-/* Kekule's icons are black images */
+/* Kekule's own icons are black images */
 [data-mantine-color-scheme="dark"] :is(.molecule-editor, .K-Top-Layer) .K-Button .K-Pri-Glyph-Content {
     filter: invert(0.85);
+}
+
+/* replaced Kekule icons:
+   - Tabler from the Iconify API
+   - IconOven from assets/icons (restyled to Tabler's 2px stroke) */
+:is(.molecule-editor, .K-Top-Layer) :is(
+    .K-Chem-NewDoc, .K-Chem-Undo, .K-Chem-Redo, .K-Chem-Copy, .K-Chem-Cut,
+    .K-Chem-Paste, .K-Chem-ZoomIn, .K-Chem-ZoomOut,
+    .K-Chem-SelectIaController, .K-Chem-BasicMolEraserIaController,
+    .K-Chem-MolBondIaController, .K-Chem-MolAtomIaController,
+    .K-Chem-MolRingIaController, .K-Chem-MolNodeChargeIaController,
+    .K-Chem-SelectIaController-Marquee, .K-Chem-SelectIaController-Lasso,
+    .K-Chem-SelectIaController-Brush, .K-Chem-SelectIaController-Ancestor,
+    .K-Chem-ClientDragScrollIaController, .K-Chem-Toggle-Select-State,
+    .K-Chem-MolNodeChargeIaController-Clear,
+    .K-Chem-MolNodeChargeIaController-Positive,
+    .K-Chem-MolNodeChargeIaController-Negative
+) > .K-Pri-Glyph-Content {
+    background-image: none !important;
+    background-color: currentColor;
+    filter: none !important;
+    -webkit-mask: var(--k-icon) center / 100% no-repeat;
+    mask: var(--k-icon) center / 100% no-repeat;
+}
+
+/* common toolbar */
+.K-Chem-NewDoc { --k-icon: url(https://api.iconify.design/tabler/file-plus.svg); }
+.K-Chem-Undo { --k-icon: url(https://api.iconify.design/tabler/arrow-back-up.svg); }
+.K-Chem-Redo { --k-icon: url(https://api.iconify.design/tabler/arrow-forward-up.svg); }
+.K-Chem-Copy { --k-icon: url(https://api.iconify.design/tabler/copy.svg); }
+.K-Chem-Cut { --k-icon: url(https://api.iconify.design/tabler/cut.svg); }
+.K-Chem-Paste { --k-icon: url(https://api.iconify.design/tabler/clipboard.svg); }
+.K-Chem-ZoomIn { --k-icon: url(https://api.iconify.design/tabler/zoom-in.svg); }
+.K-Chem-ZoomOut { --k-icon: url(https://api.iconify.design/tabler/zoom-out.svg); }
+
+/* main tools */
+.K-Chem-SelectIaController { --k-icon: url(https://api.iconify.design/tabler/pointer.svg); }
+.K-Chem-BasicMolEraserIaController { --k-icon: url(https://api.iconify.design/tabler/eraser.svg); }
+.K-Chem-MolBondIaController { --k-icon: url(https://api.iconify.design/tabler/stroke-straight.svg); }
+.K-Chem-MolAtomIaController { --k-icon: url(https://api.iconify.design/tabler/atom.svg); }
+.K-Chem-MolRingIaController { --k-icon: url(icons/iconoven-benzene-ring.svg); }
+.K-Chem-MolNodeChargeIaController { --k-icon: url(https://api.iconify.design/tabler/plus-minus.svg); }
+
+/* select sub-toolbar */
+.K-Chem-SelectIaController-Marquee { --k-icon: url(https://api.iconify.design/tabler/marquee-2.svg); }
+.K-Chem-SelectIaController-Lasso { --k-icon: url(https://api.iconify.design/tabler/lasso.svg); }
+.K-Chem-SelectIaController-Brush { --k-icon: url(https://api.iconify.design/tabler/brush.svg); }
+.K-Chem-SelectIaController-Ancestor { --k-icon: url(icons/iconoven-molecule.svg); }
+.K-Chem-ClientDragScrollIaController { --k-icon: url(https://api.iconify.design/tabler/hand-stop.svg); }
+.K-Chem-Toggle-Select-State { --k-icon: url(https://api.iconify.design/tabler/layers-selected.svg); }
+
+/* charge sub-toolbar */
+.K-Chem-MolNodeChargeIaController-Clear { --k-icon: url(https://api.iconify.design/tabler/circle-off.svg); }
+.K-Chem-MolNodeChargeIaController-Positive { --k-icon: url(https://api.iconify.design/tabler/circle-plus.svg); }
+.K-Chem-MolNodeChargeIaController-Negative { --k-icon: url(https://api.iconify.design/tabler/circle-minus.svg); }
+
+/* charge button while one atom is selected
+   with no charge (marked by assets/molecule_editor.js), the charge tool's icon instead of "+/-" text */
+:is(.molecule-editor, .K-Top-Layer) .K-Chem-Composer-ChargeModifier-Button.stkd-charge-zero > .K-Pri-Glyph-Content {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    filter: none !important;
+    -webkit-mask: url(https://api.iconify.design/tabler/plus-minus.svg) center / 100% no-repeat;
+    mask: url(https://api.iconify.design/tabler/plus-minus.svg) center / 100% no-repeat;
+}
+
+:is(.molecule-editor, .K-Top-Layer) .K-Chem-Composer-ChargeModifier-Button.stkd-charge-zero > .K-Text-Content {
+    display: none;
+}
+
+/* Dropdown arrows: the app's menu chevron, in the button's text color */
+:is(.molecule-editor, .K-Top-Layer) .K-Button.K-Kind-DropDown > .K-Assoc-Glyph-Content {
+    background-image: none !important;
+    background-color: currentColor;
+    -webkit-mask: url(https://api.iconify.design/tabler/chevron-down.svg) center / 100% no-repeat;
+    mask: url(https://api.iconify.design/tabler/chevron-down.svg) center / 100% no-repeat;
 }
 
 /* hover hints (assets/molecule_editor.js): styled like dmc.Tooltip */
