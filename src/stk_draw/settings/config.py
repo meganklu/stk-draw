@@ -6,12 +6,21 @@ Config
 Initial display settings shared by the layout and callbacks.
 """
 
+from settings.molecule_display_styles import (
+    DEFAULT_MOL_DISPLAY_STYLE,
+    MOL_DISPLAY_STYLES,
+)
+
 # Temporary settings for taking high resolution, consistent publication screenshots
 PUBLICATION_MODE = True
 
 # Tube and sphere radii of each view, and how much one button press changes them.
 GRAPH_RADII = {"tube": 0.05, "sphere": 0.15, "step": 0.01}
-MOL_RADII = {"tube": 0.15, "sphere": 0.45, "step": 0.03}
+MOL_RADII = {
+    "tube": MOL_DISPLAY_STYLES[DEFAULT_MOL_DISPLAY_STYLE]["tube"],
+    "sphere": MOL_DISPLAY_STYLES[DEFAULT_MOL_DISPLAY_STYLE]["sphere"],
+    "step": 0.03,
+}
 
 # Mesh state resolution for spheres and number of sides for tubes
 THETA_RESOLUTION = 150 if PUBLICATION_MODE else 30

@@ -9,6 +9,7 @@ from components.common.menus import (
 )
 from components.common.tooltip import with_tooltip
 from components.stk_molecule.modals import mol_optimize_modal
+from settings.molecule_display_styles import MOL_DISPLAY_STYLES
 from stko_utils.registry import OPTIMIZATION_METHODS
 
 
@@ -143,7 +144,15 @@ mol_view_dropdown = dmc.Menu(
                         submenu_target("Appearance"),
                         dmc.SubMenuDropdown(
                             [
-                                *radius_menu_items("mol"),
+                                dmc.MenuLabel("Molecule display style"),
+                                *(
+                                    dmc.MenuItem(
+                                        style["label"],
+                                        id={"type": "mol-display-style-button", "index": key},
+                                        n_clicks=0,
+                                    )
+                                    for key, style in MOL_DISPLAY_STYLES.items()
+                                ),
                                 dmc.MenuDivider(),
                                 dmc.MenuLabel("Atoms"),
                                 dmc.MenuItem(
@@ -158,6 +167,8 @@ mol_view_dropdown = dmc.Menu(
                                     n_clicks=0,
                                     disabled=False,
                                 ),
+                                dmc.MenuDivider(),
+                                *radius_menu_items("mol"),
                             ]
                         ),
                     ],
