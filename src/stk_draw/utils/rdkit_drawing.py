@@ -84,6 +84,7 @@ def draw_image(
     color_mode,
     add_atom_indices=False,
     highlights=None,
+    keep_geometry=False,
 ):
     """Draw a 2D image of an RDKit molecule as a base64 SVG data URI.
 
@@ -95,14 +96,18 @@ def draw_image(
     to the atom ids to highlight in that kind's color. Highlights are unfilled
     ellipses around the atoms, and atoms in several kinds get a ring split into
     one arc per color. Bonds are not highlighted.
+
+    keep_geometry draws the molecule's own 3D coordinates, projected onto the
+    xy plane, instead of computing a 2D layout.
     """
     # Remove explicit Hs if not including atom indices
     if not add_atom_indices:
         rdkit_mol = Chem.RemoveHs(rdkit_mol)
 
-    # Compute 2D molecular coordinates with Schrödinger's CoordGen library (better for alkyne bond angle)
-    rdDepictor.SetPreferCoordGen(True)
-    AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
+    if not keep_geometry:
+        # Compute 2D molecular coordinates with Schrödinger's CoordGen library (better for alkyne bond angle)
+        rdDepictor.SetPreferCoordGen(True)
+        AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
 
     _rotate_to_fit(rdkit_mol, width, height)
 
