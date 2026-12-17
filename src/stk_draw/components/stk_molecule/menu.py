@@ -141,7 +141,25 @@ mol_view_dropdown = dmc.Menu(
                 dmc.SubMenu(
                     [
                         submenu_target("Appearance"),
-                        dmc.SubMenuDropdown(radius_menu_items("mol")),
+                        dmc.SubMenuDropdown(
+                            [
+                                *radius_menu_items("mol"),
+                                dmc.MenuDivider(),
+                                dmc.MenuLabel("Atoms"),
+                                dmc.MenuItem(
+                                    "Show hydrogens",
+                                    id="mol-show-hs-button",
+                                    n_clicks=0,
+                                    disabled=True,
+                                ),
+                                dmc.MenuItem(
+                                    "Hide hydrogens",
+                                    id="mol-hide-hs-button",
+                                    n_clicks=0,
+                                    disabled=False,
+                                ),
+                            ]
+                        ),
                     ],
                     id="mol-appearance-dropdown",
                 ),
