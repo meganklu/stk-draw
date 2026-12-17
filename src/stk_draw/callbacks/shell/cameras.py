@@ -34,6 +34,17 @@ clientside_callback(
 )
 
 
+# Showing hydrogens keeps the camera but can extend past its clipping planes
+for prefix in ("mol", "bb"):
+    clientside_callback(
+        ClientsideFunction(namespace="camera", function_name="update_clipping_range"),
+        Input(f"{prefix}-bonds-mesh", "state"),
+        Input(f"{prefix}-atoms-mesh", "state"),
+        State(f"{prefix}-view", "id"),
+        prevent_initial_call=True,
+    )
+
+
 @callback(
     Output("sync-views-switch", "disabled"),
     Input("graph-card", "data-status"),

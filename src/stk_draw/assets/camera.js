@@ -183,6 +183,21 @@
             return window.dash_clientside.no_update;
         },
 
+        // Fit the near and far clipping planes to the new meshes without
+        // moving the camera.
+        // Prevent hydrogens from being cut off when after toggling hide -> show hydrogens
+        update_clipping_range: function (bondsState, atomsState, viewId) {
+            // Wait for the view to draw the new meshes
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                const view = window.stk_draw.getVtkView(viewId);
+                if (view) {
+                    view.renderer.resetCameraClippingRange();
+                    view.renderWindow.render();
+                }
+            }));
+            return window.dash_clientside.no_update;
+        },
+
         // Reset button: reset the view's camera, and while synced match the
         // other view to it. Resets after a rebuild go through
         // triggerResetCamera instead, so they don't move the other view
