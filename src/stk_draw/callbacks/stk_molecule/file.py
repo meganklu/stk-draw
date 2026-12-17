@@ -19,10 +19,10 @@ from components.common.notification import notify
 
 
 @callback(
-    Output("mol-save-as-bb-button", "disabled"),
+    Output("mol-add-to-bb-library-button", "disabled"),
     Input("mol", "data"),
 )
-def disable_mol_save_as_bb(mol_data):
+def disable_mol_add_to_bb_library(mol_data):
     return not (mol_data and mol_data.get("atomlite"))
 
 
@@ -31,13 +31,13 @@ def disable_mol_save_as_bb(mol_data):
     Output("bb-selected", "data", allow_duplicate=True),
     Output("bb-tabs", "value", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("mol-save-as-bb-button", "n_clicks"),
+    Input("mol-add-to-bb-library-button", "n_clicks"),
     State("mol", "data"),
     State("graph", "data"),
     State("bbs", "data"),
     prevent_initial_call=True,
 )
-def mol_save_as_bb(n_clicks, mol_data, graph_data, bb_data):
+def mol_add_to_bb_library(n_clicks, mol_data, graph_data, bb_data):
     if not n_clicks:
         raise PreventUpdate
     bb_data = bb_data or []
@@ -65,7 +65,7 @@ def mol_save_as_bb(n_clicks, mol_data, graph_data, bb_data):
     bb_patch = Patch()
     bb_patch.append(new_bb)
 
-    message = f"Saved molecule as building block {name}"
+    message = f"Added molecule to building block library as {name}"
     if graph_name and name != graph_name:
         message += f" (a building block named {graph_name} already exists)"
     return bb_patch, str(len(bb_data)), "edit-bb", notify(message, "success", duration=3000)

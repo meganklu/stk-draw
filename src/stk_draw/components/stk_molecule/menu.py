@@ -105,8 +105,8 @@ mol_file_dropdown = dmc.Menu(
         dmc.MenuDropdown(
             [
                 dmc.MenuItem(
-                    "Save as building block",
-                    id="mol-save-as-bb-button",
+                    "Add to building block library",
+                    id="mol-add-to-bb-library-button",
                     n_clicks=0,
                     disabled=True,
                 ),
