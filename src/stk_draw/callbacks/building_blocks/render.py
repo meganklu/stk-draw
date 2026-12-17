@@ -37,24 +37,26 @@ from utils.rdkit_drawing import draw_image
     Input("bb-selected", "data"),
     Input("mol-tube-radius", "data"),
     Input("mol-sphere-radius", "data"),
+    Input("mol-show-hs", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
     Input("bb-view-settled", "data"),
     Input("bbs", "data"),
     State("bb-rendered-atomlite", "data"),
 )
-def render_bb(selected_bb, tube_radius, sphere_radius, color_mode, vtk_settled, bb_data, rendered_atomlite):
+def render_bb(selected_bb, tube_radius, sphere_radius, show_hs, color_mode, vtk_settled, bb_data, rendered_atomlite):
     bb_mol_data = bb_data[int(selected_bb)]["mol"] if selected_bb else ""
     bb_atomlite = bb_mol_data["atomlite"] if bb_mol_data else None
     # Renames and functional group saves don't change what is drawn
     if ctx.triggered_id == "bbs" and bb_atomlite == rendered_atomlite:
         raise PreventUpdate
-    # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-toggle" else time.time()
+    # Keep the camera when only the atom colors or shown hydrogens change
+    keep_camera = ctx.triggered_id in ("color-mode-toggle", "mol-show-hs")
+    reset = no_update if keep_camera else time.time()
     if bb_mol_data:
         bb = mol_from_dict(bb_mol_data)
         return (
-            bonds_mesh_state(bb, sphere_radius, tube_radius, color_mode),
-            atoms_mesh_state(bb, sphere_radius, color_mode),
+            bonds_mesh_state(bb, sphere_radius, tube_radius, color_mode, show_hs),
+            atoms_mesh_state(bb, sphere_radius, color_mode, show_hs),
             reset,
             bb_atomlite,
             False,

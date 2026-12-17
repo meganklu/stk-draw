@@ -23,6 +23,7 @@ mol_stores = html.Div(
         # Also used by the building block view
         dcc.Store(id="mol-tube-radius", data=MOL_RADII["tube"], storage_type="local"),
         dcc.Store(id="mol-sphere-radius", data=MOL_RADII["sphere"], storage_type="local"),
+        dcc.Store(id="mol-show-hs", data=True, storage_type="local"),
         # Set by assets/vtk_utils.js once the view has finished mounting
         dcc.Store(id="mol-view-settled"),
     ],

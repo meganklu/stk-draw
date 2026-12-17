@@ -19,6 +19,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from stk_utils.functional_group import fg_type_label
+from stk_utils.hydrogens import visible_atoms
 from stk_utils.stk_dict import mol_from_dict
 from mesh_states.selection import highlight_spheres_mesh_state
 from components.common.notification import notify
@@ -182,11 +183,12 @@ def enable_deselect_fg_atoms(selected):
     Output("bb-highlight-atoms-rep", "actor"),
     Input("bb-selected-atoms", "data"),
     Input("mol-sphere-radius", "data"),
+    Input("mol-show-hs", "data"),
     Input("bb-selected", "data"),
     Input("bbs", "data"),
     Input("bb-tabs", "value"),
 )
-def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_data, tab):
+def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, show_hs, selected_bb, bb_data, tab):
     # Only highlight on the edit functional groups tab (the view is shared)
     if "bb-selected.data" in ctx.triggered_prop_ids or tab != "edit-fg":
         return no_update, {"visibility": False}
@@ -197,7 +199,10 @@ def render_fg_bb_selected_atoms(selected_atoms, sphere_radius, selected_bb, bb_d
             all_positions = bb.get_position_matrix()
             if any(id >= len(all_positions) for id in selected_atoms):
                 return no_update, {"visibility": False}
-            positions = [all_positions[id] for id in selected_atoms]
+            visible_ids = {atom.get_id() for atom in visible_atoms(bb, show_hs)}
+            positions = [all_positions[id] for id in selected_atoms if id in visible_ids]
+            if not positions:
+                return no_update, {"visibility": False}
             return (
                 highlight_spheres_mesh_state(positions, sphere_radius),
                 {"visibility": True},
