@@ -19,6 +19,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from stk_utils.atom_labels import stk_atom_options
+from stk_utils.building_blocks import SOURCE_FILE, bb_source
 from stk_utils.functional_group import GENERIC_TYPE
 from stk_utils.stk_dict import mol_from_dict, rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
@@ -118,6 +119,7 @@ def draw_edit_fg(values, highlighted, selected_bb, bb_data, color_mode):
                 color_mode,
                 add_atom_indices=True,
                 highlights=highlights,
+                keep_geometry=bb_source(bb_data[int(selected_bb)]) == SOURCE_FILE,
             )
     return None
 

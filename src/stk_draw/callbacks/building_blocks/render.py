@@ -16,6 +16,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 import time
+from stk_utils.building_blocks import SOURCE_FILE, bb_source
 from stk_utils.stk_dict import (
     mol_from_dict,
     rdkit_mol_from_dict,
@@ -84,9 +85,15 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 )
 def draw_bb(selected_bb, bb_data, color_mode):
     if selected_bb:
-        bb_mol_data = bb_data[int(selected_bb)]["mol"]
-        if bb_mol_data:
-            src = draw_image(rdkit_mol_from_dict(bb_mol_data), 500, 300, color_mode)
+        bb = bb_data[int(selected_bb)]
+        if bb["mol"]:
+            src = draw_image(
+                rdkit_mol_from_dict(bb["mol"]),
+                500,
+                300,
+                color_mode,
+                keep_geometry=bb_source(bb) == SOURCE_FILE,
+            )
             return src, "horizontal-card"
     return None, "horizontal-card no-image"
 

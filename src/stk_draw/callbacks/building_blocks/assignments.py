@@ -28,6 +28,7 @@ from components.building_blocks.modals import (
     BB_IMAGE_WIDTH,
     bb_set_active_switches,
 )
+from stk_utils.building_blocks import SOURCE_FILE, bb_source
 from stk_utils.stk_dict import rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
 from components.common.notification import notify
@@ -59,7 +60,13 @@ def open_set_active_modal(n_clicks, bb_data, graph_data, color_mode):
     for bb in bb_data:
         rdkit_mol = rdkit_mol_from_dict(bb["mol"])
         images.append(
-            draw_image(rdkit_mol, BB_IMAGE_WIDTH, BB_IMAGE_HEIGHT, color_mode)
+            draw_image(
+                rdkit_mol,
+                BB_IMAGE_WIDTH,
+                BB_IMAGE_HEIGHT,
+                color_mode,
+                keep_geometry=bb_source(bb) == SOURCE_FILE,
+            )
             if rdkit_mol is not None and rdkit_mol.GetNumAtoms()
             else None
         )
