@@ -25,6 +25,7 @@ from settings.molecule_display_styles import MOL_DISPLAY_STYLES
 @callback(
     Output("mol-tube-radius", "data", allow_duplicate=True),
     Output("mol-sphere-radius", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input({"type": "mol-display-style-button", "index": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
@@ -33,7 +34,15 @@ def set_display_style(n_clicks):
     if not ctx.triggered_id or not any(n_clicks):
         raise PreventUpdate
     style = MOL_DISPLAY_STYLES[ctx.triggered_id["index"]]
-    return style["tube"], style["sphere"]
+    return (
+        style["tube"],
+        style["sphere"],
+        notify(
+            f"Molecule display style set to {style['label'].lower()}",
+            "success",
+            duration=3000,
+        ),
+    )
 
 
 @callback(
