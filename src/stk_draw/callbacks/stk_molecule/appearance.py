@@ -13,6 +13,7 @@ from dash import (
     Output,
 )
 from callbacks.common.radius import radius_callbacks
+from components.common.notification import notify
 from settings.config import MOL_RADII
 
 
@@ -21,20 +22,22 @@ radius_callbacks("mol", MOL_RADII)
 
 @callback(
     Output("mol-show-hs", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("mol-show-hs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def show_hs(n_clicks):
-    return True
+    return True, notify("Hydrogens shown", "success", duration=3000)
 
 
 @callback(
     Output("mol-show-hs", "data", allow_duplicate=True),
+    Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("mol-hide-hs-button", "n_clicks"),
     prevent_initial_call=True,
 )
 def hide_hs(n_clicks):
-    return False
+    return False, notify("Hydrogens hidden", "success", duration=3000)
 
 
 @callback(
