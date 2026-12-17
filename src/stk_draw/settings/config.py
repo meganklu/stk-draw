@@ -12,7 +12,7 @@ from settings.molecule_display_styles import (
 )
 
 # Temporary settings for taking high resolution, consistent publication screenshots
-PUBLICATION_MODE = True
+PUBLICATION_MODE = False
 
 # Tube and sphere radii of each view, and how much one button press changes them.
 GRAPH_RADII = {"tube": 0.05, "sphere": 0.15, "step": 0.01}
