@@ -14,12 +14,12 @@ from stk_utils.pyvista_info import get_pyvista_atom_info, get_pyvista_bond_info
 from settings.config import THETA_RESOLUTION, PHI_RESOLUTION, N_SIDES
 from mesh_states.empty import EMPTY_COLORED_MESH_STATE
 
-def bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode="light"):
+def bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode="light", show_hs=True):
     """
     Create mesh state for tubes around the bonds.
     """
     points, lines, colors = get_pyvista_bond_info(
-        mol, sphere_radius, tube_radius, color_mode
+        mol, sphere_radius, tube_radius, color_mode, show_hs
     )
     lines = pv.PolyData(
         points,
@@ -32,11 +32,11 @@ def bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode="light"):
     return to_mesh_state(tubes, field_to_keep="colors")
 
 
-def atoms_mesh_state(mol, sphere_radius, color_mode="light"):
+def atoms_mesh_state(mol, sphere_radius, color_mode="light", show_hs=True):
     """
     Create mesh state for spheres at the atoms.
     """
-    atom_positions, atom_colors = get_pyvista_atom_info(mol, color_mode)
+    atom_positions, atom_colors = get_pyvista_atom_info(mol, color_mode, show_hs)
     lines = pv.PolyData(
         atom_positions,
     )
