@@ -38,6 +38,7 @@ DEFAULT_PALETTE = (
     (127, 127, 127),
     (188, 189, 34),
     (23, 190, 207),
+    (252, 194, 2),
 )
 
 # Topology graph edges (VTK's default actor color)
