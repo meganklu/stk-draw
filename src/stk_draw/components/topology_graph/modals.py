@@ -1,4 +1,3 @@
-from dash import html
 import dash_mantine_components as dmc
 
 from components.common.tooltip import with_tooltip
@@ -46,38 +45,6 @@ graph_stk_graph_modal = dmc.Modal(
     ],
     id="graph-stk-graph-modal",
     title="stk graph",
-    size="lg",
-    centered=True,
-    opened=False,
-)
-
-
-graph_stk_code_modal = dmc.Modal(
-    [
-        dmc.Group(
-            children=[
-                dmc.Button(
-                    "Export stk code (.py)",
-                    id="graph-export-stk-code-button",
-                    n_clicks=0,
-                ),
-            ],
-            justify="center",
-            mb="xs",
-            className="menu-row",
-        ),
-        dmc.CodeHighlight(
-            code="",
-            id="graph-stk-code-highlight",
-            language="python",
-            defaultExpanded=False,
-            maxCollapsedHeight=500,
-            withCopyButton=True,
-            withExpandButton=True,
-        ),
-    ],
-    id="graph-stk-code-modal",
-    title="stk code",
     size="lg",
     centered=True,
     opened=False,

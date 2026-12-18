@@ -1,10 +1,9 @@
 """
-Topology Graph File Callbacks
-=============================
+New Topology Graph Callbacks
+============================
 
 
-Callbacks for creating topology graphs (opening and saving are in
-callbacks/shell/open.py and callbacks/shell/save.py).
+Callback for the new graph menu's empty graph item.
 """
 
 from dash import (

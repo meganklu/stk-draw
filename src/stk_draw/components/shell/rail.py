@@ -3,11 +3,15 @@ import dash_mantine_components as dmc
 
 from components.common.icons import icon_button
 from components.common.tooltip import with_tooltip
-from components.shell.modals import (
+from components.shell.export_modals import (
     export_images_downloads,
     export_images_modal,
     export_molecules_downloads,
     export_molecules_modal,
+    export_stk_code_download,
+    export_stk_code_modal,
+)
+from components.shell.file_modals import (
     open_modal,
     open_stores,
     save_download,
@@ -99,6 +103,8 @@ rail = dmc.Card(
             label="Build molecule to sync views",
             position="right",
         ),
+        export_stk_code_modal,
+        export_stk_code_download,
         export_images_modal,
         export_images_downloads,
         export_molecules_modal,

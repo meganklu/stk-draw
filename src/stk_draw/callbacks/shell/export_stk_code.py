@@ -1,10 +1,10 @@
 """
-Topology Graph Export Callbacks
-===============================
+Export stk Code Callbacks
+=========================
 
 
-Callbacks for exporting the topology graph as stk code (its image is
-exported from the rail, see callbacks/shell/export_images.py).
+Callbacks for the export stk code modal, opened by the rail's code button,
+which shows and exports the topology graph as stk code.
 """
 
 from dash import (
@@ -18,7 +18,7 @@ from components.common.notification import notify
 
 
 @callback(
-    Output("graph-stk-code-modal", "opened"),
+    Output("export-stk-code-modal", "opened"),
     Input("rail-stk-code-button", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -27,7 +27,7 @@ def open_stk_code_modal(n_clicks):
 
 
 @callback(
-    Output("graph-stk-code-highlight", "code"),
+    Output("export-stk-code-highlight", "code"),
     Input("graph", "data"),
 )
 def generate_stk_code(graph_data):
@@ -36,9 +36,9 @@ def generate_stk_code(graph_data):
 
 
 @callback(
-    Output("graph-stk-code-download", "data"),
-    Input("graph-export-stk-code-button", "n_clicks"),
-    State("graph-stk-code-highlight", "code"),
+    Output("export-stk-code-download", "data"),
+    Input("export-stk-code-button", "n_clicks"),
+    State("export-stk-code-highlight", "code"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
@@ -51,7 +51,7 @@ def export_stk_code(n_clicks, stk_code, graph_data):
 
 @callback(
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("graph-stk-code-download", "data"),
+    Input("export-stk-code-download", "data"),
     prevent_initial_call=True,
 )
 def export_stk_code_message(export_data):

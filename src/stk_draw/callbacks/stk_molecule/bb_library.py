@@ -1,9 +1,9 @@
 """
-stk Molecule File Callbacks
-=============================
+Building Block Library Callbacks
+================================
 
 
-Callbacks for saving stk molecules.
+Callbacks for the molecule card's add to building block library button.
 """
 
 from dash import (

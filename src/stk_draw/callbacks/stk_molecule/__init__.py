@@ -1,9 +1,8 @@
 # Importing the modules registers their callbacks
 from . import (  # noqa: F401
     appearance,
+    bb_library,
     construction,
-    export,
-    file,
     hover,
     optimization,
     render,

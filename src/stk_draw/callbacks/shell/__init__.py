@@ -4,6 +4,7 @@ from . import (  # noqa: F401
     color_mode,
     export_images,
     export_molecules,
+    export_stk_code,
     hotkeys,
     nav_drawer,
     navigation,
