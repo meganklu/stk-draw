@@ -51,6 +51,38 @@ graph_stk_graph_modal = dmc.Modal(
 )
 
 
+graph_new_confirm_modal = dmc.Modal(
+    [
+        dmc.Text(
+            "A new empty topology graph replaces the current topology graph. This can't be undone.",
+            mb="md",
+        ),
+        dmc.Group(
+            [
+                dmc.Button(
+                    "Cancel",
+                    id="graph-new-confirm-cancel-button",
+                    variant="default",
+                    n_clicks=0,
+                ),
+                dmc.Button(
+                    "Replace topology graph",
+                    id="graph-new-confirm-button",
+                    color="red",
+                    n_clicks=0,
+                ),
+            ],
+            className="modal-footer",
+            justify="flex-end",
+        ),
+    ],
+    id="graph-new-confirm-modal",
+    title="New topology graph",
+    centered=True,
+    opened=False,
+)
+
+
 def graph_vertex_color_inputs(graph):
     children = []
     for vertex_type, (r, g, b) in graph.vertex_type_colors.items():

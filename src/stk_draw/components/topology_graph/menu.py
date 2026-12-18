@@ -7,6 +7,7 @@ from components.common.tooltip import with_tooltip
 from settings.hotkeys import hotkey_kbd
 from components.topology_types.panels import type_panels
 from components.topology_graph.modals import (
+    graph_new_confirm_modal,
     graph_stk_graph_modal,
     graph_vertex_colors_modal,
     graph_bb_colors_modal,
@@ -20,12 +21,17 @@ graph_new_menu = dmc.Menu(
         dmc.MenuTarget(
             icon_tooltip(
                 icon_button("graph-new-menu-button", "tabler:file-plus", "New graph"),
-                "New graph",
+                "New topology graph",
             ),
         ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("Empty graph", id="graph-new-button", n_clicks=0),
+                dmc.MenuItem(
+                    "Empty",
+                    id="graph-new-button",
+                    n_clicks=0,
+                    rightSection=hotkey_kbd("graph-new"),
+                ),
                 dmc.MenuItem(
                     "From stk",
                     id="graph-stk-graph-modal-button",
@@ -298,6 +304,7 @@ graph_menu = html.Div(
             className="menu-row",
         ),
         type_panels,
+        graph_new_confirm_modal,
         graph_stk_graph_modal,
         graph_vertex_colors_modal,
         graph_bb_colors_modal,
