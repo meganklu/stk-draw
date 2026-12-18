@@ -26,6 +26,17 @@
         return null;
     };
 
+    // react-vtk-js Views reset their camera when R is pressed while the mouse
+    // is over them (hasFocus, set on mouse enter).
+    // Keep hasFocus false to disable hotkey
+    function disableResetKey(instance) {
+        Object.defineProperty(instance, "hasFocus", {
+            get: () => false,
+            set: () => {},
+            configurable: true,
+        });
+    }
+
     // dash_vtk drops mesh updates that arrive while its lazy components are
     // still mounting, which leaves a new view blank. Each mount adds actors, so
     // once a view's count stops changing, ask for its meshes again. The modal
@@ -50,6 +61,7 @@
             }
             let view = watched.get(id);
             if (!view || view.instance !== instance) {
+                disableResetKey(instance);
                 view = { instance, mountedAt: now, lastChange: now, count: null, sentCount: null };
                 watched.set(id, view);
             }
