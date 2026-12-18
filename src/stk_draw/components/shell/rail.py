@@ -3,6 +3,7 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.tooltip import with_tooltip
+from components.shell.modals import export_images_downloads, export_images_modal
 from components.topology_graph.menu import graph_upload
 
 
@@ -55,6 +56,26 @@ rail = dmc.Card(
             label="Save topology graph",
             position="right",
         ),
+        with_tooltip(
+            rail_button(
+                "rail-stk-code-button",
+                "tabler:code",
+                "Export stk code",
+            ),
+            id="rail-stk-code-tooltip",
+            label="Export stk code",
+            position="right",
+        ),
+        with_tooltip(
+            rail_button(
+                "rail-export-images-button",
+                "tabler:photo",
+                "Export images",
+            ),
+            id="rail-export-images-tooltip",
+            label="Export images",
+            position="right",
+        ),
         html.Div(className="rail-divider"),
         # Icon, color and tooltip set in callbacks/shell/cameras.py
         with_tooltip(
@@ -68,6 +89,8 @@ rail = dmc.Card(
             label="Build molecule to sync views",
             position="right",
         ),
+        export_images_modal,
+        export_images_downloads,
     ],
     id="rail",
     withBorder=True,

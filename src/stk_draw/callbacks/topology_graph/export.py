@@ -31,9 +31,10 @@ clientside_callback(
 @callback(
     Output("graph-stk-code-modal", "opened"),
     Input("graph-stk-code-modal-button", "n_clicks"),
+    Input("rail-stk-code-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_stk_code_modal(n_clicks):
+def open_stk_code_modal(menu_clicks, rail_clicks):
     return True
 
 
