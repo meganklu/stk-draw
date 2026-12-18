@@ -35,8 +35,13 @@ HOTKEYS = {
         "button": "rail-save-button",
     },
     # New graph
+    "graph-new": {
+        "keys": "ctrl+g,cmd+g",
+        "scope": "graph",
+        "button": "graph-new-button",
+    },
     "graph-stk-graph-modal": {
-        "keys": "ctrl+shift+o,shift+cmd+o",
+        "keys": "ctrl+shift+g,shift+cmd+g",
         "scope": "graph",
         "button": "graph-stk-graph-modal-button",
     },
