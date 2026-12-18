@@ -36,3 +36,21 @@ def part_card(checkbox, children=None, right=None, **kwargs):
 def part_cards(cards):
     """The part cards of a modal, spaced like the rest of its content."""
     return dmc.Stack(cards, gap="sm", mt="xs")
+
+
+def bbs_card(prefix: str, **kwargs):
+    """Card with a checkbox for every building block ("<prefix>-bbs-checkbox",
+    checked when every building block is and indeterminate when only some
+    are) and one for each ("<prefix>-bbs", filled into
+    "<prefix>-bb-checkboxes")."""
+    return part_card(
+        dmc.Checkbox(id=f"{prefix}-bbs-checkbox", label="Building blocks"),
+        dmc.CheckboxGroup(
+            dmc.Stack(id=f"{prefix}-bb-checkboxes", gap="sm"),
+            id=f"{prefix}-bbs",
+            value=[],
+            pl="xl",
+            **{"aria-label": "Building blocks"},
+        ),
+        **kwargs,
+    )
