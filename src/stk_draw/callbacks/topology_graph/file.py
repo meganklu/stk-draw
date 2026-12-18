@@ -3,8 +3,8 @@ Topology Graph File Callbacks
 =============================
 
 
-Callbacks for creating and opening topology graphs (saving is in
-callbacks/shell/save.py).
+Callbacks for creating topology graphs (opening and saving are in
+callbacks/shell/open.py and callbacks/shell/save.py).
 """
 
 from dash import (
@@ -12,20 +12,14 @@ from dash import (
     Input,
     Output,
     State,
-    no_update,
-    ALL,
 )
 from dash.exceptions import PreventUpdate
 from topology_graph.topology_graph import TopologyGraph
 from topology_types.registry import (
     TOPOLOGY_TYPES,
     topology_type_from_path,
-    topology_type_path,
 )
 from components.common.notification import notify
-from workspace.file import GRAPH, WORKSPACE_KEY
-import json
-import base64
 
 
 @callback(
@@ -49,70 +43,4 @@ def new_graph(n_clicks, pathname):
         None,
         None,
         notify(f"New {label} topology graph created", "success", duration=3000),
-    )
-
-
-@callback(
-    Output("graph", "data", allow_duplicate=True),
-    Output("graphs", "data", allow_duplicate=True),
-    Output("url", "pathname", allow_duplicate=True),
-    Output("graph-selected-vertices", "data", allow_duplicate=True),
-    Output("graph-selected-edges", "data", allow_duplicate=True),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Output({"type": "graph-upload", "index": ALL}, "contents"),
-    Input({"type": "graph-upload", "index": ALL}, "contents"),
-    State({"type": "graph-upload", "index": ALL}, "filename"),
-    State("url", "pathname"),
-    State("graphs", "data"),
-    prevent_initial_call=True,
-)
-def open_from_file(all_contents, all_filenames, pathname, graphs):
-    """Shared by every ``graph_upload`` upload.
-
-    A graph of another topology type replaces that type's graph and opens
-    it, keeping the open type's graph. A graph without a type (saved before
-    graphs had types) opens as the open type.
-    """
-    contents, filename = next(
-        ((c, f) for c, f in zip(all_contents, all_filenames) if c),
-        (None, None),
-    )
-    if not contents:
-        raise PreventUpdate
-    # Clear every upload so the same file can be opened again
-    cleared = [None] * len(all_contents)
-    page_type = topology_type_from_path(pathname)
-    content_type, content_string = contents.split(",")
-    graph_data_string = base64.b64decode(content_string)
-    try:
-        graph_data = json.loads(graph_data_string)
-        # Until the open modal: a workspace file opens its graph
-        if WORKSPACE_KEY in graph_data:
-            graph_data = graph_data[GRAPH]
-        graph_data["type"] = graph_data.get("type") or page_type
-        if graph_data["type"] not in TOPOLOGY_TYPES:
-            raise ValueError(f"Unknown topology type {graph_data['type']}")
-        graph = TopologyGraph.from_dict(graph_data)
-    except Exception:
-        return (
-            no_update,
-            no_update,
-            no_update,
-            no_update,
-            no_update,
-            notify(f"Unable to open file {filename}", "danger", duration=4000),
-            cleared,
-        )
-    message = notify(f"Opened topology graph from file {filename}", "success", duration=3000)
-    if graph.type == page_type:
-        return graph.to_dict(), no_update, no_update, None, None, message, cleared
-    # Shown once its type opens (see type_switch.switch_type_graph)
-    return (
-        no_update,
-        {**graphs, graph.type: graph.to_dict()},
-        topology_type_path(graph.type),
-        no_update,
-        no_update,
-        message,
-        cleared,
     )

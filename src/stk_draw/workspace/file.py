@@ -20,6 +20,8 @@ Topology graph files saved before workspace files hold just the graph and do not
 have a version key.
 """
 
+import json
+
 WORKSPACE_KEY = "stk_draw_workspace"
 WORKSPACE_VERSION = 1
 
@@ -81,3 +83,23 @@ def workspace_filename(name: str, parts: list[str]) -> str:
 def workspace_noun(parts: list[str]) -> str:
     """What a file with these parts is called in buttons and messages."""
     return PARTS[parts[0]] if len(parts) == 1 else "workspace"
+
+
+def read_workspace(text: str | bytes) -> dict:
+    """The workspace in an opened .json file, with its parts under their keys.
+    A topology graph file from before workspace files becomes a workspace
+    holding just its graph.
+
+    Raises:
+        ValueError: If the file isn't a workspace or topology graph file.
+    """
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("Not a workspace or topology graph file")
+    if WORKSPACE_KEY not in data:
+        if "vertices" not in data:
+            raise ValueError("Not a workspace or topology graph file")
+        return {WORKSPACE_KEY: WORKSPACE_VERSION, GRAPH: data}
+    if not any(part in data for part in PARTS):
+        raise ValueError("The file contains no topology graph, building blocks, or molecule")
+    return data

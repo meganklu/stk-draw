@@ -101,6 +101,28 @@
     border-color: var(--mantine-primary-color-filled);
 }
 
+/* an alert holding a control below its message: the icon stays beside the
+   message's first line, and the control takes the alert's full width below
+   both */
+.alert-with-control .mantine-Alert-wrapper {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+}
+
+.alert-with-control .mantine-Alert-body,
+.alert-with-control .mantine-Alert-message {
+    display: contents;
+}
+
+.alert-with-control .mantine-Alert-message > * {
+    grid-column: 2;
+}
+
+.alert-with-control .mantine-Alert-message > .mantine-SegmentedControl-root {
+    grid-column: 1 / -1;
+}
+
 /* the checkbox and what's beside it, then one row per child; what's beside
    the checkbox moves below the first child when there's no room for both */
 .part-card {

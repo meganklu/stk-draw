@@ -99,7 +99,8 @@ def open_save_modal(n_clicks, graph_data, bb_data, mol_data):
 def sync_save_selection(
     all_checked, selected, graph_checked, mol_checked, graph_data, bb_data
 ):
-    """Keep the selection one that can be opened.
+    """Adjust the checkboxes so they only ever describe something that can
+    be opened later.
 
     The "Building blocks" checkbox selects or clears every building block,
     and shows whether all or only some are selected. A molecule only opens

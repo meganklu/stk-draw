@@ -8,6 +8,7 @@ from . import (  # noqa: F401
     nav_drawer,
     navigation,
     notifications,
+    open,
     save,
     workspace,
 )

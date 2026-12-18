@@ -28,20 +28,35 @@ import stk
     Output("mol-alert", "children"),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Output("mol-optimizer", "data", allow_duplicate=True),
+    Output("open-molecule", "data", allow_duplicate=True),
     Input("graph", "data"),
     Input("bbs", "data"),
     State("mol-optimizer", "data"),
     State("graph-drag-info", "data"),
     State("mol", "data"),
+    State("open-molecule", "data"),
     # Build on page load
     prevent_initial_call="initial_duplicate",
 )
-def build_mol(graph_data, bb_data, request, drag, mol_data):
+def build_mol(graph_data, bb_data, request, drag, mol_data, opened_mol):
     if ctx.triggered_id is None and mol_data:
         # Keep stored molecule loaded with page
         raise PreventUpdate
     if drag and drag["dragging"]:
         raise PreventUpdate  # only rebuild after vertex dragging is complete
+
+    notifications = no_update
+    cleared_request = no_update
+    if request:
+        # The running optimization was for the old molecule
+        # Clearing the request drops its result when it arrives
+        notifications = optimization_canceled(request, "the molecule was rebuilt")
+        cleared_request = None
+
+    if opened_mol and opened_mol["graph"] == graph_data:
+        # An opened molecule (callbacks/shell/open.py), which may have been
+        # optimized, replaces the one built from its graph
+        return opened_mol["mol"], None, notifications, cleared_request, None
 
     mol = None
     error = None
@@ -56,17 +71,10 @@ def build_mol(graph_data, bb_data, request, drag, mol_data):
             f"Unable to build stk molecule: {type(e).__name__}: {e}", "danger"
         )
 
-    notifications = no_update
-    cleared_request = no_update
-    if request:
-        # The running optimization was for the old molecule
-        # Clearing the request drops its result when it arrives
-        notifications = optimization_canceled(request, "the molecule was rebuilt")
-        cleared_request = None
-
     return (
         None if mol is None else mol_to_dict(mol),
         error,
         notifications,
         cleared_request,
+        no_update,
     )

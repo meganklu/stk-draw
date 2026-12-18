@@ -8,6 +8,8 @@ from components.shell.modals import (
     export_images_modal,
     export_molecules_downloads,
     export_molecules_modal,
+    open_modal,
+    open_stores,
     save_download,
     save_modal,
 )
@@ -105,6 +107,8 @@ rail = dmc.Card(
         export_molecules_downloads,
         save_modal,
         save_download,
+        open_modal,
+        open_stores,
     ],
     id="rail",
     withBorder=True,
