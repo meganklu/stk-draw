@@ -225,7 +225,7 @@ def run_optimization(n_clicks, method_key, values, checked, saved_params, runnin
     request = {"method": method.key, "params": params, "notification": notification}
     return (
         False,
-        {**(saved_params or {}), method.key: params},
+        {**(saved_params or {}), method.key: method.without_derived(params)},
         request,
         notifications,
     )
@@ -250,7 +250,7 @@ def optimize_mol(request, mol_data, graph_data, bb_data):
                 mol = build(graph_data, bb_data, method.optimizer(request["params"]))
             else:
                 mol = mol_from_dict(mol_data)
-                mol = method.optimizer(request["params"], mol).optimize(mol)
+                mol = method.optimizer(request["params"]).optimize(mol)
     except Exception as e:
         # Keep the molecule as it was
         return optimization_result(request, optimization_failed(request, method, e))

@@ -35,7 +35,7 @@ METAL_OPTIMIZER = OptimizationMethod(
         Parameter("max_iterations", "Max iterations", "int", 500,
                   "Number of iteractions to run.", min=1, step=100),
     ),
-    make_optimizer=lambda params, derived: stko.MetalOptimizer(**params),
+    make_optimizer=lambda params: stko.MetalOptimizer(**params),
 )
 
 
@@ -45,7 +45,7 @@ UFF = OptimizationMethod(
     description="Uses the UFF force field in rdkit to optimize molecules. Runs on the constructed molecule (stko).",
     stage="molecule",
     parameters=(IGNORE_INTER_INTERACTIONS,),
-    make_optimizer=lambda params, derived: stko.UFF(**params),
+    make_optimizer=lambda params: stko.UFF(**params),
 )
 
 
@@ -55,7 +55,7 @@ MMFF = OptimizationMethod(
     description="Uses the MMFF force field in rdkit to optimize molecules. Runs on the constructed molecule (stko).",
     stage="molecule",
     parameters=(IGNORE_INTER_INTERACTIONS,),
-    make_optimizer=lambda params, derived: stko.MMFF(**params),
+    make_optimizer=lambda params: stko.MMFF(**params),
 )
 
 
@@ -69,5 +69,5 @@ ETKDG = OptimizationMethod(
                   "The random seed to use.",
                   min=0, max=RANDOM_SEED_MAX, step=1),
     ),
-    make_optimizer=lambda params, derived: stko.ETKDG(**params),
+    make_optimizer=lambda params: stko.ETKDG(**params),
 )

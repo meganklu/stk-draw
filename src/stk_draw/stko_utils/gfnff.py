@@ -52,11 +52,11 @@ SOLVENTS = (
 )
 
 
-def make_gfnff(params: dict, derived: dict):
+def make_gfnff(params: dict):
     """Harmonic GFN-FF to pull long bonds in then full GFN-FF."""
     solvent = "" if params["solvent"] == VACUUM else params["solvent"]
     shared = {
-        "charge": derived["charge"],
+        "charge": params["charge"],
         "solvent": solvent,
         "fmax": params["fmax"],
         "max_steps": params["max_steps"],

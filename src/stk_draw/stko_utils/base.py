@@ -100,12 +100,27 @@ class Parameter:
 
 @dataclass(frozen=True)
 class DerivedParameter:
-    """A value taken from the molecule, shown in the form but not editable."""
+    """
+    A value set from the molecule each time the form opens (or is reset),
+    which the user can then change. Not saved between runs, since it
+    belongs to the molecule.
+    """
 
     name: str
     label: str
     description: str
     compute: Callable[[stk.Molecule], Any]
+    kind: ParameterKind = "int"
+    min: float | None = None
+    max: float | None = None
+    step: float | None = None
+
+    def parameter(self, default: Any = None) -> Parameter:
+        """This value as a form parameter, defaulting to `default`."""
+        return Parameter(
+            self.name, self.label, self.kind, default, self.description,
+            min=self.min, max=self.max, step=self.step,
+        )
 
 
 @dataclass(frozen=True)
@@ -118,9 +133,10 @@ class OptimizationMethod:
         description: Shown at the top of the optimize modal.
         stage: ``"build"`` or ``"molecule"`` (see the module docstring).
         parameters: The values the user can set.
-        make_optimizer: (cleaned parameters, derived parameters) -> stk or
-            stko optimizer.
-        derived_parameters: Values taken from the molecule.
+        make_optimizer: cleaned parameters (derived ones included) -> stk
+            or stko optimizer.
+        derived_parameters: Values set from the molecule, which the user
+            can change.
         noun: Name for use in a sentence (e.g., ``"metal optimizer"`` in
             "Run metal optimizer"). Defaults to the label, for names and
             acronyms that keep their capitals.
@@ -131,13 +147,22 @@ class OptimizationMethod:
     description: str
     stage: Stage
     parameters: tuple[Parameter, ...]
-    make_optimizer: Callable[[dict, dict], Any]
+    make_optimizer: Callable[[dict], Any]
     derived_parameters: tuple[DerivedParameter, ...] = ()
     noun: str = ""
 
     def __post_init__(self):
         if not self.noun:
             object.__setattr__(self, "noun", self.label)
+
+    @property
+    def form_parameters(self) -> tuple[Parameter, ...]:
+        """Every value in the form: the derived ones (which have no
+        default) first, then the parameters."""
+        return (
+            *(derived.parameter() for derived in self.derived_parameters),
+            *self.parameters,
+        )
 
     def defaults(self) -> dict:
         return {parameter.name: parameter.default for parameter in self.parameters}
@@ -148,12 +173,19 @@ class OptimizationMethod:
         any that are missing.
 
         Raises:
-            ValueError: If a value is not valid.
+            ValueError: If a value is not valid, or a derived value is
+                missing.
         """
         return {
             parameter.name: parameter.clean(values.get(parameter.name, parameter.default))
-            for parameter in self.parameters
+            for parameter in self.form_parameters
         }
+
+    def without_derived(self, values: dict) -> dict:
+        """`values` without the derived ones, which belong to the molecule
+        and so are not saved between runs."""
+        names = {derived.name for derived in self.derived_parameters}
+        return {name: value for name, value in values.items() if name not in names}
 
     def instruction(self, values: dict, goal: str) -> str | None:
         """
@@ -162,7 +194,7 @@ class OptimizationMethod:
         to optimize"`` for the goal ``"optimize"``), or None if they are.
         """
         objects_by_verb = {}
-        for parameter in self.parameters:
+        for parameter in self.form_parameters:
             problem = parameter.problem(values.get(parameter.name, parameter.default))
             if problem:
                 verb, obj = problem
@@ -181,14 +213,14 @@ class OptimizationMethod:
             derived.name: derived.compute(mol) for derived in self.derived_parameters
         }
 
-    def optimizer(self, values: dict, mol: stk.Molecule | None = None):
+    def optimizer(self, values: dict):
         """
         Make the optimizer for the given form values.
 
         Raises:
             ValueError: If a value is not valid.
         """
-        return self.make_optimizer(self.clean(values), self.derive(mol))
+        return self.make_optimizer(self.clean(values))
 
 
 @contextmanager

@@ -28,5 +28,5 @@ COLLAPSER = OptimizationMethod(
         Parameter("scale_steps", "Scale steps", "bool", True,
                   "Whether to scale the step of each distict building block by their relative distance from the molecules centroid."),
     ),
-    make_optimizer=lambda params, derived: stk.Collapser(**params),
+    make_optimizer=lambda params: stk.Collapser(**params),
 )
