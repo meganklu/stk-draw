@@ -423,6 +423,20 @@ input[type="file"] {
     white-space: normal;
 }
 
+/* when a label wraps, every label fills its control's full height with its
+   text centered, so the indicator (sized to the selected label) is as tall
+   as the control whichever is selected */
+.mantine-SegmentedControl-control {
+    display: flex;
+}
+
+.mantine-SegmentedControl-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .mantine-Menu-dropdown {
     max-width: calc(100vw - 2 * var(--mantine-spacing-md));
 }
