@@ -37,6 +37,7 @@ graph_new_menu = dmc.Menu(
     ],
     id="graph-new-menu",
     position="bottom-end",
+    keepMounted=True,
 )
 
 
