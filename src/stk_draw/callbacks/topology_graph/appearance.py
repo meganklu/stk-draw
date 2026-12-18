@@ -26,6 +26,7 @@ from components.topology_graph.modals import (
 from stk_utils.building_blocks import bb_colors
 from components.common.notification import notify, update_notification
 from settings.config import GRAPH_RADII
+from utils.callback_context import triggered_value
 from utils.text import class_name_text
 
 
@@ -138,7 +139,7 @@ def change_bb_color(values, bb_data, color_data, last_notification):
     if not isinstance(ctx.triggered_id, dict):
         raise PreventUpdate
     name = ctx.triggered_id["bb"]
-    color = parse_rgb(ctx.triggered[0]["value"])
+    color = parse_rgb(triggered_value(values))
     if color is None or bb_colors(bb_data, color_data).get(name) == color:
         raise PreventUpdate
     colors_patch = Patch()

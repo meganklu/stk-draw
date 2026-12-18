@@ -29,6 +29,7 @@ from components.building_blocks.modals import (
     bb_set_active_switches,
 )
 from stk_utils.stk_dict import rdkit_mol_from_dict
+from utils.callback_context import triggered_value
 from utils.rdkit_drawing import draw_image
 from components.common.notification import notify
 
@@ -92,7 +93,7 @@ def bb_set_active(checked, bb_data):
     index = next((i for i, bb in enumerate(bb_data) if bb["name"] == name), None)
     if index is None:
         raise PreventUpdate
-    active = ctx.triggered[0]["value"]
+    active = triggered_value(checked)
     if active is None or bool(active) == bb_data[index].get("active", True):
         raise PreventUpdate
     bb_patch = Patch()
