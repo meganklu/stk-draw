@@ -135,7 +135,7 @@ fg_factory_card = dmc.Card(
             id="fg-factory-image",
             src=None,
             fit="contain",
-            alt="Drawing of the functional group with atom numbers",
+            alt="",  # set with the drawing
         ),
         className="card-body card-image-body",
         style={"aspectRatio": "1 / 1"},
