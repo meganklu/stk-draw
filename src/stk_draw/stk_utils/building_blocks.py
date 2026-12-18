@@ -25,6 +25,7 @@ building blocks not assigned to any vertex are not used.
 import stk
 
 from stk_utils.stk_dict import mol_from_dict
+from utils.text import join_words
 from settings.config import DEFAULT_PALETTE, UNASSIGNED_COLOR
 
 
@@ -65,13 +66,13 @@ def bbs_from_data(
     if missing:
         raise ValueError(
             f"Vertices are assigned to building blocks that do not exist: "
-            f"{', '.join(missing)}"
+            f"{join_words(missing)}"
         )
     empty = [name for name in vertices if not bbs[name]["mol"]]
     if empty:
         raise ValueError(
             f"Add atoms to building blocks assigned to vertices: "
-            f"{', '.join(empty)}"
+            f"{join_words(empty)}"
         )
 
     return {
