@@ -15,16 +15,6 @@ from settings.molecule_display_styles import MOL_DISPLAY_STYLES
 from stko_utils.registry import OPTIMIZATION_METHODS
 
 
-# Molecule export formats: file extension -> label, for the rail's export
-# molecules modal (components/shell/modals.py). The writers are MOL_WRITERS in
-# callbacks/stk_molecule/export.py.
-MOL_EXPORT_FORMATS = {
-    "mol": "MDL V3000 MOL file (.mol)",
-    "xyz": "XYZ file (.xyz)",
-    "pdb": "PDB file (.pdb)",
-}
-
-
 OPTIMIZE_STAGE_LABELS = {
     "build": "Before construction",
     "molecule": "After construction",

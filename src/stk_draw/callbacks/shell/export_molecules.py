@@ -18,9 +18,9 @@ from dash import (
 from dash.exceptions import PreventUpdate
 import dash_mantine_components as dmc
 
-from callbacks.stk_molecule.export import MOL_WRITERS
 from components.common.notification import notify
 from stk_utils.stk_dict import mol_from_dict
+from stk_utils.writers import MOL_WRITERS
 from utils.zip import zip_download
 
 
