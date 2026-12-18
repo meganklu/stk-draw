@@ -147,6 +147,7 @@
         min-height: 0;
     }
 
+    #cards-splitter,
     #views-splitter {
         height: 100%;
     }
@@ -164,6 +165,10 @@
 
     .mantine-Splitter-pane > .mantine-Card-root > .mantine-Card-section > * {
         min-height: 8rem;
+    }
+
+    .rail-divider {
+        border-top: 1px solid var(--paper-border-color);
     }
 
     .horizontal-card {
@@ -198,8 +203,19 @@
 
 /* smaller screens: no splitters, all cards stack vertically */
 @media not all and (min-width: 48em) {
-    #workspace {
+    #workspace,
+    #cards-splitter {
         display: block;
+    }
+
+    /* the rail is a row of icons above the cards */
+    #rail {
+        flex-direction: row;
+        margin-bottom: var(--mantine-spacing-xs);
+    }
+
+    .rail-divider {
+        border-left: 1px solid var(--paper-border-color);
     }
 
     #workspace .mantine-Splitter-pane {
@@ -242,6 +258,22 @@
 .horizontal-card.no-image > .menu-card-header {
     flex: 1 1 auto;
     border: 0;
+}
+
+/* icons for the whole workspace */
+#rail {
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+}
+
+.rail-divider {
+    align-self: stretch;
+}
+
+/* the open button opens the file dialog, so keep its dcc.Upload's file input
+   from being a second, unnamed tab stop */
+#rail input[type="file"] {
+    visibility: hidden;
 }
 
 /* match the h3 section titles */

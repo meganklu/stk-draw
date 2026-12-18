@@ -197,14 +197,6 @@ mol_menu = html.Div(
         mol_downloads,
         dmc.Group(
             children=[
-                dmc.Switch(
-                    id="sync-views-switch",
-                    label="Sync views",
-                    size="md",
-                    withThumbIndicator=False,
-                    checked=False,
-                    className="menu-label",
-                ),
                 with_tooltip(
                     mol_optimize_dropdown,
                     id="mol-optimize-tooltip",

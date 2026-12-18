@@ -2,15 +2,14 @@ from dash import html
 import dash_mantine_components as dmc
 
 from components.building_blocks.card import bb_card
+from components.shell.rail import RAIL_WIDTH, rail
 from components.stk_molecule.card import mol_card
 from components.topology_graph.card import graph_card
 from components.topology_types.coming_soon import coming_soon
 
 
-# Sized in styles.css: fills the remaining window height on
-# desktop, replaced by stacked cards on smaller screens
-workspace = dmc.Splitter(
-    id="workspace",
+cards_splitter = dmc.Splitter(
+    id="cards-splitter",
     orientation="vertical",
     children=[
         dmc.SplitterPane(
@@ -42,6 +41,29 @@ workspace = dmc.Splitter(
             id="views-pane",
             defaultSize=100, # height of the pane determined by css (fill window)
             min=60,
+            collapsible=False,
+        ),
+    ],
+)
+
+
+# Sized in styles.css: fills the remaining window height on
+# desktop, replaced by stacked cards on smaller screens
+workspace = dmc.Splitter(
+    id="workspace",
+    children=[
+        dmc.SplitterPane(
+            rail,
+            # Only one width fits the icons, so the handle just shows or
+            # hides the rail
+            defaultSize=RAIL_WIDTH,
+            min=RAIL_WIDTH,
+            max=RAIL_WIDTH,
+            collapsible=True,
+        ),
+        dmc.SplitterPane(
+            cards_splitter,
+            defaultSize=100,
             collapsible=False,
         ),
     ],

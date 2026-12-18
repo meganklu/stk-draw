@@ -10,5 +10,7 @@ app_stores = html.Div(
         dcc.Store(id="last-notification", data=None),
         # Read once on load by assets/hotkeys.js to bind the hotkeys
         dcc.Store(id="hotkeys", data=HOTKEYS),
+        # Whether the graph and molecule views' cameras move together
+        dcc.Store(id="sync-views", data=False),
     ],
 )

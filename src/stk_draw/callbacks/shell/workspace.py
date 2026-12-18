@@ -12,14 +12,17 @@ from dash import (
     Output,
 )
 
+from components.shell.rail import RAIL_WIDTH
+
 
 @callback(
     Output("workspace", "sizes"),
+    Output("cards-splitter", "sizes"),
     Output("views-splitter", "sizes"),
     Input("reset-workspace-layout-button", "n_clicks"),
 )
 def reset_workspace_layout(n_clicks):
-    return ["8rem", 100], [50, 50]
+    return [RAIL_WIDTH, 100], ["8rem", 100], [50, 50]
 
 
 @callback(
