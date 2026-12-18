@@ -34,6 +34,17 @@ HOTKEYS = {
         "scope": "workspace",
         "button": "rail-save-button",
     },
+    # Export
+    "workspace-export-molecules": {
+        "keys": "ctrl+e,cmd+e",
+        "scope": "workspace",
+        "button": "rail-export-molecules-button",
+    },
+    "workspace-export-images": {
+        "keys": "ctrl+shift+e,shift+cmd+e",
+        "scope": "workspace",
+        "button": "rail-export-images-button",
+    },
     # New graph
     "graph-new": {
         "keys": "ctrl+g,cmd+g",

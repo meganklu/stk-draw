@@ -77,7 +77,7 @@ rail = dmc.Card(
                 "Export images",
             ),
             id="rail-export-images-tooltip",
-            label="Export images",
+            label=["Export images ", hotkey_kbd("workspace-export-images")],
             position="right",
         ),
         with_tooltip(
@@ -87,7 +87,7 @@ rail = dmc.Card(
                 "Export molecules",
             ),
             id="rail-export-molecules-tooltip",
-            label="Export molecules",
+            label=["Export molecules ", hotkey_kbd("workspace-export-molecules")],
             position="right",
         ),
         html.Div(className="rail-divider"),
