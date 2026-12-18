@@ -77,7 +77,7 @@ GFNFF = OptimizationMethod(
     ),
     stage="molecule",
     parameters=(
-        Parameter("solvent", "Solvent", "select", "dmso",
+        Parameter("solvent", "Solvent", "select", VACUUM,
                   "Implicit solvent.", options=SOLVENTS),
         Parameter("fmax", "Max force (eV/Å)", "float", 0.05,
                   "Convergence criterion: the largest force on any atom.",
