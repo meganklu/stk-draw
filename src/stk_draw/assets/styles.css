@@ -95,6 +95,46 @@
     border-color: var(--paper-border-color);
 }
 
+/* modal cards for the parts to open, save, or export (components/common/cards.py):
+   primary while any checkbox in them is checked */
+.part-card:has(input[type="checkbox"]:checked) {
+    border-color: var(--mantine-primary-color-filled);
+}
+
+/* the checkbox and what's beside it, then one row per child; what's beside
+   the checkbox moves below the first child when there's no room for both */
+.part-card {
+    container-type: inline-size;
+}
+
+.part-card-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+}
+
+.part-card-grid > * {
+    grid-column: 1 / -1;
+}
+
+.part-card-grid > .part-card-checkbox {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.part-card-grid > .part-card-right {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+@container (max-width: 22rem) {
+    .part-card-grid > .part-card-right {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+}
+
 /* view with an alert above it: the alert takes its height from the view, and
    contain keeps it from changing the height of the card */
 .view-with-alert {

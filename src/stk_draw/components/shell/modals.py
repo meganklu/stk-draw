@@ -1,6 +1,8 @@
 from dash import dcc, html
 import dash_mantine_components as dmc
 
+from components.common.cards import part_card, part_cards
+from components.common.notification import alert
 from components.common.tooltip import with_tooltip
 from components.stk_molecule.menu import MOL_EXPORT_FORMATS
 
@@ -13,25 +15,44 @@ EXPORT_IMAGES = {
 }
 
 
+def bbs_card(prefix: str, **kwargs):
+    """Card with a checkbox for every building block ("<prefix>-bbs-checkbox",
+    checked when every building block is and indeterminate when only some
+    are) and one for each ("<prefix>-bbs", filled into
+    "<prefix>-bb-checkboxes")."""
+    return part_card(
+        dmc.Checkbox(id=f"{prefix}-bbs-checkbox", label="Building blocks"),
+        dmc.CheckboxGroup(
+            dmc.Stack(id=f"{prefix}-bb-checkboxes", gap="sm"),
+            id=f"{prefix}-bbs",
+            value=[],
+            pl="xl",
+            **{"aria-label": "Building blocks"},
+        ),
+        **kwargs,
+    )
+
+
 # Opened by the rail's image button. Image options are set each
 # time it opens (callbacks/shell/export_images.py)
 export_images_modal = dmc.Modal(
     [
         dmc.CheckboxGroup(
-            dmc.Stack(
+            part_cards(
                 [
-                    dmc.Checkbox(
-                        id=f"export-images-{value}-checkbox",
-                        value=value,
-                        label=label,
+                    part_card(
+                        dmc.Checkbox(
+                            id=f"export-images-{value}-checkbox",
+                            value=value,
+                            label=label,
+                        )
                     )
                     for value, label in EXPORT_IMAGES.items()
-                ],
-                gap="sm",
-                mt="xs",
+                ]
             ),
             id="export-images-checkboxes",
             value=[],
+            **{"aria-label": "Images"},
         ),
         dmc.Group(
             [
@@ -75,29 +96,13 @@ export_images_downloads = html.Div(
 # (callbacks/shell/export_molecules.py)
 export_molecules_modal = dmc.Modal(
     [
-        dmc.Stack(
+        part_cards(
             [
-                dmc.Checkbox(
-                    id="export-molecules-mol-checkbox",
-                    label="Molecule",
+                part_card(
+                    dmc.Checkbox(id="export-molecules-mol-checkbox", label="Molecule")
                 ),
-                # Checked when every building block is, and indeterminate
-                # when only some are
-                dmc.Checkbox(
-                    id="export-molecules-bbs-checkbox",
-                    label="Building blocks",
-                ),
-                dmc.CheckboxGroup(
-                    # Filled with a checkbox per building block
-                    dmc.Stack(id="export-molecules-bb-checkboxes", gap="sm"),
-                    id="export-molecules-bbs",
-                    value=[],
-                    pl="xl",
-                    **{"aria-label": "Building blocks"},
-                ),
-            ],
-            gap="sm",
-            mt="xs",
+                bbs_card("export-molecules"),
+            ]
         ),
         dmc.Group(
             [
@@ -144,24 +149,12 @@ export_molecules_downloads = dcc.Download(id="export-molecules-download")
 # it opens (callbacks/shell/save.py)
 save_modal = dmc.Modal(
     [
-        dmc.Stack(
+        part_cards(
             [
-                dmc.Checkbox(id="save-graph-checkbox", label="Topology graph"),
-                # Checked when every building block is, and indeterminate
-                # when only some are
-                dmc.Checkbox(id="save-bbs-checkbox", label="Building blocks"),
-                dmc.CheckboxGroup(
-                    # Filled with a checkbox per building block
-                    dmc.Stack(id="save-bb-checkboxes", gap="sm"),
-                    id="save-bbs",
-                    value=[],
-                    pl="xl",
-                    **{"aria-label": "Building blocks"},
-                ),
-                dmc.Checkbox(id="save-mol-checkbox", label="Molecule"),
-            ],
-            gap="sm",
-            mt="xs",
+                part_card(dmc.Checkbox(id="save-graph-checkbox", label="Topology graph")),
+                bbs_card("save"),
+                part_card(dmc.Checkbox(id="save-mol-checkbox", label="Molecule")),
+            ]
         ),
         dmc.Group(
             [
