@@ -33,7 +33,7 @@ graph_new_menu = dmc.Menu(
                     rightSection=hotkey_kbd("graph-new"),
                 ),
                 dmc.MenuItem(
-                    "From stk",
+                    ["From ", html.I("stk")],
                     id="graph-stk-graph-modal-button",
                     n_clicks=0,
                     rightSection=hotkey_kbd("graph-stk-graph-modal"),
@@ -266,7 +266,7 @@ graph_menu = html.Div(
                 with_tooltip(
                     graph_vertex_settings_popover,
                     id="graph-vertex-settings-tooltip",
-                    label="Select vertices to change stk settings",
+                    label=["Select vertices to change ", html.I("stk"), " settings"],
                 ),
                 dmc.Popover(
                     [

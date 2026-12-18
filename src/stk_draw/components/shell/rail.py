@@ -67,7 +67,7 @@ rail = dmc.Card(
                 "Export stk code",
             ),
             id="rail-stk-code-tooltip",
-            label="Export stk code",
+            label=["Export ", html.I("stk"), " code"],
             position="right",
         ),
         with_tooltip(

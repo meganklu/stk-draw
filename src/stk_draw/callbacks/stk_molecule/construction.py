@@ -9,6 +9,7 @@ building blocks.
 
 from dash import (
     callback,
+    html,
     Input,
     Output,
     State,
@@ -68,7 +69,12 @@ def build_mol(graph_data, bb_data, request, drag, mol_data, opened_mol):
         error = alert(str(e), "danger")
     except Exception as e:
         error = alert(
-            f"Unable to build stk molecule: {type(e).__name__}: {e}", "danger"
+            [
+                "Unable to build ",
+                html.I("stk"),
+                f" molecule: {type(e).__name__}: {e}",
+            ],
+            "danger",
         )
 
     return (

@@ -1,3 +1,4 @@
+from dash import html
 import dash_mantine_components as dmc
 
 from components.common.tooltip import with_tooltip
@@ -17,12 +18,12 @@ graph_stk_graph_menu = dmc.Group(
         ),
         with_tooltip(
             dmc.Button(
-                "Open stk graph",
+                html.Span(["Open ", html.I("stk"), " graph"]),
                 id="graph-open-stk-graph-button",
                 n_clicks=0,
             ),
             id="graph-open-stk-graph-tooltip",
-            label="Select stk graph to open",
+            label=["Select ", html.I("stk"), " graph to open"],
         ),
     ],
     gap="sm",
@@ -44,7 +45,7 @@ graph_stk_graph_modal = dmc.Modal(
         ),
     ],
     id="graph-stk-graph-modal",
-    title="stk graph",
+    title=[html.I("stk"), " graph"],
     size="lg",
     centered=True,
     opened=False,

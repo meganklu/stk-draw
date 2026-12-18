@@ -28,7 +28,7 @@ export_stk_code_modal = dmc.Modal(
         dmc.Group(
             children=[
                 dmc.Button(
-                    "Export stk code (.py)",
+                    html.Span(["Export ", html.I("stk"), " code (.py)"]),
                     id="export-stk-code-button",
                     n_clicks=0,
                 ),
@@ -48,7 +48,7 @@ export_stk_code_modal = dmc.Modal(
         ),
     ],
     id="export-stk-code-modal",
-    title="stk code",
+    title=[html.I("stk"), " code"],
     size="lg",
     centered=True,
     opened=False,

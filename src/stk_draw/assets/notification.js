@@ -39,7 +39,11 @@
             if (all.length === 0) {
                 return window.dash_clientside.no_update;
             }
-            const { id, message, color, autoClose, loading, style } = all[all.length - 1];
+            const last = all[all.length - 1];
+            const { id, color, autoClose, loading, style } = last;
+            // Callbacks compare the message's text, and one holding components
+            // (e.g., italics) is a React element that can't go in a store
+            const message = typeof last.message === "string" ? last.message : "";
             watchUntilClosed(id);
             return { id, message, color, autoClose, loading, style };
         },

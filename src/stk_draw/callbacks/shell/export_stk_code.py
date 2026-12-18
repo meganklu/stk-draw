@@ -9,6 +9,7 @@ which shows and exports the topology graph as stk code.
 
 from dash import (
     callback,
+    html,
     Input,
     Output,
     State,
@@ -56,7 +57,13 @@ def export_stk_code(n_clicks, stk_code, graph_data):
 )
 def export_stk_code_message(export_data):
     return notify(
-        f"Exported topology graph stk code to file {export_data['filename']}",
+        html.Span(
+            [
+                "Exported topology graph ",
+                html.I("stk"),
+                f" code to file {export_data['filename']}",
+            ]
+        ),
         "success",
         duration=3000,
     )
