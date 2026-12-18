@@ -36,17 +36,19 @@ import time
     Input("mol", "data"),
     Input("mol-tube-radius", "data"),
     Input("mol-sphere-radius", "data"),
+    Input("mol-show-hs", "data"),
     Input("color-mode-toggle", "computedColorScheme"),
     Input("mol-view-settled", "data"),
 )
-def render_mol(mol_data, tube_radius, sphere_radius, color_mode, vtk_settled):
-    # Keep the camera when only the atom colors change
-    reset = no_update if ctx.triggered_id == "color-mode-toggle" else time.time()
+def render_mol(mol_data, tube_radius, sphere_radius, show_hs, color_mode, vtk_settled):
+    # Keep the camera when only the atom colors or shown hydrogens change
+    keep_camera = ctx.triggered_id in ("color-mode-toggle", "mol-show-hs")
+    reset = no_update if keep_camera else time.time()
     if mol_data:
         mol = mol_from_dict(mol_data)
         return (
-            bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode),
-            atoms_mesh_state(mol, sphere_radius, color_mode),
+            bonds_mesh_state(mol, sphere_radius, tube_radius, color_mode, show_hs),
+            atoms_mesh_state(mol, sphere_radius, color_mode, show_hs),
             reset,
             False,
         )

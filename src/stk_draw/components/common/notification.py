@@ -16,9 +16,10 @@ def notification_icon(color: str):
     return DashIconify(icon=ICONS[color], width=32)
 
 
-def alert(message: str, color: str = "info"):
+def alert(message, color: str = "info"):
     """Alert with the same colors and icons as the notifications for showing a
-    message in the layout for as long as it applies."""
+    message in the layout for as long as it applies. ``message`` may be a
+    component."""
     return dmc.Alert(
         message,
         icon=notification_icon(color),
@@ -28,7 +29,9 @@ def alert(message: str, color: str = "info"):
     )
 
 
-def notify(message: str, color: str = "info", duration: int | float = 6000):
+def notify(message, color: str = "info", duration: int | float = 6000):
+    """Show a notification. ``message`` may be a component (e.g., text with
+    italics)."""
     return [
         {
             "action": "show",

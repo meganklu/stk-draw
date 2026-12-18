@@ -8,6 +8,7 @@ Callbacks for opening topology graphs from stk.
 
 from dash import (
     callback,
+    html,
     Input,
     Output,
     State,
@@ -87,5 +88,9 @@ def open_stk_graph(n_clicks, stk_graph, graph_data):
         graph.to_dict(),
         False,
         None,
-        notify(f"Opened stk topology graph {stk_graph}", "success", duration=3000),
+        notify(
+            html.Span(["Opened ", html.I("stk"), f" topology graph {stk_graph}"]),
+            "success",
+            duration=3000,
+        ),
     )

@@ -34,18 +34,19 @@ logos = wrapping_group(
                 [
                     # SVG used as a CSS mask so its color changes with color mode
                     # (an <img> can't inherit currentcolor from the page)
+                    # The link's label names it
                     html.Div(
                         className="trg-svg",
                         style={"height": LOGO_HEIGHT},
-                        role="img",
+                        **{"aria-hidden": "true"},
                     ),
-                    dmc.VisuallyHidden("trg"),
                 ],
                 gap="xs",
             ),
             href=GROUP_URL,
             target="_blank",
             underline="never",
+            **{"aria-label": "Tarzia Research Group"},
         ),
         dmc.Anchor(
             children=dmc.Group(
@@ -53,14 +54,15 @@ logos = wrapping_group(
                     dmc.Image(
                         src="/assets/stk-draw.svg",
                         h=LOGO_HEIGHT,
+                        alt="",
                     ),
-                    dmc.VisuallyHidden("stk-draw"),
                 ],
                 gap="xs",
             ),
             href="/",
             target="_self",
             underline="never",
+            **{"aria-label": "stk-draw home"},
         ),
     ],
     gap="xl",

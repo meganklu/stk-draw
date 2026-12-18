@@ -9,6 +9,7 @@ graph_stk_graph_menu = dmc.Group(
     children=[
         dmc.Select(
             id="graph-stk-graph-select",
+            **{"aria-label": "stk topology graph"},
             className="menu-select",
             data=[],
             placeholder="Select stk topology graph",
@@ -17,12 +18,12 @@ graph_stk_graph_menu = dmc.Group(
         ),
         with_tooltip(
             dmc.Button(
-                "Open stk graph",
+                html.Span(["Open ", html.I("stk"), " graph"]),
                 id="graph-open-stk-graph-button",
                 n_clicks=0,
             ),
             id="graph-open-stk-graph-tooltip",
-            label="Select stk graph to open",
+            label=["Select ", html.I("stk"), " graph to open"],
         ),
     ],
     gap="sm",
@@ -44,40 +45,40 @@ graph_stk_graph_modal = dmc.Modal(
         ),
     ],
     id="graph-stk-graph-modal",
-    title="stk graph",
+    title=[html.I("stk"), " graph"],
     size="lg",
     centered=True,
     opened=False,
 )
 
 
-graph_stk_code_modal = dmc.Modal(
+graph_new_confirm_modal = dmc.Modal(
     [
+        dmc.Text(
+            "A new empty topology graph replaces the current topology graph. This can't be undone.",
+            mb="md",
+        ),
         dmc.Group(
-            children=[
+            [
                 dmc.Button(
-                    "Export stk code (.py)",
-                    id="graph-export-stk-code-button",
+                    "Cancel",
+                    id="graph-new-confirm-cancel-button",
+                    variant="default",
+                    n_clicks=0,
+                ),
+                dmc.Button(
+                    "Replace topology graph",
+                    id="graph-new-confirm-button",
+                    color="red",
                     n_clicks=0,
                 ),
             ],
-            justify="center",
-            mb="xs",
-            className="menu-row",
-        ),
-        dmc.CodeHighlight(
-            code="",
-            id="graph-stk-code-highlight",
-            language="python",
-            defaultExpanded=False,
-            maxCollapsedHeight=500,
-            withCopyButton=True,
-            withExpandButton=True,
+            className="modal-footer",
+            justify="flex-end",
         ),
     ],
-    id="graph-stk-code-modal",
-    title="stk code",
-    size="lg",
+    id="graph-new-confirm-modal",
+    title="New topology graph",
     centered=True,
     opened=False,
 )

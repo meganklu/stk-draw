@@ -1,29 +1,8 @@
-"""Building blocks shared by the card menus' dropdowns."""
+"""Components of the cards' menus (e.g., their display style menus)."""
 
 import dash_mantine_components as dmc
-from dash_iconify import DashIconify
 
-
-def dropdown_target(label: str, id: str):
-    """Subtle button that opens a card menu's ``dmc.Menu``."""
-    return dmc.MenuTarget(
-        dmc.Button(
-            label,
-            id=id,
-            variant="transparent",
-            rightSection=DashIconify(icon="tabler:chevron-down", width=16),
-        ),
-    )
-
-
-def submenu_target(label: str):
-    """Menu item that opens a ``dmc.SubMenu``."""
-    return dmc.SubMenuTarget(
-        dmc.SubMenuItem(
-            label,
-            rightSection=DashIconify(icon="tabler:chevron-right", width=16),
-        )
-    )
+from components.common.icons import icon_button, icon_tooltip
 
 
 def radius_menu_items(prefix: str) -> list:
@@ -56,3 +35,28 @@ def radius_menu_items(prefix: str) -> list:
             ),
         ]
     return items
+
+
+def display_style_menu(prefix: str, style_items: list | None = None):
+    """A card's display style menu: optional style presets (``style_items``),
+    then the tube and sphere radius items."""
+    items = radius_menu_items(prefix)
+    if style_items:
+        items = [*style_items, dmc.MenuDivider(), *items]
+    return dmc.Menu(
+        [
+            dmc.MenuTarget(
+                icon_tooltip(
+                    icon_button(
+                        f"{prefix}-display-style-menu-button",
+                        "tabler:adjustments-horizontal",
+                        "Display style",
+                    ),
+                    "Display style",
+                ),
+            ),
+            dmc.MenuDropdown(items),
+        ],
+        id=f"{prefix}-display-style-menu",
+        position="bottom-end",
+    )

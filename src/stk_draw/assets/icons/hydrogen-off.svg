@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<!-- Ubuntu Sans (OFL) medium H with Tabler's (MIT) "-off" slash, for stk-draw. No gap
+     around the slash, so the H stays readable (a gap cuts it into an N) -->
+<path d="M6.576 19V5H8.657V10.798H15.343V5H17.424V19H15.343V12.576H8.657V19Z" fill="currentColor"/>
+<path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>

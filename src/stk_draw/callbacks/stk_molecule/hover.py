@@ -17,6 +17,7 @@ from utils.graph_selection import (
     closest_edge,
 )
 from stk_utils.atom_labels import stk_atom_label
+from stk_utils.hydrogens import visible_atoms, visible_bonds
 from stk_utils.stk_dict import mol_from_dict
 import numpy as np
 
@@ -26,23 +27,24 @@ import numpy as np
     Output("mol-view-tooltip", "disabled"),
     Input("mol-view", "hoverInfo"),
     State("mol", "data"),
+    State("mol-show-hs", "data"),
     prevent_initial_call=True,
 )
-def hover_mol(info, mol_data):
+def hover_mol(info, mol_data, show_hs):
     if not info or "representationId" not in info:
         return "", True
 
     point = np.array(info["worldPosition"])
     mol = mol_from_dict(mol_data)
-    atoms = {atom.get_id(): atom for atom in mol.get_atoms()}
+    atoms = {atom.get_id(): atom for atom in visible_atoms(mol, show_hs)}
     atom_ids = np.array(list(atoms.keys()))
-    atom_positions = mol.get_position_matrix()
+    atom_positions = mol.get_position_matrix()[atom_ids]
 
     if info["representationId"] in ("mol-atoms-rep", "mol-highlight-atoms-rep"):
         # Select index of the atom closest to the mouse click position
         atom_id = int(closest_vertex(point, atom_ids, atom_positions))
         atom = atoms[atom_id]
-        x, y, z = atom_positions[atom_id]
+        x, y, z = mol.get_position_matrix()[atom_id]
         return (
             f"Atom {stk_atom_label(atom)} at ({x:.2f}, {y:.2f}, {z:.2f})",
             False
@@ -50,7 +52,7 @@ def hover_mol(info, mol_data):
 
     if info["representationId"] in ("mol-bonds-rep", "mol-highlight-bonds-rep"):
         bonds = {}
-        for bond in mol.get_bonds():
+        for bond in visible_bonds(mol, show_hs):
             atom1 = bond.get_atom1().get_id()
             atom2 = bond.get_atom2().get_id()
             bonds[(atom1, atom2)] = bond

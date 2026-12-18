@@ -18,12 +18,16 @@ def optimize_parameter_inputs(
     for parameter in method.derived_parameters:
         value = derived.get(parameter.name)
         inputs.append(
-            dmc.TextInput(
+            dmc.NumberInput(
+                id={"type": "mol-optimize-param", "name": parameter.name},
                 label=parameter.label,
-                # description=f"{parameter.description} Set from the molecule.",
-                value="" if value is None else str(value),
-                readOnly=True,
-                variant="filled",
+                # description=parameter.description,
+                value="" if value is None else value,
+                min=parameter.min,
+                max=parameter.max,
+                step=parameter.step,
+                allowDecimal=parameter.kind == "float",
+                required=True,
             )
         )
     for parameter in method.parameters:
@@ -38,6 +42,7 @@ def optimize_parameter_inputs(
                             size="md",
                             withThumbIndicator=False,
                             checked=bool(value),
+                            **{"aria-label": parameter.label},
                         ),
                         h="var(--input-height-sm)",
                     ),

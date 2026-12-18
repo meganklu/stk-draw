@@ -1,5 +1,5 @@
 // Sets the "dragging-files" class on <html> while files are dragged over the
-// window, so drop zones that otherwise let the mouse through (the graph's
+// window, so drop zones that otherwise let the mouse through (the workspace's
 // dcc.Upload overlay, see styles.css) can catch the drop.
 (() => {
     // Drag enter/leave fire for every element the drag crosses

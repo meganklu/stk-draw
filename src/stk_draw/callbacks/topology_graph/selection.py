@@ -20,7 +20,9 @@ from utils.graph_selection import (
     closest_edge,
 )
 from stk_utils.building_blocks import bb_index_from_name
+from components.common.icons import iconify_icon
 from components.common.notification import notify
+from settings.hotkeys import hotkey_kbd
 import numpy as np
 
 
@@ -179,31 +181,36 @@ def select_all(n_clicks, graph_data):
 
 @callback(
     Output("graph-select-multiple", "data", allow_duplicate=True),
-    Input("graph-enable-select-multiple-button", "n_clicks"),
+    Input("graph-select-multiple-button", "n_clicks"),
+    State("graph-select-multiple", "data"),
     prevent_initial_call=True,
 )
-def enable_select_multiple(n_clicks):
-    return True
+def toggle_select_multiple(n_clicks, select_multiple):
+    return not select_multiple
 
 
 @callback(
-    Output("graph-select-multiple", "data", allow_duplicate=True),
-    Input("graph-disable-select-multiple-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def disable_select_multiple(n_clicks):
-    return False
-
-
-@callback(
-    Output("graph-enable-select-multiple-button", "disabled"),
-    Output("graph-disable-select-multiple-button", "disabled"),
+    Output("graph-select-multiple-button", "children"),
+    Output("graph-select-multiple-button", "variant"),
+    Output("graph-select-multiple-button", "aria-pressed"),
+    Output("graph-select-multiple-tooltip", "label"),
     Input("graph-select-multiple", "data"),
 )
-def select_multiple_buttons(select_multiple):
+def show_select_multiple(select_multiple):
+    """The button shows whether select multiple is on (also while Shift is
+    held), and its tooltip what clicking it does."""
     if select_multiple:
-        return True, False
-    return False, True
+        icon = iconify_icon("tabler:layers-subtract")
+        label = "Disable select multiple"
+    else:
+        icon = iconify_icon("tabler:layers-off")
+        label = ["Enable select multiple ", hotkey_kbd("graph-select-multiple")]
+    return (
+        icon,
+        "filled" if select_multiple else "subtle",
+        "true" if select_multiple else "false",
+        label,
+    )
 
 
 @callback(

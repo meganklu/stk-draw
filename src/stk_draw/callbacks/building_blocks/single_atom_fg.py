@@ -15,6 +15,7 @@ from dash import (
 )
 import stk
 from stk_utils.atom_labels import stk_atom_label, stk_atom_options
+from stk_utils.building_blocks import SOURCE_FILE, bb_source
 from stk_utils.stk_dict import mol_from_dict, mol_to_dict, rdkit_mol_from_dict
 from utils.rdkit_drawing import draw_image
 
@@ -62,6 +63,7 @@ def draw_single_atom_fg(selected_bb, bb_data, color_mode, selected_atom):
                 color_mode,
                 add_atom_indices=True,
                 highlights={"atoms": [int(selected_atom)]} if selected_atom else None,
+                keep_geometry=bb_source(bb_data[int(selected_bb)]) == SOURCE_FILE,
             )
     return None
 

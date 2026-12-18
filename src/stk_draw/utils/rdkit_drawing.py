@@ -13,7 +13,7 @@ import numpy as np
 from dash_mantine_components import DEFAULT_THEME
 from rdkit import Chem
 from rdkit.Chem import AllChem, Draw, rdDepictor
-from rdkit.Geometry import Point2D
+from rdkit.Geometry import Point2D, Point3D
 
 from settings.theme import THEME
 from settings.atom_colors import get_rdkit_atom_palette, get_rdkit_highlight_color
@@ -40,6 +40,56 @@ def _atom_highlight_map(highlights, color_mode):
 # about 1.5), wide enough for a 0.45 highlight ring or an atom label
 _MARGIN = 0.5
 _MIN_HALF_SIZE = 1.0
+
+
+def _view_directions(n=200):
+    """Unit vectors spread evenly over a hemisphere (a Fibonacci lattice),
+    starting with the z axis. Opposite directions overlap the same atoms."""
+    z = 1 - np.arange(n) / n
+    angle = np.arange(n) * np.pi * (3 - np.sqrt(5))
+    r = np.sqrt(1 - z**2)
+    return np.column_stack([r * np.cos(angle), r * np.sin(angle), z])
+
+
+def _rotate_to_least_overlap(rdkit_mol, min_gain=1.05):
+    """Rotate the molecule's 3D coordinates in place so its atoms and bonds
+    overlap as little as possible when projected onto the xy plane.
+
+    Each view direction is scored by the closeness of every pair of projected
+    points (atoms and bond midpoints). The original orientation is kept unless
+    another view's score is at least min_gain times lower.
+    """
+    conf = rdkit_mol.GetConformer()
+    coords = conf.GetPositions()
+    coords = coords - coords.mean(axis=0)
+    bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in rdkit_mol.GetBonds()]
+    if not bonds:
+        return
+    points = np.vstack([coords, coords[np.array(bonds)].mean(axis=1)])
+
+    first, second = np.triu_indices(len(points), k=1)
+    pairs = points[first] - points[second]
+    squared = (pairs**2).sum(axis=1)
+    directions = _view_directions()
+    # A pair's projected squared distance is its squared distance minus the
+    # part along the view direction. The 0.1 keeps exact overlaps finite.
+    scores = np.array(
+        [(1 / (squared - (pairs @ v) ** 2 + 0.1)).sum() for v in directions]
+    )
+
+    best = int(np.argmin(scores))
+    if best == 0 or scores[0] < min_gain * scores[best]:
+        return
+    # Right-handed axes with the view direction as z, so this is a rotation
+    # and never mirrors the molecule
+    z_axis = directions[best]
+    x_axis = np.cross([0.0, 1.0, 0.0], z_axis)
+    if np.linalg.norm(x_axis) < 1e-6:
+        x_axis = np.array([1.0, 0.0, 0.0])
+    x_axis /= np.linalg.norm(x_axis)
+    axes = np.array([x_axis, np.cross(z_axis, x_axis), z_axis])
+    for i, position in enumerate(coords @ axes.T):
+        conf.SetAtomPosition(i, Point3D(*map(float, position)))
 
 
 def _rotate_to_fit(rdkit_mol, width, height, min_gain=1.02):
@@ -84,6 +134,7 @@ def draw_image(
     color_mode,
     add_atom_indices=False,
     highlights=None,
+    keep_geometry=False,
 ):
     """Draw a 2D image of an RDKit molecule as a base64 SVG data URI.
 
@@ -95,14 +146,20 @@ def draw_image(
     to the atom ids to highlight in that kind's color. Highlights are unfilled
     ellipses around the atoms, and atoms in several kinds get a ring split into
     one arc per color. Bonds are not highlighted.
+
+    keep_geometry draws the molecule's own 3D coordinates (rotated to the view
+    with the least overlap) instead of computing a 2D layout.
     """
     # Remove explicit Hs if not including atom indices
     if not add_atom_indices:
         rdkit_mol = Chem.RemoveHs(rdkit_mol)
 
-    # Compute 2D molecular coordinates with Schrödinger's CoordGen library (better for alkyne bond angle)
-    rdDepictor.SetPreferCoordGen(True)
-    AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
+    if keep_geometry:
+        _rotate_to_least_overlap(rdkit_mol)
+    else:
+        # Compute 2D molecular coordinates with Schrödinger's CoordGen library (better for alkyne bond angle)
+        rdDepictor.SetPreferCoordGen(True)
+        AllChem.Compute2DCoords(rdkit_mol, clearConfs=True)
 
     _rotate_to_fit(rdkit_mol, width, height)
 

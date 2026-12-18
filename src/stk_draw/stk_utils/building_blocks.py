@@ -25,6 +25,7 @@ building blocks not assigned to any vertex are not used.
 import stk
 
 from stk_utils.stk_dict import mol_from_dict
+from utils.text import join_words
 from settings.config import DEFAULT_PALETTE, UNASSIGNED_COLOR
 
 
@@ -65,19 +66,35 @@ def bbs_from_data(
     if missing:
         raise ValueError(
             f"Vertices are assigned to building blocks that do not exist: "
-            f"{', '.join(missing)}"
+            f"{join_words(missing)}"
         )
     empty = [name for name in vertices if not bbs[name]["mol"]]
     if empty:
         raise ValueError(
             f"Add atoms to building blocks assigned to vertices: "
-            f"{', '.join(empty)}"
+            f"{join_words(empty)}"
         )
 
     return {
         mol_from_dict(bbs[name]["mol"]): tuple(ids)
         for name, ids in vertices.items()
     }
+
+
+def used_bb_names(bb_data: list[dict], graph_data: dict) -> list[str]:
+    """
+    Names of the building blocks a molecule built from this graph uses, in
+    library order (see bbs_from_data): the building blocks assigned to
+    vertices, or the active ones with atoms when no vertex is assigned.
+    """
+    assigned = {
+        vertex.get("building_block") for vertex in graph_data["vertices"]
+    } - {None}
+    return [
+        bb["name"]
+        for bb in bb_data or []
+        if (bb["name"] in assigned if assigned else bb["mol"] and bb["active"])
+    ]
 
 
 def bb_index_from_name(bb_data, name):

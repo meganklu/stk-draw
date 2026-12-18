@@ -117,6 +117,7 @@ def set_factory_atom_options(fg_string):
 
 @callback(
     Output("fg-factory-image", "src"),
+    Output("fg-factory-image", "alt"),
     Input("fg-string-input", "value"),
     Input("color-mode-toggle", "computedColorScheme"),
     Input("bonders-select", "value"),
@@ -153,7 +154,7 @@ def draw_smarts(
                     )
                     if checked
                 }
-            return draw_image(
+            src = draw_image(
                 fg_rdkit,
                 300,
                 300,
@@ -161,7 +162,8 @@ def draw_smarts(
                 add_atom_indices=True,
                 highlights=highlights,
             )
-    return None
+            return src, "Drawing of the functional group with atom numbers"
+    return None, ""
 
 
 @callback(

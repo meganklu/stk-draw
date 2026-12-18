@@ -10,14 +10,13 @@ header = dmc.Group(
                     id="nav-drawer-burger-button",
                     opened=False,
                     size="md",
+                    **{"aria-label": "Open navigation"},
                 ),
                 dmc.Anchor(
                     children=dmc.Group(
                         [
-                            dmc.Image(
-                                src="/assets/stkd.svg",
-                            ),
-                            dmc.VisuallyHidden("stkd"),
+                            # The link's label names it
+                            dmc.Image(src="/assets/stkd.svg", alt=""),
                         ],
                         gap="xs",
                     ),
@@ -25,12 +24,14 @@ header = dmc.Group(
                     target="_self",
                     underline="never",
                     visibleFrom="sm",
+                    **{"aria-label": "stk-draw home"},
                 ),
             ],
             gap="xs",
         ),
         dmc.TextInput(
             id="graph-name-input",
+            **{"aria-label": "Topology graph name"},
             placeholder="topology_graph",
             value="",
             size="lg",
@@ -39,24 +40,38 @@ header = dmc.Group(
         ),
         dmc.Group(
             children=[
-                dmc.Anchor(
-                    dmc.ActionIcon(
-                        DashIconify(
-                            icon="radix-icons:github-logo",
-                            width=32,
+                dmc.Tooltip(
+                    dmc.Anchor(
+                        dmc.ThemeIcon(
+                            DashIconify(
+                                icon="radix-icons:github-logo",
+                                width=32,
+                            ),
+                            variant="transparent",
+                            size="xl",
                         ),
-                        variant="transparent",
-                        size="xl",
+                        href=REPO_URL,
+                        target="_blank",
+                        **{"aria-label": "Source code on GitHub"},
                     ),
-                    href=REPO_URL,
-                    target="_blank",
+                    label="Source code on GitHub",
+                    withArrow=True,
                 ),
                 dmc.ColorSchemeToggle(
-                    lightIcon=dmc.Tooltip(DashIconify(icon="tabler:sun-high-filled", width=34), label="Switch to dark mode"),
-                    darkIcon=dmc.Tooltip(DashIconify(icon="tabler:moon-filled", width=33), label="Switch to light mode"),
+                    lightIcon=dmc.Tooltip(
+                        DashIconify(icon="tabler:sun-high-filled", width=34),
+                        label="Switch to dark mode",
+                        withArrow=True,
+                    ),
+                    darkIcon=dmc.Tooltip(
+                        DashIconify(icon="tabler:moon-filled", width=33),
+                        label="Switch to light mode",
+                        withArrow=True,
+                    ),
                     id="color-mode-toggle",
                     variant="transparent",
                     size="xl",
+                    **{"aria-label": "Switch between light and dark mode"},
                 ),
             ],
             gap="xs",

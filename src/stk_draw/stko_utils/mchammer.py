@@ -41,5 +41,5 @@ MCHAMMER = OptimizationMethod(
                   "Random seed to use for MC algorithm.",
                   min=0, max=RANDOM_SEED_MAX, step=1),
     ),
-    make_optimizer=lambda params, derived: stk.MCHammer(**params),
+    make_optimizer=lambda params: stk.MCHammer(**params),
 )

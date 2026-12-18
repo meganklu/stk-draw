@@ -62,6 +62,9 @@ THEME = {
     },
     "components": {
         "Modal": {
+            "defaultProps": {
+                "closeButtonProps": {"aria-label": "Close"},
+            },
             # modal widths for size="xs" | "sm" | "md" | "lg" | "xl" (overrides Mantine's defaults)
             # each step is 1.25–1.5x the previous one
             "styles": {

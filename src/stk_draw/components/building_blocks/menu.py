@@ -95,6 +95,7 @@ bb_menu = html.Div(
                 dmc.Title("Building blocks", order=3, className="menu-label"),
                 dmc.Select(
                     id="bb-menu-select",
+                    **{"aria-label": "Building block"},
                     className="menu-select",
                     data=[],
                     value=None,

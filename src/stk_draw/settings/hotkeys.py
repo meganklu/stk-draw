@@ -12,8 +12,9 @@ Each hotkey has:
 
 - ``keys``: hotkeys-js key names, with a ``ctrl`` and a ``cmd`` version of
   shortcuts so they work on every platform.
-- ``scope``: where it works. "graph" hotkeys only work while the workspace is
-  shown and no modal, drawer or popover is open.
+- ``scope``: where it works. "workspace" hotkeys only work while the
+  workspace is shown and no modal, drawer or popover is open, and "graph"
+  hotkeys only while the topology graph card is shown too (not collapsed).
 - ``button`` (optional): id of the button the hotkey clicks. Hotkeys without
   one have a handler of the same name in assets/hotkeys.js.
 """
@@ -22,21 +23,38 @@ import dash_mantine_components as dmc
 from dash import html
 
 HOTKEYS = {
-    # File
-    # Handled in assets/hotkeys.js, which clicks the File menu upload's file input
-    "graph-open": {
+    # Workspace file
+    # Handled in assets/hotkeys.js, which clicks the rail's open upload's file input
+    "workspace-open": {
         "keys": "ctrl+o,cmd+o",
+        "scope": "workspace",
+    },
+    "workspace-save": {
+        "keys": "ctrl+s,cmd+s",
+        "scope": "workspace",
+        "button": "rail-save-button",
+    },
+    # Export
+    "workspace-export-molecules": {
+        "keys": "ctrl+e,cmd+e",
+        "scope": "workspace",
+        "button": "rail-export-molecules-button",
+    },
+    "workspace-export-images": {
+        "keys": "ctrl+shift+e,shift+cmd+e",
+        "scope": "workspace",
+        "button": "rail-export-images-button",
+    },
+    # New graph
+    "graph-new": {
+        "keys": "ctrl+g,cmd+g",
         "scope": "graph",
+        "button": "graph-new-button",
     },
     "graph-stk-graph-modal": {
-        "keys": "ctrl+shift+o,shift+cmd+o",
+        "keys": "ctrl+shift+g,shift+cmd+g",
         "scope": "graph",
         "button": "graph-stk-graph-modal-button",
-    },
-    "graph-save": {
-        "keys": "ctrl+s,cmd+s",
-        "scope": "graph",
-        "button": "graph-save-button",
     },
     # Selection
     "graph-select-all": {

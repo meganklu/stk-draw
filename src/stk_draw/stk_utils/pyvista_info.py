@@ -3,6 +3,7 @@ import numpy as np
 import stk
 
 from settings.atom_colors import get_atom_color
+from stk_utils.hydrogens import is_visible
 from utils.geometry import offset_direction, parallel_line_spacing
 
 
@@ -15,15 +16,15 @@ def bond_n_lines(bond_order: int) -> int:
 
 
 def _extract_mol_info(
-    mol: stk.Molecule, color_mode: str = "light"
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    mol: stk.Molecule, color_mode: str = "light", show_hs: bool = True
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
-    Get points, lines, colors, and number of lines for a molecule.
+    Get points, lines, colors, number of lines, and visibility for a molecule.
     Number of lines for a bond depends on the bond order.
     Double and triple bonds are shown as multiple bonds. All other bond orders are displayed as single bonds.
 
     Returns:
-        A tuple of arrays for the atom positions (points), atom indices of the bonds (each vertex pair; lines), colors, and bond orders (number of lines).
+        A tuple of arrays for the atom positions (points), atom indices of the bonds (each vertex pair; lines), colors, bond orders (number of lines), and whether each atom is shown.
     """
     clone = mol.with_canonical_atom_ordering()
     atom_positions = clone.get_position_matrix()
@@ -32,6 +33,8 @@ def _extract_mol_info(
         get_atom_color(atom.get_atomic_number(), color_mode)
         for atom in clone.get_atoms()
     ]
+
+    visible = [is_visible(atom, show_hs) for atom in clone.get_atoms()]
 
     bonds = []
     n_lines = []
@@ -44,20 +47,22 @@ def _extract_mol_info(
         np.array(bonds, dtype=int).reshape(-1, 2),
         np.array(atom_colors, dtype=np.uint8).reshape(-1, 3),
         np.array(n_lines, dtype=int),
+        np.array(visible, dtype=bool),
     )
 
 
 def get_pyvista_atom_info(
-    mol: stk.Molecule, color_mode: str = "light"
+    mol: stk.Molecule, color_mode: str = "light", show_hs: bool = True
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Get points and colors for a PyVista PolyData object.
+    Hydrogens are left out if show_hs is False.
 
     Returns:
         A tuple of arrays for the atom positions (points) and colors.
     """
-    points, _, colors, _ = _extract_mol_info(mol, color_mode)
-    return points, colors
+    points, _, colors, _, visible = _extract_mol_info(mol, color_mode, show_hs)
+    return points[visible], colors[visible]
 
 
 def get_pyvista_bond_info(
@@ -65,29 +70,37 @@ def get_pyvista_bond_info(
     sphere_radius: float,
     tube_radius: float,
     color_mode: str = "light",
+    show_hs: bool = True,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Get points, lines, and colors for bonds split at their midpoints.
     (Each half is colored by the atom it is attached to.)
     Double and triple bonds are drawn as 2 and 3 parallel lines, respectively, BOND_LINE_SPACING apart.
+    Bonds to hydrogens are left out if show_hs is False.
 
     Returns:
         points: (4 * n_lines, 3) atom1, mid, mid, atom2 for each line
         lines:  (2 * n_lines, 3) rows of [2, i, j] for each half-line
         colors: (4 * n_lines, 3) uint8 RGB per point
     """
-    positions, bonds, atom_colors, n_lines = _extract_mol_info(
-        mol, color_mode
+    positions, bonds, atom_colors, n_lines, visible = _extract_mol_info(
+        mol, color_mode, show_hs
     )
+
+    # Includes hidden hydrogens, so that hiding them doesn't rotate multiple bonds
+    neighbors = [[] for _ in range(len(positions))]
+    for i, j in bonds:
+        neighbors[i].append(j)
+        neighbors[j].append(i)
+
+    visible_bonds = visible[bonds].all(axis=1)
+    bonds = bonds[visible_bonds]
+    n_lines = n_lines[visible_bonds]
     bond_atom1 = bonds[:, 0]
     bond_atom2 = bonds[:, 1]
     n_bonds = len(bonds)
 
     # Direction for the parallel lines of each multiple bonds ((0,0,0) for single bonds)
-    neighbors = [[] for _ in range(len(positions))]
-    for i, j in bonds:
-        neighbors[i].append(j)
-        neighbors[j].append(i)
     directions = np.zeros((n_bonds, 3))
     for k in np.flatnonzero(n_lines > 1):
         directions[k] = offset_direction(

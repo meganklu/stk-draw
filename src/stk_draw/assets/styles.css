@@ -27,16 +27,16 @@
     justify-content: center;
 }
 
-/* graph and building block drop zones: dcc.Upload over the view card's
-   section. lets the mouse through to the view, and only catches drags while
-   a file is dragged into the window (the dragging-files class
-   is set by assets/drop.js) */
-.graph-drop-section,
+/* workspace and building block drop zones: dcc.Upload over the workspace
+   page and the building block view's section. Each lets the mouse through to
+   what's below, and only catches drags while a file is dragged into the
+   window (the dragging-files class is set by assets/drop.js) */
+.workspace-drop-section,
 .bb-drop-section {
     position: relative;
 }
 
-.graph-drop-section > div:has(> .graph-drop-zone),
+.workspace-drop-section > div:has(> .workspace-drop-zone),
 .bb-drop-section > div:has(> .bb-drop-zone) {
     position: absolute;
     inset: 0;
@@ -44,18 +44,18 @@
     pointer-events: none;
 }
 
-.dragging-files .graph-drop-section > div:has(> .graph-drop-zone),
+.dragging-files .workspace-drop-section > div:has(> .workspace-drop-zone),
 .dragging-files .bb-drop-section > div:has(> .bb-drop-zone:not(.bb-drop-disabled)) {
     pointer-events: auto;
 }
 
-.graph-drop-zone,
+.workspace-drop-zone,
 .bb-drop-zone {
     height: 100%;
 }
 
-/* shown while a file is dragged over the view */
-.graph-drop-active::after,
+/* shown while a file is dragged over the drop zone */
+.workspace-drop-active::after,
 .bb-drop-active::after {
     position: absolute;
     inset: 0;
@@ -75,7 +75,7 @@
     font-weight: var(--mantine-font-weight-regular);
     font-size: var(--mantine-font-size-lg);
     pointer-events: none;
-    content: "Drag and drop to open topology graph from file (.json)";
+    content: "Drag and drop to open workspace from file (.json)";
 }
 
 .bb-drop-active::after {
@@ -93,6 +93,68 @@
 
 .mantine-Card-root[data-with-border][data-status="default"] {
     border-color: var(--paper-border-color);
+}
+
+/* modal cards for the parts to open, save, or export (components/common/cards.py):
+   primary while any checkbox in them is checked */
+.part-card:has(input[type="checkbox"]:checked) {
+    border-color: var(--mantine-primary-color-filled);
+}
+
+/* an alert holding a control below its message: the icon stays beside the
+   message's first line, and the control takes the alert's full width below
+   both */
+.alert-with-control .mantine-Alert-wrapper {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+}
+
+.alert-with-control .mantine-Alert-body,
+.alert-with-control .mantine-Alert-message {
+    display: contents;
+}
+
+.alert-with-control .mantine-Alert-message > * {
+    grid-column: 2;
+}
+
+.alert-with-control .mantine-Alert-message > .mantine-SegmentedControl-root {
+    grid-column: 1 / -1;
+}
+
+/* the checkbox and what's beside it, then one row per child; what's beside
+   the checkbox moves below the first child when there's no room for both */
+.part-card {
+    container-type: inline-size;
+}
+
+.part-card-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+}
+
+.part-card-grid > * {
+    grid-column: 1 / -1;
+}
+
+.part-card-grid > .part-card-checkbox {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.part-card-grid > .part-card-right {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+@container (max-width: 22rem) {
+    .part-card-grid > .part-card-right {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
 }
 
 /* view with an alert above it: the alert takes its height from the view, and
@@ -147,6 +209,7 @@
         min-height: 0;
     }
 
+    #cards-splitter,
     #views-splitter {
         height: 100%;
     }
@@ -164,6 +227,10 @@
 
     .mantine-Splitter-pane > .mantine-Card-root > .mantine-Card-section > * {
         min-height: 8rem;
+    }
+
+    .rail-divider {
+        border-top: 1px solid var(--paper-border-color);
     }
 
     .horizontal-card {
@@ -198,8 +265,19 @@
 
 /* smaller screens: no splitters, all cards stack vertically */
 @media not all and (min-width: 48em) {
-    #workspace {
+    #workspace,
+    #cards-splitter {
         display: block;
+    }
+
+    /* the rail is a row of icons above the cards */
+    #rail {
+        flex-direction: row;
+        margin-bottom: var(--mantine-spacing-xs);
+    }
+
+    .rail-divider {
+        border-left: 1px solid var(--paper-border-color);
     }
 
     #workspace .mantine-Splitter-pane {
@@ -242,6 +320,38 @@
 .horizontal-card.no-image > .menu-card-header {
     flex: 1 1 auto;
     border: 0;
+}
+
+/* icons for the whole workspace */
+/* icon spacing shared with the cards' icon bars (.icon-bar) */
+#rail {
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+}
+
+/* the wrappers fit their icon buttons, without a line of text's height */
+#rail > .tooltip-wrapper,
+#rail > .tooltip-wrapper div:has(> #rail-open-button),
+#rail > .tooltip-wrapper > div,
+.icon-bar .tooltip-wrapper {
+    display: flex;
+}
+
+.rail-divider {
+    align-self: stretch;
+}
+
+/* icon bars at the top right of the cards */
+.icon-bar-divider {
+    align-self: stretch;
+    border-left: 1px solid var(--paper-border-color);
+}
+
+/* dcc.Upload's file inputs: the control around each one (or a drop zone)
+   opens the file dialog, so keep the inputs from being extra, unnamed tab
+   stops */
+input[type="file"] {
+    visibility: hidden;
 }
 
 /* match the h3 section titles */
@@ -335,12 +445,57 @@
     white-space: normal;
 }
 
+/* when a label wraps, every label fills its control's full height with its
+   text centered, so the indicator (sized to the selected label) is as tall
+   as the control whichever is selected */
+.mantine-SegmentedControl-control {
+    display: flex;
+}
+
+.mantine-SegmentedControl-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .mantine-Menu-dropdown {
     max-width: calc(100vw - 2 * var(--mantine-spacing-md));
 }
 
 .mantine-Menu-itemLabel {
     white-space: normal;
+}
+
+/* icons from assets/icons (drawn in the text color like Iconify icons) */
+.mask-icon {
+    display: inline-block;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / 100% no-repeat;
+    mask: var(--icon) center / 100% no-repeat;
+}
+
+/* popovers of controls, styled like the menu dropdowns (label and items) */
+.menu-popover {
+    padding: 4px;
+}
+
+.menu-popover .mantine-RadioGroup-label,
+.menu-popover .mantine-InputWrapper-label {
+    padding: 5px 12px;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    color: var(--mantine-color-dimmed);
+}
+
+.menu-popover-row {
+    padding: 2px 4px 2px 12px;
+    border-radius: var(--mantine-radius-sm);
+}
+
+.menu-popover-row:hover {
+    background-color: var(--mantine-color-default-hover);
 }
 
 /* dark mode */

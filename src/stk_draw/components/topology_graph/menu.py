@@ -1,16 +1,13 @@
-from dash import dcc, html
+from dash import html
 import dash_mantine_components as dmc
 
-from components.common.menus import (
-    dropdown_target,
-    radius_menu_items,
-    submenu_target,
-)
+from components.common.icons import icon_bar_divider, icon_button, icon_tooltip
+from components.common.menus import display_style_menu
 from components.common.tooltip import with_tooltip
 from settings.hotkeys import hotkey_kbd
 from components.topology_types.panels import type_panels
 from components.topology_graph.modals import (
-    graph_stk_code_modal,
+    graph_new_confirm_modal,
     graph_stk_graph_modal,
     graph_vertex_colors_modal,
     graph_bb_colors_modal,
@@ -18,147 +15,150 @@ from components.topology_graph.modals import (
 from settings.config import COLOR_MODE_VERTEX_TYPE, COLOR_MODE_BB
 
 
-def graph_upload(index, children, **kwargs):
-    """``dcc.Upload`` that opens a topology graph from a .json file.
-
-    All instances share one callback via the pattern-matching id
-    ``{"type": "graph-upload", "index": index}``, so ``index`` must be
-    unique per instance. ``kwargs`` go to ``dcc.Upload`` (e.g.,
-    ``disable_click=True`` for a drag-and-drop area). An upload in a
-    ``dmc.Menu`` needs ``keepMounted=True`` on the menu so it stays mounted
-    while its file dialog is open.
-    """
-    return dcc.Upload(
-        id={"type": "graph-upload", "index": index},
-        children=children,
-        accept=".json",
-        **kwargs,
-    )
-
-
-graph_file_dropdown = dmc.Menu(
+# New graph: empty, or from stk
+graph_new_menu = dmc.Menu(
     [
-        dropdown_target("File", "graph-file-dropdown-button"),
+        dmc.MenuTarget(
+            icon_tooltip(
+                icon_button("graph-new-menu-button", "tabler:file-plus", "New graph"),
+                "New topology graph",
+            ),
+        ),
         dmc.MenuDropdown(
             [
-                dmc.MenuItem("New graph", id="graph-new-button", n_clicks=0,),
-                dmc.MenuDivider(),
-                graph_upload(
-                    "graph-menu",
-                    dmc.MenuItem("Open from file (.json)", id="graph-open-button", n_clicks=0, rightSection=hotkey_kbd("graph-open"),),
+                dmc.MenuItem(
+                    "Empty",
+                    id="graph-new-button",
+                    n_clicks=0,
+                    rightSection=hotkey_kbd("graph-new"),
                 ),
-                dmc.MenuItem("Open from stk", id="graph-stk-graph-modal-button", n_clicks=0, rightSection=hotkey_kbd("graph-stk-graph-modal"),),
-                dmc.MenuDivider(),
-                dmc.MenuItem("Save to file (.json)", id="graph-save-button", n_clicks=0, rightSection=hotkey_kbd("graph-save"),),
-                dmc.MenuDivider(),
-                dmc.MenuLabel("Export"),
-                dmc.MenuItem("stk code (.py)", id="graph-stk-code-modal-button", n_clicks=0),
-                dmc.MenuItem("Image (.png)", id="graph-export-png-button", n_clicks=0),
+                dmc.MenuItem(
+                    ["From ", html.I("stk")],
+                    id="graph-stk-graph-modal-button",
+                    n_clicks=0,
+                    rightSection=hotkey_kbd("graph-stk-graph-modal"),
+                ),
             ]
         ),
     ],
-    id="graph-file-dropdown",
-    # dcc.Upload must stay mounted while its file dialog is open, and the
-    # items stay mounted for the callbacks that disable them
+    id="graph-new-menu",
+    position="bottom-end",
     keepMounted=True,
-    position="bottom-start",
 )
 
 
-graph_selection_dropdown = dmc.Menu(
+# Toggle: its icon, color and tooltip are set in
+# callbacks/topology_graph/selection.py
+graph_select_multiple_button = icon_tooltip(
+    icon_button(
+        "graph-select-multiple-button",
+        "tabler:layers-off",
+        "Select multiple",
+        **{"aria-pressed": "false"},
+    ),
+    "",
+    id="graph-select-multiple-tooltip",
+)
+
+
+# Color mode for vertices and set mode colors
+graph_colors_popover = dmc.Popover(
     [
-        dropdown_target("Selection", "graph-selection-dropdown-button"),
-        dmc.MenuDropdown(
-            [
-                dmc.MenuItem(
-                    "Select all",
-                    id="graph-select-all-button",
-                    n_clicks=0,
-                    rightSection=hotkey_kbd("graph-select-all"),
-                ),
-                dmc.MenuDivider(),
-                dmc.MenuItem(
-                    "Enable select multiple",
-                    id="graph-enable-select-multiple-button",
-                    n_clicks=0,
-                    disabled=False,
-                    rightSection=hotkey_kbd("graph-select-multiple"),
-                ),
-                dmc.MenuItem(
-                    "Disable select multiple",
-                    id="graph-disable-select-multiple-button",
-                    n_clicks=0,
-                    disabled=True,
-                ),
-                dmc.MenuDivider(),
-                dmc.MenuItem(
-                    "Deselect",
-                    id="graph-deselect-button",
-                    n_clicks=0,
-                    disabled=True,
-                    rightSection=hotkey_kbd("graph-deselect"),
-                ),
-            ],
+        dmc.PopoverTarget(
+            icon_tooltip(
+                icon_button("graph-colors-button", "tabler:palette", "Colors"),
+                "Colors",
+            ),
         ),
-    ],
-    id="graph-selection-dropdown",
-    keepMounted=True,
-    position="bottom-start",
-)
-
-
-graph_view_dropdown = dmc.Menu(
-    [
-        dropdown_target("View", "graph-view-dropdown-button"),
-        dmc.MenuDropdown(
-            [
-                dmc.MenuItem("Reset camera", id="graph-reset-camera-button", n_clicks=0),
-                dmc.MenuDivider(),
-                dmc.SubMenu(
+        dmc.PopoverDropdown(
+            dmc.RadioGroup(
+                dmc.Stack(
                     [
-                        submenu_target("Appearance"),
-                        dmc.SubMenuDropdown(
+                        dmc.Group(
                             [
-                                *radius_menu_items("graph"),
-                                dmc.MenuDivider(),
-                                dmc.MenuLabel("Colors"),
-                                dmc.MenuItem(
-                                    "Set vertex type colors",
-                                    id="graph-vertex-colors-modal-button",
-                                    n_clicks=0,
+                                dmc.Radio(value=mode, label=label),
+                                icon_tooltip(
+                                    icon_button(
+                                        button_id,
+                                        "tabler:pencil",
+                                        f"Set {label.lower()} colors",
+                                        size="md",
+                                    ),
+                                    f"Set {label.lower()} colors",
                                 ),
-                                dmc.MenuItem(
-                                    "Set building block assignment colors",
-                                    id="graph-bb-assignment-colors-modal-button",
-                                    n_clicks=0,
-                                ),
-                            ]
-                        ),
+                            ],
+                            justify="space-between",
+                            gap="lg",
+                            wrap="nowrap",
+                            className="menu-popover-row",
+                        )
+                        for mode, label, button_id in (
+                            (
+                                COLOR_MODE_VERTEX_TYPE,
+                                "Vertex type",
+                                "graph-vertex-colors-modal-button",
+                            ),
+                            (
+                                COLOR_MODE_BB,
+                                "Building block",
+                                "graph-bb-assignment-colors-modal-button",
+                            ),
+                        )
                     ],
-                    id="graph-appearance-dropdown",
+                    gap=0,
                 ),
-            ]
+                id="graph-color-mode-control",
+                label="Color vertices by",
+                value=COLOR_MODE_VERTEX_TYPE,
+            ),
+            className="menu-popover",
         ),
     ],
-    id="graph-view-dropdown",
-    # Keeps the items mounted for the callbacks that disable them
-    keepMounted=True,
-    position="bottom-start",
+    id="graph-colors-popover",
+    position="bottom-end",
+    trapFocus=True,
 )
 
 
-# Kept outside the menus, which can unmount their contents when closed
-graph_downloads = html.Div(
+graph_icon_bar = dmc.Group(
     [
-        dcc.Download(id="graph-file-download"),
-        dcc.Download(id="graph-stk-code-download"),
-        dcc.Download(id="graph-png-download"),
-    ]
+        graph_new_menu,
+        icon_bar_divider(),
+        graph_select_multiple_button,
+        icon_tooltip(
+            icon_button(
+                "graph-select-all-button", "tabler:select-all", "Select all"
+            ),
+            ["Select all ", hotkey_kbd("graph-select-all")],
+        ),
+        icon_tooltip(
+            icon_button(
+                "graph-deselect-button",
+                "tabler:deselect",
+                "Deselect",
+                disabled=True,
+            ),
+            ["Deselect ", hotkey_kbd("graph-deselect")],
+        ),
+        icon_bar_divider(),
+        icon_tooltip(
+            icon_button(
+                "graph-reset-camera-button", "tabler:zoom-scan", "Fit to view"
+            ),
+            "Fit to view",
+        ),
+        graph_colors_popover,
+        display_style_menu("graph"),
+    ],
+    gap="sm",
+    wrap="nowrap",
+    className="icon-bar",
 )
 
 
 graph_interaction_mode_control = dmc.SegmentedControl(
     id="graph-interaction-mode-control",
+    **{"aria-label": "Interaction mode"},
     data=[
         {"label": "Navigate", "value": "1"},
         {"label": "Manipulate", "value": "2"},
@@ -171,6 +171,7 @@ graph_interaction_mode_control = dmc.SegmentedControl(
 
 graph_vertex_type_select = dmc.Select(
     id="graph-vertex-type-select",
+    **{"aria-label": "Vertex type"},
     className="menu-select",
     data=[],
     value=None,
@@ -227,33 +228,15 @@ graph_vertex_settings_popover = dmc.Popover(
 )
 
 
-graph_color_mode_control = dmc.SegmentedControl(
-    id="graph-color-mode-control",
-    data=[
-        {"label": "Vertex type", "value": COLOR_MODE_VERTEX_TYPE},
-        {"label": "Building block", "value": COLOR_MODE_BB},
-    ],
-    value=COLOR_MODE_VERTEX_TYPE,
-    fullWidth=True,
-    color="var(--mantine-primary-color-filled)",
-)
-
-
 graph_menu = html.Div(
     [
         dmc.Group(
             children=[
                 dmc.Title("Topology graph", order=3, className="menu-label"),
-                dmc.Group(
-                    [
-                        graph_file_dropdown,
-                        graph_selection_dropdown,
-                        graph_view_dropdown,
-                    ],
-                    gap=0
-                ),
+                graph_icon_bar,
             ],
             gap="sm",
+            justify="space-between",
             mb="xs",
         ),
         dmc.Group(
@@ -283,7 +266,7 @@ graph_menu = html.Div(
                 with_tooltip(
                     graph_vertex_settings_popover,
                     id="graph-vertex-settings-tooltip",
-                    label="Select vertices to change stk settings",
+                    label=["Select vertices to change ", html.I("stk"), " settings"],
                 ),
                 dmc.Popover(
                     [
@@ -315,16 +298,14 @@ graph_menu = html.Div(
                     position="top",
                     withArrow=True,
                 ),
-                graph_color_mode_control,
             ],
             gap="sm",
             justify="center",
             className="menu-row",
         ),
         type_panels,
-        graph_downloads,
+        graph_new_confirm_modal,
         graph_stk_graph_modal,
-        graph_stk_code_modal,
         graph_vertex_colors_modal,
         graph_bb_colors_modal,
     ]
