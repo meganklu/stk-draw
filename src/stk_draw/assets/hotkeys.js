@@ -57,9 +57,10 @@
         },
     };
 
-    // Scope for a key press: "graph" while the workspace is shown and no
+    // Scope for a key press: "workspace" while the workspace is shown and no
     // modal, drawer, or popover (role="dialog") is open (e.g., backspace
-    // in a modal doesn't delete vertices). Menus (role="menu") don't count.
+    // in a modal doesn't delete vertices), and "graph" while the topology
+    // graph card is also shown (not collapsed). Menus (role="menu") don't count.
     function currentScope() {
         const workspace = document.getElementById("workspace");
         if (!workspace || !workspace.checkVisibility()) {
@@ -70,7 +71,26 @@
                 return "dialog";
             }
         }
-        return "graph";
+        // A collapsed splitter pane keeps the card's border showing, so check
+        // the pane rather than the card's size
+        const graphCard = document.getElementById("graph-card");
+        if (
+            graphCard?.checkVisibility() &&
+            !graphCard.closest('.mantine-Splitter-pane[data-collapsed="true"]')
+        ) {
+            return "graph";
+        }
+        return "workspace";
+    }
+
+    // hotkeys-js has one scope at a time, so a hotkey is bound in its scope
+    // and in the scopes inside it: workspace hotkeys also work in "graph"
+    const INNER_SCOPES = { workspace: ["graph"] };
+
+    function bind(keys, options, handler) {
+        for (const scope of [options.scope, ...(INNER_SCOPES[options.scope] || [])]) {
+            hotkeys(keys, { ...options, scope }, handler);
+        }
     }
 
     // hotkeys-js listens on document, so this capture listener on window
@@ -98,14 +118,14 @@
             registered = true;
             for (const [name, hotkey] of Object.entries(table)) {
                 if (hotkey.button) {
-                    hotkeys(hotkey.keys, { scope: hotkey.scope }, clickButton(hotkey.button));
+                    bind(hotkey.keys, { scope: hotkey.scope }, clickButton(hotkey.button));
                 } else if (HANDLERS[name]) {
                     const {
                         keys = hotkey.keys,
                         options = { scope: hotkey.scope },
                         handler,
                     } = HANDLERS[name];
-                    hotkeys(keys, options, handler);
+                    bind(keys, options, handler);
                 } else {
                     console.warn(`No handler for hotkey "${name}"`);
                 }

@@ -12,8 +12,9 @@ Each hotkey has:
 
 - ``keys``: hotkeys-js key names, with a ``ctrl`` and a ``cmd`` version of
   shortcuts so they work on every platform.
-- ``scope``: where it works. "graph" hotkeys only work while the workspace is
-  shown and no modal, drawer or popover is open.
+- ``scope``: where it works. "workspace" hotkeys only work while the
+  workspace is shown and no modal, drawer or popover is open, and "graph"
+  hotkeys only while the topology graph card is shown too (not collapsed).
 - ``button`` (optional): id of the button the hotkey clicks. Hotkeys without
   one have a handler of the same name in assets/hotkeys.js.
 """
@@ -38,11 +39,6 @@ HOTKEYS = {
         "keys": "ctrl+shift+o,shift+cmd+o",
         "scope": "graph",
         "button": "graph-stk-graph-modal-button",
-    },
-    "graph-save": {
-        "keys": "ctrl+s,cmd+s",
-        "scope": "graph",
-        "button": "rail-save-button",
     },
     # Selection
     "graph-select-all": {
