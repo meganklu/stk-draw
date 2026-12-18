@@ -1,4 +1,4 @@
-from dash import dcc, html
+from dash import html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
@@ -8,6 +8,7 @@ from components.common.icons import (
     icon_tooltip,
     mask_icon,
 )
+from components.common.menus import display_style_menu
 from components.common.tooltip import with_tooltip
 from components.stk_molecule.modals import mol_optimize_modal
 from settings.molecule_display_styles import MOL_DISPLAY_STYLES

@@ -1,4 +1,4 @@
-from dash import dcc, html
+from dash import html
 import dash_mantine_components as dmc
 
 from components.common.icons import icon_bar_divider, icon_button, icon_tooltip
@@ -7,7 +7,6 @@ from components.common.tooltip import with_tooltip
 from settings.hotkeys import hotkey_kbd
 from components.topology_types.panels import type_panels
 from components.topology_graph.modals import (
-    graph_stk_code_modal,
     graph_stk_graph_modal,
     graph_vertex_colors_modal,
     graph_bb_colors_modal,
@@ -147,14 +146,6 @@ graph_icon_bar = dmc.Group(
     gap="sm",
     wrap="nowrap",
     className="icon-bar",
-)
-
-
-# Kept outside the menus, which can unmount their contents when closed
-graph_downloads = html.Div(
-    [
-        dcc.Download(id="graph-stk-code-download"),
-    ]
 )
 
 
@@ -306,9 +297,7 @@ graph_menu = html.Div(
             className="menu-row",
         ),
         type_panels,
-        graph_downloads,
         graph_stk_graph_modal,
-        graph_stk_code_modal,
         graph_vertex_colors_modal,
         graph_bb_colors_modal,
     ]
