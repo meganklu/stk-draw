@@ -3,7 +3,12 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.tooltip import with_tooltip
-from components.shell.modals import export_images_downloads, export_images_modal
+from components.shell.modals import (
+    export_images_downloads,
+    export_images_modal,
+    export_molecules_downloads,
+    export_molecules_modal,
+)
 from components.topology_graph.menu import graph_upload
 
 
@@ -76,6 +81,16 @@ rail = dmc.Card(
             label="Export images",
             position="right",
         ),
+        with_tooltip(
+            rail_button(
+                "rail-export-molecules-button",
+                "tabler:file-export",
+                "Export molecules",
+            ),
+            id="rail-export-molecules-tooltip",
+            label="Export molecules",
+            position="right",
+        ),
         html.Div(className="rail-divider"),
         # Icon, color and tooltip set in callbacks/shell/cameras.py
         with_tooltip(
@@ -91,6 +106,8 @@ rail = dmc.Card(
         ),
         export_images_modal,
         export_images_downloads,
+        export_molecules_modal,
+        export_molecules_downloads,
     ],
     id="rail",
     withBorder=True,
