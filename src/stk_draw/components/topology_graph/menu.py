@@ -19,24 +19,6 @@ from components.topology_graph.modals import (
 from settings.config import COLOR_MODE_VERTEX_TYPE, COLOR_MODE_BB
 
 
-def graph_upload(index, children, **kwargs):
-    """``dcc.Upload`` that opens a topology graph from a .json file.
-
-    All instances share one callback via the pattern-matching id
-    ``{"type": "graph-upload", "index": index}``, so ``index`` must be
-    unique per instance. ``kwargs`` go to ``dcc.Upload`` (e.g.,
-    ``disable_click=True`` for a drag-and-drop area). An upload in a
-    ``dmc.Menu`` needs ``keepMounted=True`` on the menu so it stays mounted
-    while its file dialog is open.
-    """
-    return dcc.Upload(
-        id={"type": "graph-upload", "index": index},
-        children=children,
-        accept=".json",
-        **kwargs,
-    )
-
-
 # New graph: empty, or from stk
 graph_new_menu = dmc.Menu(
     [
