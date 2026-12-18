@@ -8,6 +8,8 @@ from components.shell.modals import (
     export_images_modal,
     export_molecules_downloads,
     export_molecules_modal,
+    save_download,
+    save_modal,
 )
 from components.topology_graph.menu import graph_upload
 from settings.hotkeys import hotkey_kbd
@@ -42,24 +44,16 @@ rail = dmc.Card(
         with_tooltip(
             graph_upload(
                 "rail",
-                rail_button(
-                    "rail-open-button",
-                    "tabler:folder-open",
-                    "Open topology graph",
-                ),
+                rail_button("rail-open-button", "tabler:folder-open", "Open"),
             ),
             id="rail-open-tooltip",
-            label=["Open topology graph ", hotkey_kbd("graph-open")],
+            label=["Open ", hotkey_kbd("graph-open")],
             position="right",
         ),
         with_tooltip(
-            rail_button(
-                "rail-save-button",
-                "tabler:device-floppy",
-                "Save topology graph",
-            ),
+            rail_button("rail-save-button", "tabler:device-floppy", "Save"),
             id="rail-save-tooltip",
-            label=["Save topology graph ", hotkey_kbd("graph-save")],
+            label=["Save ", hotkey_kbd("graph-save")],
             position="right",
         ),
         with_tooltip(
@@ -109,6 +103,8 @@ rail = dmc.Card(
         export_images_downloads,
         export_molecules_modal,
         export_molecules_downloads,
+        save_modal,
+        save_download,
     ],
     id="rail",
     withBorder=True,

@@ -138,3 +138,56 @@ export_molecules_modal = dmc.Modal(
 
 # Kept outside the modal, which unmounts its contents when closed
 export_molecules_downloads = dcc.Download(id="export-molecules-download")
+
+
+# Opened by the rail's save button (and ⌘S). Its options are set each time
+# it opens (callbacks/shell/save.py)
+save_modal = dmc.Modal(
+    [
+        dmc.Stack(
+            [
+                dmc.Checkbox(id="save-graph-checkbox", label="Topology graph"),
+                # Checked when every building block is, and indeterminate
+                # when only some are
+                dmc.Checkbox(id="save-bbs-checkbox", label="Building blocks"),
+                dmc.CheckboxGroup(
+                    # Filled with a checkbox per building block
+                    dmc.Stack(id="save-bb-checkboxes", gap="sm"),
+                    id="save-bbs",
+                    value=[],
+                    pl="xl",
+                    **{"aria-label": "Building blocks"},
+                ),
+                dmc.Checkbox(id="save-mol-checkbox", label="Molecule"),
+            ],
+            gap="sm",
+            mt="xs",
+        ),
+        dmc.Group(
+            [
+                # Disabled while nothing is selected
+                with_tooltip(
+                    dmc.Button(
+                        "Save",
+                        id="save-button",
+                        n_clicks=0,
+                        disabled=True,
+                    ),
+                    id="save-tooltip",
+                    label="Select items to save",
+                ),
+            ],
+            className="modal-footer",
+            justify="flex-end",
+        ),
+    ],
+    id="save-modal",
+    title="Save",
+    size="sm",
+    opened=False,
+    centered=True,
+)
+
+
+# Kept outside the modal, which unmounts its contents when closed
+save_download = dcc.Download(id="save-download")

@@ -3,7 +3,8 @@ Topology Graph File Callbacks
 =============================
 
 
-Callbacks for creating, opening and saving topology graphs.
+Callbacks for creating and opening topology graphs (saving is in
+callbacks/shell/save.py).
 """
 
 from dash import (
@@ -22,6 +23,7 @@ from topology_types.registry import (
     topology_type_path,
 )
 from components.common.notification import notify
+from workspace.file import GRAPH, WORKSPACE_KEY
 import json
 import base64
 
@@ -84,6 +86,9 @@ def open_from_file(all_contents, all_filenames, pathname, graphs):
     graph_data_string = base64.b64decode(content_string)
     try:
         graph_data = json.loads(graph_data_string)
+        # Until the open modal: a workspace file opens its graph
+        if WORKSPACE_KEY in graph_data:
+            graph_data = graph_data[GRAPH]
         graph_data["type"] = graph_data.get("type") or page_type
         if graph_data["type"] not in TOPOLOGY_TYPES:
             raise ValueError(f"Unknown topology type {graph_data['type']}")
@@ -111,33 +116,3 @@ def open_from_file(all_contents, all_filenames, pathname, graphs):
         message,
         cleared,
     )
-
-
-@callback(
-    Output("graph-file-download", "data"),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("rail-save-button", "n_clicks"),
-    State("graph", "data"),
-    prevent_initial_call=True,
-)
-def save_to_file(n_clicks, graph_data):
-    graph = TopologyGraph.from_dict(graph_data)
-    return (
-        dict(
-            content=json.dumps(graph_data, indent=4),
-            filename=f"{graph.name}_graph.json",
-        ),
-        notify(
-            f"Saved topology graph to file {graph.name}_graph.json", "success", duration=3000
-        ),
-    )
-
-
-@callback(
-    Output("rail-save-button", "disabled"),
-    Input("graph", "data"),
-)
-def enable_export_graph(graph_data):
-    if graph_data["type"] and graph_data["vertices"]:
-        return False
-    return True

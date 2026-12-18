@@ -175,7 +175,6 @@ graph_icon_bar = dmc.Group(
 # Kept outside the menus, which can unmount their contents when closed
 graph_downloads = html.Div(
     [
-        dcc.Download(id="graph-file-download"),
         dcc.Download(id="graph-stk-code-download"),
     ]
 )
