@@ -19,7 +19,7 @@
     const HANDLERS = {
         // Click the rail's open dcc.Upload file input, beside its button, to
         // open the file dialog
-        "graph-open": {
+        "workspace-open": {
             handler(event) {
                 event.preventDefault();
                 document

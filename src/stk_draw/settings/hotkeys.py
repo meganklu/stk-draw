@@ -22,12 +22,18 @@ import dash_mantine_components as dmc
 from dash import html
 
 HOTKEYS = {
-    # File
+    # Workspace file
     # Handled in assets/hotkeys.js, which clicks the rail's open upload's file input
-    "graph-open": {
+    "workspace-open": {
         "keys": "ctrl+o,cmd+o",
-        "scope": "graph",
+        "scope": "workspace",
     },
+    "workspace-save": {
+        "keys": "ctrl+s,cmd+s",
+        "scope": "workspace",
+        "button": "rail-save-button",
+    },
+    # New graph
     "graph-stk-graph-modal": {
         "keys": "ctrl+shift+o,shift+cmd+o",
         "scope": "graph",
