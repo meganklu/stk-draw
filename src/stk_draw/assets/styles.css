@@ -27,16 +27,16 @@
     justify-content: center;
 }
 
-/* graph and building block drop zones: dcc.Upload over the view card's
-   section. lets the mouse through to the view, and only catches drags while
-   a file is dragged into the window (the dragging-files class
-   is set by assets/drop.js) */
-.graph-drop-section,
+/* workspace and building block drop zones: dcc.Upload over the workspace
+   page and the building block view's section. Each lets the mouse through to
+   what's below, and only catches drags while a file is dragged into the
+   window (the dragging-files class is set by assets/drop.js) */
+.workspace-drop-section,
 .bb-drop-section {
     position: relative;
 }
 
-.graph-drop-section > div:has(> .graph-drop-zone),
+.workspace-drop-section > div:has(> .workspace-drop-zone),
 .bb-drop-section > div:has(> .bb-drop-zone) {
     position: absolute;
     inset: 0;
@@ -44,18 +44,18 @@
     pointer-events: none;
 }
 
-.dragging-files .graph-drop-section > div:has(> .graph-drop-zone),
+.dragging-files .workspace-drop-section > div:has(> .workspace-drop-zone),
 .dragging-files .bb-drop-section > div:has(> .bb-drop-zone:not(.bb-drop-disabled)) {
     pointer-events: auto;
 }
 
-.graph-drop-zone,
+.workspace-drop-zone,
 .bb-drop-zone {
     height: 100%;
 }
 
-/* shown while a file is dragged over the view */
-.graph-drop-active::after,
+/* shown while a file is dragged over the drop zone */
+.workspace-drop-active::after,
 .bb-drop-active::after {
     position: absolute;
     inset: 0;
@@ -75,7 +75,7 @@
     font-weight: var(--mantine-font-weight-regular);
     font-size: var(--mantine-font-size-lg);
     pointer-events: none;
-    content: "Drag and drop to open topology graph from file (.json)";
+    content: "Drag and drop to open workspace from file (.json)";
 }
 
 .bb-drop-active::after {

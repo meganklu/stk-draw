@@ -4,9 +4,9 @@ Open Callbacks
 
 
 Callbacks for opening a workspace file (see workspace/file.py) with the
-rail's open button, ⌘O, or by dropping it on the graph. A file holding just a
+rail's open button, ⌘O, or by dropping it on the workspace. A file holding just a
 topology graph opens straight away. Otherwise the open modal offers its
-parts, and how its building blocks join the library (workspace/merge.py).
+parts and how its building blocks join the library (workspace/merge.py).
 """
 
 import base64
@@ -211,11 +211,11 @@ def open_outputs(changes: dict) -> dict:
     output=dict(
         opened=OPEN_OUTPUTS,
         open_file=Output("open-file", "data"),
-        cleared=Output({"type": "graph-upload", "index": ALL}, "contents"),
+        cleared=Output({"type": "workspace-upload", "index": ALL}, "contents"),
     ),
     inputs=dict(
-        all_contents=Input({"type": "graph-upload", "index": ALL}, "contents"),
-        all_filenames=State({"type": "graph-upload", "index": ALL}, "filename"),
+        all_contents=Input({"type": "workspace-upload", "index": ALL}, "contents"),
+        all_filenames=State({"type": "workspace-upload", "index": ALL}, "filename"),
         pathname=State("url", "pathname"),
         graph_data=State("graph", "data"),
         graphs=State("graphs", "data"),
@@ -227,7 +227,7 @@ def open_outputs(changes: dict) -> dict:
 def read_file(
     all_contents, all_filenames, pathname, graph_data, graphs, bb_data, color_data
 ):
-    """Shared by every ``graph_upload`` upload. A file holding just a
+    """Shared by every ``workspace_upload`` upload. A file holding just a
     topology graph whose building blocks are all in the library opens
     straight away; any other goes to the open modal."""
     contents, filename = next(

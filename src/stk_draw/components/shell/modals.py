@@ -194,7 +194,7 @@ save_download = dcc.Download(id="save-download")
 
 
 # Opened by opening a workspace file (the rail's open
-# button, ⌘O, or dropping a file on the graph). It offers the file's parts,
+# button, ⌘O, or dropping a file on the workspace). It offers the file's parts,
 # which are set each time it opens (callbacks/shell/open.py)
 open_modal = dmc.Modal(
     [

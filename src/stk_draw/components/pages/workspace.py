@@ -2,7 +2,7 @@ from dash import html
 import dash_mantine_components as dmc
 
 from components.building_blocks.card import bb_card
-from components.shell.rail import RAIL_WIDTH, rail
+from components.shell.rail import RAIL_WIDTH, rail, workspace_upload
 from components.stk_molecule.card import mol_card
 from components.topology_graph.card import graph_card
 from components.topology_types.coming_soon import coming_soon
@@ -78,10 +78,25 @@ workspace = dmc.Splitter(
 
 
 # The page at every path except the other pages': the workspace for the
-# open topology type, or a placeholder for types that can't be built yet.
+# open topology type, or a placeholder for types that can't be built yet,
+# under an overlay that opens workspace files dropped on it.
 # Shown and hidden by callbacks/shell/navigation.py, and kept mounted while
 # hidden so the views keep their state
 workspace_page = html.Div(
-    [workspace, coming_soon],
+    [
+        workspace,
+        coming_soon,
+        # Drop a workspace file (.json) anywhere on the page to open it
+        # (overlay not wrapped around the cards to prevent rendering issues)
+        workspace_upload(
+            "workspace-drop",
+            None,
+            disable_click=True,
+            className="workspace-drop-zone",
+            # Added to className while a file is dragged over it
+            className_active="workspace-drop-active",
+        ),
+    ],
     id="workspace-page",
+    className="workspace-drop-section",
 )

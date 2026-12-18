@@ -1,4 +1,4 @@
-from dash import html
+from dash import dcc, html
 import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
@@ -13,8 +13,24 @@ from components.shell.modals import (
     save_download,
     save_modal,
 )
-from components.topology_graph.menu import graph_upload
 from settings.hotkeys import hotkey_kbd
+
+
+def workspace_upload(index, children, **kwargs):
+    """``dcc.Upload`` that opens a workspace file (.json, see
+    workspace/file.py) through the open modal (callbacks/shell/open.py).
+
+    All instances share one callback via the pattern-matching id
+    ``{"type": "workspace-upload", "index": index}``, so ``index`` must be
+    unique per instance. ``kwargs`` go to ``dcc.Upload`` (e.g.,
+    ``disable_click=True`` for a drag-and-drop area).
+    """
+    return dcc.Upload(
+        id={"type": "workspace-upload", "index": index},
+        children=children,
+        accept=".json",
+        **kwargs,
+    )
 
 
 # Fits the buttons, the card's padding and its border
@@ -44,7 +60,7 @@ def rail_button(id: str, icon: str, label: str, **kwargs):
 rail = dmc.Card(
     [
         with_tooltip(
-            graph_upload(
+            workspace_upload(
                 "rail",
                 rail_button("rail-open-button", "tabler:folder-open", "Open"),
             ),
