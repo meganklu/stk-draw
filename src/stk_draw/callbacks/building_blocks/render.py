@@ -78,6 +78,7 @@ def set_bb_card_color(bonds_mesh_state, atoms_mesh_state):
 
 @callback(
     Output("bb-image", "src"),
+    Output("bb-image", "alt"),
     Output("bb-card", "className"),
     Input("bb-selected", "data"),
     Input("bbs", "data"),
@@ -94,8 +95,8 @@ def draw_bb(selected_bb, bb_data, color_mode):
                 color_mode,
                 keep_geometry=bb_source(bb) == SOURCE_FILE,
             )
-            return src, "horizontal-card"
-    return None, "horizontal-card no-image"
+            return src, f"Drawing of building block {bb['name']}", "horizontal-card"
+    return None, "", "horizontal-card no-image"
 
 
 @callback(

@@ -38,6 +38,7 @@ def optimize_parameter_inputs(
                             size="md",
                             withThumbIndicator=False,
                             checked=bool(value),
+                            **{"aria-label": parameter.label},
                         ),
                         h="var(--input-height-sm)",
                     ),

@@ -7,6 +7,7 @@ from topology_types.registry import topology_type_options
 
 graph_type_select = dmc.Select(
     id="graph-type-select",
+    **{"aria-label": "Topology graph type"},
     className="menu-select",
     data=topology_type_options(),
     placeholder="Select topology graph type",
@@ -124,16 +125,18 @@ workspace_layout_card = dmc.Card(
 nav_drawer = dmc.Drawer(
     title=dmc.Group(
         [
+            # Names the drawer
             dmc.Image(
                 src="/assets/stk-draw.svg",
                 h="3.5rem",
+                alt="stk-draw",
             ),
-            dmc.VisuallyHidden("stk-draw"),
         ],
         gap="xs",
     ),
     id="nav-drawer",
     opened=False,
+    closeButtonProps={"aria-label": "Close navigation"},
     keepMounted=False, # Prevent dropped callback updates while hidden (e.g., changing card color)
     children=dmc.Stack(
         [

@@ -88,6 +88,7 @@ fg_factory_menu = html.Div(
         dmc.Box(
             dmc.Select(
                 id="fg-factory-select",
+                **{"aria-label": "Functional group factory"},
                 data=fg_factory_options(),
                 value=None,
                 placeholder="Select functional group factory",
@@ -130,7 +131,12 @@ fg_factory_menu = html.Div(
 
 fg_factory_card = dmc.Card(
     html.Div(
-        dmc.Image(id="fg-factory-image", src=None, fit="contain"),
+        dmc.Image(
+            id="fg-factory-image",
+            src=None,
+            fit="contain",
+            alt="Drawing of the functional group with atom numbers",
+        ),
         className="card-body card-image-body",
         style={"aspectRatio": "1 / 1"},
     ),
@@ -207,7 +213,12 @@ fg_single_atom_menu = dmc.Group(
 
 fg_single_atom_card = dmc.Card(
     html.Div(
-        dmc.Image(id="fg-single-atom-image", src=None, fit="contain"),
+        dmc.Image(
+            id="fg-single-atom-image",
+            src=None,
+            fit="contain",
+            alt="Drawing of the building block with atom numbers",
+        ),
         className="card-body card-image-body",
         style={"aspectRatio": "5 / 3"},
     ),
@@ -272,7 +283,12 @@ fg_edit_menu = html.Div(
 
 fg_edit_card = dmc.Card(
     html.Div(
-        dmc.Image(id="fg-edit-image", src=None, fit="contain"),
+        dmc.Image(
+            id="fg-edit-image",
+            src=None,
+            fit="contain",
+            alt="Drawing of the building block with atom numbers",
+        ),
         className="card-body card-image-body",
         style={"aspectRatio": "5 / 3"},
     ),
@@ -375,6 +391,7 @@ fg_edit_panel = html.Div(
             children=[
                 dmc.Select(
                     id="fg-select",
+                    **{"aria-label": "Functional group"},
                     className="menu-select",
                     data=[],
                     placeholder="Select functional group",

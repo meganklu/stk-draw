@@ -270,9 +270,10 @@
     align-self: stretch;
 }
 
-/* the open button opens the file dialog, so keep its dcc.Upload's file input
-   from being a second, unnamed tab stop */
-#rail input[type="file"] {
+/* dcc.Upload's file inputs: the control around each one (or a drop zone)
+   opens the file dialog, so keep the inputs from being extra, unnamed tab
+   stops */
+input[type="file"] {
     visibility: hidden;
 }
 

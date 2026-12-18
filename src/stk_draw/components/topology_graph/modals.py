@@ -9,6 +9,7 @@ graph_stk_graph_menu = dmc.Group(
     children=[
         dmc.Select(
             id="graph-stk-graph-select",
+            **{"aria-label": "stk topology graph"},
             className="menu-select",
             data=[],
             placeholder="Select stk topology graph",

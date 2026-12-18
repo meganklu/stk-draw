@@ -10,6 +10,7 @@ from components.topology_types.coming_soon import coming_soon
 
 cards_splitter = dmc.Splitter(
     id="cards-splitter",
+    attributes={"handle": {"aria-label": "Resize building blocks card"}},
     orientation="vertical",
     children=[
         dmc.SplitterPane(
@@ -23,6 +24,11 @@ cards_splitter = dmc.Splitter(
         dmc.SplitterPane(
             dmc.Splitter(
                 id="views-splitter",
+                attributes={
+                    "handle": {
+                        "aria-label": "Resize topology graph and molecule cards"
+                    }
+                },
                 children=[
                     dmc.SplitterPane(
                         graph_card,
@@ -51,6 +57,7 @@ cards_splitter = dmc.Splitter(
 # desktop, replaced by stacked cards on smaller screens
 workspace = dmc.Splitter(
     id="workspace",
+    attributes={"handle": {"aria-label": "Show or hide icon rail"}},
     children=[
         dmc.SplitterPane(
             rail,

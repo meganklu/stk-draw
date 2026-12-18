@@ -16,7 +16,13 @@ BB_IMAGE_HEIGHT = 150
 def bb_set_active_card(bb, image):
     """A card with the building block's image (None if it has no atoms) and its active switch."""
     if image:
-        picture = dmc.Image(src=image, w=BB_IMAGE_WIDTH, h=BB_IMAGE_HEIGHT, fit="contain")
+        picture = dmc.Image(
+            src=image,
+            w=BB_IMAGE_WIDTH,
+            h=BB_IMAGE_HEIGHT,
+            fit="contain",
+            alt=f"Drawing of building block {bb['name']}",
+        )
     else:
         picture = dmc.Center(
             dmc.Text("No molecule", c="dimmed", size="sm"),
@@ -87,6 +93,7 @@ bb_view_panel = html.Div(
             children=[
                 dmc.Select(
                     id="bb-modal-select",
+                    **{"aria-label": "Building block"},
                     className="menu-select",
                     data=[],
                     value=None,

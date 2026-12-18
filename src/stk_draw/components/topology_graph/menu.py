@@ -159,6 +159,7 @@ graph_downloads = html.Div(
 
 graph_interaction_mode_control = dmc.SegmentedControl(
     id="graph-interaction-mode-control",
+    **{"aria-label": "Interaction mode"},
     data=[
         {"label": "Navigate", "value": "1"},
         {"label": "Manipulate", "value": "2"},
@@ -171,6 +172,7 @@ graph_interaction_mode_control = dmc.SegmentedControl(
 
 graph_vertex_type_select = dmc.Select(
     id="graph-vertex-type-select",
+    **{"aria-label": "Vertex type"},
     className="menu-select",
     data=[],
     value=None,
@@ -229,6 +231,7 @@ graph_vertex_settings_popover = dmc.Popover(
 
 graph_color_mode_control = dmc.SegmentedControl(
     id="graph-color-mode-control",
+    **{"aria-label": "Color vertices by"},
     data=[
         {"label": "Vertex type", "value": COLOR_MODE_VERTEX_TYPE},
         {"label": "Building block", "value": COLOR_MODE_BB},
