@@ -26,8 +26,8 @@ MOL_EXPORT_FORMATS = {
 
 
 OPTIMIZE_STAGE_LABELS = {
-    "build": "While building (stk)",
-    "molecule": "Built molecule (stko)",
+    "build": "Before construction",
+    "molecule": "After construction",
 }
 
 
