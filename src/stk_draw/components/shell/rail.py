@@ -10,6 +10,7 @@ from components.shell.modals import (
     export_molecules_modal,
 )
 from components.topology_graph.menu import graph_upload
+from settings.hotkeys import hotkey_kbd
 
 
 # Fits the buttons, the card's padding and its border
@@ -48,7 +49,7 @@ rail = dmc.Card(
                 ),
             ),
             id="rail-open-tooltip",
-            label="Open topology graph",
+            label=["Open topology graph ", hotkey_kbd("graph-open")],
             position="right",
         ),
         with_tooltip(
@@ -58,7 +59,7 @@ rail = dmc.Card(
                 "Save topology graph",
             ),
             id="rail-save-tooltip",
-            label="Save topology graph",
+            label=["Save topology graph ", hotkey_kbd("graph-save")],
             position="right",
         ),
         with_tooltip(

@@ -45,13 +45,14 @@ def enable_color_modal(graph_data):
 @callback(
     Output("graph-vertex-colors-modal", "opened"),
     Output("graph-vertex-colors-modal", "children"),
+    Output("graph-colors-popover", "opened", allow_duplicate=True),
     Input("graph-vertex-colors-modal-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
 def open_color_modal(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
-    return True, graph_vertex_color_inputs(graph)
+    return True, graph_vertex_color_inputs(graph), False
 
 
 def parse_rgb(value):
@@ -112,6 +113,7 @@ def change_vertex_color(values, graph_data, last_notification):
 @callback(
     Output("graph-bb-colors-modal", "opened"),
     Output("graph-bb-colors-modal", "children"),
+    Output("graph-colors-popover", "opened", allow_duplicate=True),
     Input("graph-bb-assignment-colors-modal-button", "n_clicks"),
     State("bbs", "data"),
     State("bb-colors", "data"),
@@ -119,8 +121,10 @@ def change_vertex_color(values, graph_data, last_notification):
     prevent_initial_call=True,
 )
 def open_bb_color_modal(n_clicks, bb_data, color_data, unassigned_color):
-    return True, graph_bb_color_inputs(
-        bb_colors(bb_data, color_data, unassigned_color)
+    return (
+        True,
+        graph_bb_color_inputs(bb_colors(bb_data, color_data, unassigned_color)),
+        False,
     )
 
 

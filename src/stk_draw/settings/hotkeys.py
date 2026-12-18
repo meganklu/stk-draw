@@ -23,7 +23,7 @@ from dash import html
 
 HOTKEYS = {
     # File
-    # Handled in assets/hotkeys.js, which clicks the File menu upload's file input
+    # Handled in assets/hotkeys.js, which clicks the rail's open upload's file input
     "graph-open": {
         "keys": "ctrl+o,cmd+o",
         "scope": "graph",
@@ -36,7 +36,7 @@ HOTKEYS = {
     "graph-save": {
         "keys": "ctrl+s,cmd+s",
         "scope": "graph",
-        "button": "graph-save-button",
+        "button": "rail-save-button",
     },
     # Selection
     "graph-select-all": {

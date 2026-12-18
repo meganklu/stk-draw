@@ -116,12 +116,11 @@ def open_from_file(all_contents, all_filenames, pathname, graphs):
 @callback(
     Output("graph-file-download", "data"),
     Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("graph-save-button", "n_clicks"),
     Input("rail-save-button", "n_clicks"),
     State("graph", "data"),
     prevent_initial_call=True,
 )
-def save_to_file(menu_clicks, rail_clicks, graph_data):
+def save_to_file(n_clicks, graph_data):
     graph = TopologyGraph.from_dict(graph_data)
     return (
         dict(
@@ -135,12 +134,10 @@ def save_to_file(menu_clicks, rail_clicks, graph_data):
 
 
 @callback(
-    Output("graph-save-button", "disabled"),
     Output("rail-save-button", "disabled"),
-    Output("graph-export-png-button", "disabled"),
     Input("graph", "data"),
 )
 def enable_export_graph(graph_data):
     if graph_data["type"] and graph_data["vertices"]:
-        return False, False, False
-    return True, True, True
+        return False
+    return True

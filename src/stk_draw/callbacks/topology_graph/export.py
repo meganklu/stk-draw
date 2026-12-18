@@ -3,38 +3,26 @@ Topology Graph Export Callbacks
 ===============================
 
 
-Callbacks for exporting the topology graph as stk code and
-graphics.
+Callbacks for exporting the topology graph as stk code (its image is
+exported from the rail, see callbacks/shell/export_images.py).
 """
 
 from dash import (
     callback,
-    clientside_callback,
     Input,
     Output,
     State,
-    ClientsideFunction,
 )
 from topology_graph.topology_graph import TopologyGraph
 from components.common.notification import notify
 
 
-clientside_callback(
-    ClientsideFunction(namespace="export", function_name="export_graphics"),
-    Input("graph-export-png-button", "n_clicks"),
-    State("graph-view", "id"),
-    State("graph", "data"),
-    prevent_initial_call=True,
-)
-
-
 @callback(
     Output("graph-stk-code-modal", "opened"),
-    Input("graph-stk-code-modal-button", "n_clicks"),
     Input("rail-stk-code-button", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_stk_code_modal(menu_clicks, rail_clicks):
+def open_stk_code_modal(n_clicks):
     return True
 
 
@@ -73,15 +61,3 @@ def export_stk_code_message(export_data):
         duration=3000,
     )
 
-
-@callback(
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("graph-png-download", "data"),
-    prevent_initial_call=True,
-)
-def export_png_message(export_data):
-    return notify(
-        f"Exported topology graph to file {export_data['filename']}",
-        "success",
-        duration=3000,
-    )

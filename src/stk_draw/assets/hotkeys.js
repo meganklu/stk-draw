@@ -17,13 +17,13 @@
     // Handlers for hotkeys that don't click a button, by table name. keys and
     // options default to the table's keys and scope.
     const HANDLERS = {
-        // Click the File menu's dcc.Upload file input, beside the menu item,
-        // to open the file dialog
+        // Click the rail's open dcc.Upload file input, beside its button, to
+        // open the file dialog
         "graph-open": {
             handler(event) {
                 event.preventDefault();
                 document
-                    .getElementById("graph-open-button")
+                    .getElementById("rail-open-button")
                     ?.parentElement.querySelector("input[type=file]")
                     ?.click();
             },

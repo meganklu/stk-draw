@@ -261,13 +261,28 @@
 }
 
 /* icons for the whole workspace */
+/* icon spacing shared with the cards' icon bars (.icon-bar) */
 #rail {
     align-items: center;
-    gap: var(--mantine-spacing-xs);
+    gap: var(--mantine-spacing-sm);
+}
+
+/* the wrappers fit their icon buttons, without a line of text's height */
+#rail > .tooltip-wrapper,
+#rail > .tooltip-wrapper div:has(> #rail-open-button),
+#rail > .tooltip-wrapper > div,
+.icon-bar .tooltip-wrapper {
+    display: flex;
 }
 
 .rail-divider {
     align-self: stretch;
+}
+
+/* icon bars at the top right of the cards */
+.icon-bar-divider {
+    align-self: stretch;
+    border-left: 1px solid var(--paper-border-color);
 }
 
 /* dcc.Upload's file inputs: the control around each one (or a drop zone)
@@ -374,6 +389,28 @@ input[type="file"] {
 
 .mantine-Menu-itemLabel {
     white-space: normal;
+}
+
+/* popovers of controls, styled like the menu dropdowns (label and items) */
+.menu-popover {
+    padding: 4px;
+}
+
+.menu-popover .mantine-RadioGroup-label,
+.menu-popover .mantine-InputWrapper-label {
+    padding: 5px 12px;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    color: var(--mantine-color-dimmed);
+}
+
+.menu-popover-row {
+    padding: 2px 4px 2px 12px;
+    border-radius: var(--mantine-radius-sm);
+}
+
+.menu-popover-row:hover {
+    background-color: var(--mantine-color-default-hover);
 }
 
 /* dark mode */
