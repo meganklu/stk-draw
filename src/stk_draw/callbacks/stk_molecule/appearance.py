@@ -18,7 +18,7 @@ from dash import (
 )
 from dash.exceptions import PreventUpdate
 from callbacks.common.radius import radius_callbacks
-from components.common.menus import mask_icon
+from components.common.icons import mask_icon
 from components.common.notification import notify
 from settings.config import MOL_RADII
 from settings.molecule_display_styles import MOL_DISPLAY_STYLES

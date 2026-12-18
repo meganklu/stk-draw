@@ -15,7 +15,7 @@ from dash import (
     ClientsideFunction,
 )
 
-from components.shell.rail import rail_icon
+from components.common.icons import iconify_icon
 
 
 # Reset buttons reset in the browser so synced views follow; resets after a
@@ -86,7 +86,7 @@ def show_sync_views(synced, disabled):
     else:
         label = "Sync views"
     return (
-        rail_icon("tabler:refresh" if synced else "tabler:refresh-off"),
+        iconify_icon("tabler:refresh" if synced else "tabler:refresh-off"),
         "filled" if synced else "subtle",
         "true" if synced else "false",
         label,

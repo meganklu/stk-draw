@@ -20,7 +20,7 @@ from utils.graph_selection import (
     closest_edge,
 )
 from stk_utils.building_blocks import bb_index_from_name
-from components.common.menus import card_icon
+from components.common.icons import iconify_icon
 from components.common.notification import notify
 from settings.hotkeys import hotkey_kbd
 import numpy as np
@@ -200,10 +200,10 @@ def show_select_multiple(select_multiple):
     """The button shows whether select multiple is on (also while Shift is
     held), and its tooltip what clicking it does."""
     if select_multiple:
-        icon = card_icon("tabler:layers-subtract")
+        icon = iconify_icon("tabler:layers-subtract")
         label = "Disable select multiple"
     else:
-        icon = card_icon("tabler:layers-off")
+        icon = iconify_icon("tabler:layers-off")
         label = ["Enable select multiple ", hotkey_kbd("graph-select-multiple")]
     return (
         icon,

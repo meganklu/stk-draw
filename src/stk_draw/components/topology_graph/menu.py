@@ -1,12 +1,8 @@
 from dash import dcc, html
 import dash_mantine_components as dmc
 
-from components.common.menus import (
-    icon_bar_divider,
-    icon_button,
-    icon_tooltip,
-    display_style_menu,
-)
+from components.common.icons import icon_bar_divider, icon_button, icon_tooltip
+from components.common.menus import display_style_menu
 from components.common.tooltip import with_tooltip
 from settings.hotkeys import hotkey_kbd
 from components.topology_types.panels import type_panels
