@@ -3,9 +3,11 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 from components.common.menus import (
-    dropdown_target,
-    radius_menu_items,
-    submenu_target,
+    display_style_menu,
+    icon_bar_divider,
+    icon_button,
+    icon_tooltip,
+    mask_icon,
 )
 from components.common.tooltip import with_tooltip
 from components.stk_molecule.modals import mol_optimize_modal
@@ -13,9 +15,9 @@ from settings.molecule_display_styles import MOL_DISPLAY_STYLES
 from stko_utils.registry import OPTIMIZATION_METHODS
 
 
-# Molecule export formats: file extension -> menu label.
-# The extension is the button's pattern-matching index; the callback in
-# callbacks/stk_molecule/export.py maps it to an stk writer.
+# Molecule export formats: file extension -> label, for the rail's export
+# molecules modal (components/shell/modals.py). The writers are MOL_WRITERS in
+# callbacks/stk_molecule/export.py.
 MOL_EXPORT_FORMATS = {
     "mol": "MDL V3000 MOL file (.mol)",
     "xyz": "XYZ file (.xyz)",
@@ -91,96 +93,58 @@ mol_add_reaction_factory_dropdown = dmc.Menu(
 )
 
 
-# Kept outside the menus, which can unmount their contents when closed
-mol_downloads = html.Div(
-    [
-        dcc.Download(id="mol-file-download"),
-        dcc.Download(id="mol-png-download"),
-    ]
+# Toggle: its icon, color and tooltip are set in
+# callbacks/stk_molecule/appearance.py
+mol_show_hs_button = icon_tooltip(
+    icon_button(
+        "mol-show-hs-button",
+        mask_icon("hydrogen.svg"),
+        "Show hydrogens",
+        variant="filled",
+        **{"aria-pressed": "true"},
+    ),
+    "Hide hydrogens",
+    id="mol-show-hs-tooltip",
 )
 
 
-mol_file_dropdown = dmc.Menu(
+mol_icon_bar = dmc.Group(
     [
-        dropdown_target("File", "mol-file-dropdown-button"),
-        dmc.MenuDropdown(
+        icon_tooltip(
+            icon_button(
+                "mol-add-to-bb-library-button",
+                "tabler:library-plus",
+                "Add to building block library",
+                disabled=True,
+            ),
+            "Add to building block library",
+        ),
+        icon_bar_divider(),
+        icon_tooltip(
+            icon_button(
+                "mol-reset-camera-button", "tabler:zoom-scan", "Fit to view"
+            ),
+            "Fit to view",
+        ),
+        mol_show_hs_button,
+        display_style_menu(
+            "mol",
             [
-                dmc.MenuItem(
-                    "Add to building block library",
-                    id="mol-add-to-bb-library-button",
-                    n_clicks=0,
-                    disabled=True,
-                ),
-                dmc.MenuDivider(),
-                dmc.MenuLabel("Export"),
+                dmc.MenuLabel("Style"),
                 *(
                     dmc.MenuItem(
-                        label,
-                        id={"type": "mol-export-button", "index": extension},
+                        style["label"],
+                        id={"type": "mol-display-style-button", "index": key},
                         n_clicks=0,
                     )
-                    for extension, label in MOL_EXPORT_FORMATS.items()
+                    for key, style in MOL_DISPLAY_STYLES.items()
                 ),
-                dmc.MenuItem("Image (.png)", id="mol-export-png-button", n_clicks=0),
-            ]
+            ],
         ),
     ],
-    id="mol-file-dropdown",
-    # Keeps the items mounted for the callbacks that disable them
-    keepMounted=True,
-    position="bottom-start",
-)
-
-
-mol_view_dropdown = dmc.Menu(
-    [
-        dropdown_target("View", "mol-view-dropdown-button"),
-        dmc.MenuDropdown(
-            [
-                dmc.MenuItem("Reset camera", id="mol-reset-camera-button", n_clicks=0),
-                dmc.MenuDivider(),
-                dmc.SubMenu(
-                    [
-                        submenu_target("Appearance"),
-                        dmc.SubMenuDropdown(
-                            [
-                                dmc.MenuLabel("Molecule display style"),
-                                *(
-                                    dmc.MenuItem(
-                                        style["label"],
-                                        id={"type": "mol-display-style-button", "index": key},
-                                        n_clicks=0,
-                                    )
-                                    for key, style in MOL_DISPLAY_STYLES.items()
-                                ),
-                                dmc.MenuDivider(),
-                                dmc.MenuLabel("Atoms"),
-                                dmc.MenuItem(
-                                    "Show hydrogens",
-                                    id="mol-show-hs-button",
-                                    n_clicks=0,
-                                    disabled=True,
-                                ),
-                                dmc.MenuItem(
-                                    "Hide hydrogens",
-                                    id="mol-hide-hs-button",
-                                    n_clicks=0,
-                                    disabled=False,
-                                ),
-                                dmc.MenuDivider(),
-                                *radius_menu_items("mol"),
-                            ]
-                        ),
-                    ],
-                    id="mol-appearance-dropdown",
-                ),
-            ]
-        ),
-    ],
-    id="mol-view-dropdown",
-    # Keeps the items mounted for the callbacks that disable them
-    keepMounted=True,
-    position="bottom-start",
+    gap="sm",
+    wrap="nowrap",
+    className="icon-bar",
 )
 
 
@@ -189,12 +153,12 @@ mol_menu = html.Div(
         dmc.Group(
             children=[
                 dmc.Title("Molecule", order=3, className="menu-label"),
-                dmc.Group([mol_file_dropdown, mol_view_dropdown], gap=0),
+                mol_icon_bar,
             ],
             gap="sm",
+            justify="space-between",
             mb="xs",
         ),
-        mol_downloads,
         dmc.Group(
             children=[
                 with_tooltip(

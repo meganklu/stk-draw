@@ -5,7 +5,7 @@ from components.common.menus import (
     icon_bar_divider,
     icon_button,
     icon_tooltip,
-    radius_menu_items,
+    display_style_menu,
 )
 from components.common.tooltip import with_tooltip
 from settings.hotkeys import hotkey_kbd
@@ -136,25 +136,6 @@ graph_colors_popover = dmc.Popover(
 )
 
 
-graph_radius_menu = dmc.Menu(
-    [
-        dmc.MenuTarget(
-            icon_tooltip(
-                icon_button(
-                    "graph-radius-menu-button",
-                    "tabler:adjustments-horizontal",
-                    "Sphere and tube size",
-                ),
-                "Sphere and tube size",
-            ),
-        ),
-        dmc.MenuDropdown(radius_menu_items("graph")),
-    ],
-    id="graph-radius-menu",
-    position="bottom-end",
-)
-
-
 graph_icon_bar = dmc.Group(
     [
         graph_new_menu,
@@ -183,7 +164,7 @@ graph_icon_bar = dmc.Group(
             "Fit to view",
         ),
         graph_colors_popover,
-        graph_radius_menu,
+        display_style_menu("graph"),
     ],
     gap="sm",
     wrap="nowrap",

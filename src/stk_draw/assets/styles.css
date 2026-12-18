@@ -391,6 +391,15 @@ input[type="file"] {
     white-space: normal;
 }
 
+/* icons from assets/icons (drawn in the text color like Iconify icons) */
+.mask-icon {
+    display: inline-block;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / 100% no-repeat;
+    mask: var(--icon) center / 100% no-repeat;
+}
+
 /* popovers of controls, styled like the menu dropdowns (label and items) */
 .menu-popover {
     padding: 4px;

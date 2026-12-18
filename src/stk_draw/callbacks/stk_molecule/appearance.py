@@ -12,11 +12,13 @@ from dash import (
     callback,
     Input,
     Output,
+    State,
     ctx,
     ALL,
 )
 from dash.exceptions import PreventUpdate
 from callbacks.common.radius import radius_callbacks
+from components.common.menus import mask_icon
 from components.common.notification import notify
 from settings.config import MOL_RADII
 from settings.molecule_display_styles import MOL_DISPLAY_STYLES
@@ -49,31 +51,34 @@ def set_display_style(n_clicks):
     Output("mol-show-hs", "data", allow_duplicate=True),
     Output("notifications", "sendNotifications", allow_duplicate=True),
     Input("mol-show-hs-button", "n_clicks"),
+    State("mol-show-hs", "data"),
     prevent_initial_call=True,
 )
-def show_hs(n_clicks):
-    return True, notify("Hydrogens shown", "success", duration=3000)
+def toggle_hs(n_clicks, show_hs):
+    show_hs = not show_hs
+    return show_hs, notify(
+        "Hydrogens shown" if show_hs else "Hydrogens hidden",
+        "success",
+        duration=3000,
+    )
 
 
 @callback(
-    Output("mol-show-hs", "data", allow_duplicate=True),
-    Output("notifications", "sendNotifications", allow_duplicate=True),
-    Input("mol-hide-hs-button", "n_clicks"),
-    prevent_initial_call=True,
-)
-def hide_hs(n_clicks):
-    return False, notify("Hydrogens hidden", "success", duration=3000)
-
-
-@callback(
-    Output("mol-show-hs-button", "disabled"),
-    Output("mol-hide-hs-button", "disabled"),
+    Output("mol-show-hs-button", "children"),
+    Output("mol-show-hs-button", "variant"),
+    Output("mol-show-hs-button", "aria-pressed"),
+    Output("mol-show-hs-tooltip", "label"),
     Input("mol-show-hs", "data"),
 )
-def show_hs_buttons(show_hs):
-    if show_hs:
-        return True, False
-    return False, True
+def show_hs_button(show_hs):
+    """The button is filled while hydrogens are shown, and its tooltip says
+    what clicking it does."""
+    return (
+        mask_icon("hydrogen.svg" if show_hs else "hydrogen-off.svg"),
+        "filled" if show_hs else "subtle",
+        "true" if show_hs else "false",
+        "Hide hydrogens" if show_hs else "Show hydrogens",
+    )
 
 
 radius_callbacks("mol", MOL_RADII)

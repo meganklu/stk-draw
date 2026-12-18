@@ -5,28 +5,6 @@ import dash_mantine_components as dmc
 from dash_iconify import DashIconify
 
 
-def dropdown_target(label: str, id: str):
-    """Subtle button that opens a card menu's ``dmc.Menu``."""
-    return dmc.MenuTarget(
-        dmc.Button(
-            label,
-            id=id,
-            variant="transparent",
-            rightSection=DashIconify(icon="tabler:chevron-down", width=16),
-        ),
-    )
-
-
-def submenu_target(label: str):
-    """Menu item that opens a ``dmc.SubMenu``."""
-    return dmc.SubMenuTarget(
-        dmc.SubMenuItem(
-            label,
-            rightSection=DashIconify(icon="tabler:chevron-right", width=16),
-        )
-    )
-
-
 def radius_menu_items(prefix: str) -> list:
     """Increase, decrease and reset items for a view's tube and sphere radii.
 
@@ -68,14 +46,29 @@ def card_icon(icon: str):
     return DashIconify(icon=icon, width=CARD_ICON_SIZE)
 
 
-def icon_button(id: str, icon, label: str, size: str = "lg", **kwargs):
+def mask_icon(path: str):
+    """An icon from an SVG in assets/icons (for icons Iconify doesn't have),
+    drawn in the text color like the Iconify icons (styles.css)."""
+    return html.Span(
+        className="mask-icon",
+        style={
+            "--icon": f"url(/assets/icons/{path})",
+            "width": CARD_ICON_SIZE,
+            "height": CARD_ICON_SIZE,
+        },
+    )
+
+
+def icon_button(
+    id: str, icon, label: str, size: str = "lg", variant: str = "subtle", **kwargs
+):
     """Icon-only button named ``label`` for screen readers. ``icon`` is an
     Iconify name or an icon component; ``kwargs`` go to ``dmc.ActionIcon``."""
     return dmc.ActionIcon(
         card_icon(icon) if isinstance(icon, str) else icon,
         id=id,
         n_clicks=0,
-        variant="subtle",
+        variant=variant,
         size=size,
         **{"aria-label": label},
         **kwargs,
@@ -92,6 +85,31 @@ def icon_tooltip(child, label, id: str | None = None):
         withArrow=True,
         boxWrapperProps={"className": "tooltip-wrapper"},
         **kwargs,
+    )
+
+
+def display_style_menu(prefix: str, style_items: list | None = None):
+    """A card's display style menu: optional style presets (``style_items``),
+    then the tube and sphere radius items."""
+    items = radius_menu_items(prefix)
+    if style_items:
+        items = [*style_items, dmc.MenuDivider(), *items]
+    return dmc.Menu(
+        [
+            dmc.MenuTarget(
+                icon_tooltip(
+                    icon_button(
+                        f"{prefix}-display-style-menu-button",
+                        "tabler:adjustments-horizontal",
+                        "Display style",
+                    ),
+                    "Display style",
+                ),
+            ),
+            dmc.MenuDropdown(items),
+        ],
+        id=f"{prefix}-display-style-menu",
+        position="bottom-end",
     )
 
 
