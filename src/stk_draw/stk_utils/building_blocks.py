@@ -80,6 +80,22 @@ def bbs_from_data(
     }
 
 
+def used_bb_names(bb_data: list[dict], graph_data: dict) -> list[str]:
+    """
+    Names of the building blocks a molecule built from this graph uses, in
+    library order (see bbs_from_data): the building blocks assigned to
+    vertices, or the active ones with atoms when no vertex is assigned.
+    """
+    assigned = {
+        vertex.get("building_block") for vertex in graph_data["vertices"]
+    } - {None}
+    return [
+        bb["name"]
+        for bb in bb_data or []
+        if (bb["name"] in assigned if assigned else bb["mol"] and bb["active"])
+    ]
+
+
 def bb_index_from_name(bb_data, name):
     """Return the building block's index as a "bb-selected" value, or "" if not found."""
     return next(
