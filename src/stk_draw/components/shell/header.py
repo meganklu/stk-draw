@@ -55,10 +55,19 @@ header = dmc.Group(
                         **{"aria-label": "Source code on GitHub"},
                     ),
                     label="Source code on GitHub",
+                    withArrow=True,
                 ),
                 dmc.ColorSchemeToggle(
-                    lightIcon=dmc.Tooltip(DashIconify(icon="tabler:sun-high-filled", width=34), label="Switch to dark mode"),
-                    darkIcon=dmc.Tooltip(DashIconify(icon="tabler:moon-filled", width=33), label="Switch to light mode"),
+                    lightIcon=dmc.Tooltip(
+                        DashIconify(icon="tabler:sun-high-filled", width=34),
+                        label="Switch to dark mode",
+                        withArrow=True,
+                    ),
+                    darkIcon=dmc.Tooltip(
+                        DashIconify(icon="tabler:moon-filled", width=33),
+                        label="Switch to light mode",
+                        withArrow=True,
+                    ),
                     id="color-mode-toggle",
                     variant="transparent",
                     size="xl",
